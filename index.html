@@ -79,6 +79,22 @@ input::placeholder{color:var(--grey-muted)}
 .nav-mark{width:22px;height:28px;flex:none;transform:rotate(-4deg)}
 .nav-right{display:flex;align-items:center;gap:10px;flex:none}
 .nav-btn{padding:8px 15px;font-size:13px;font-weight:700;border-radius:100px;white-space:nowrap}
+/* 방문자 수: 오늘 · 누적(바깥 무료 카운터에 숫자만 센다. 못 받아 오면 아예 숨긴다) */
+.visits{margin:0;display:flex;align-items:center;gap:10px;padding:6px 14px;border-radius:100px;
+  background:var(--lime-tint);box-shadow:inset 0 0 0 2px var(--ink);font-size:12.5px;white-space:nowrap;
+  font-variant-numeric:tabular-nums;animation:fadeUp .4s var(--ease) both}
+.visits[hidden]{display:none}
+.v-item{display:inline-flex;align-items:baseline;gap:5px}
+.v-k{font-weight:600;opacity:.72}
+.visits b{font-family:var(--font-display);font-size:14.5px;font-weight:800;letter-spacing:.01em}
+.v-sep{width:2px;height:14px;border-radius:2px;background:var(--ink);opacity:.25}
+@media (max-width:640px){
+  .nav-in{padding:0 14px;gap:10px}
+  .nav-brand{font-size:0;gap:0}                  /* 좁은 화면: 게임기 그림만 남기고 방문자 수를 보인다 */
+  .visits{padding:5px 11px;gap:8px;font-size:11.5px}
+  .visits b{font-size:13.5px}
+}
+@media (max-width:380px){.nav-btn{padding:7px 11px;font-size:12px}}
 #bar{position:absolute;left:0;bottom:-2px;height:4px;width:0;background:var(--blue-500);z-index:1}
 
 /* ── hero: 왼쪽 한국어 제목·검색·단추, 오른쪽 최신 게임 화면 + 게임기 ── */
@@ -207,6 +223,11 @@ h1,h2,h3,.eyebrow b,#empty p:first-child{font-synthesis:none}
 .chips.grade .chip{padding:9px 12px 9px 18px;font-size:14px;font-weight:700}
 .chips.subject .chip{padding:7px 10px 7px 15px;font-size:13px;font-weight:600}
 .chips .sep{width:2px;height:26px;margin:0 4px;background:var(--ink);opacity:.22;border-radius:2px}
+/* 정렬: 인기순(게임을 연 횟수) · 최신순(올린 순서). 학년·학기 묶음 안에서 정렬한다 */
+.sortbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.sort-k{font-size:13px;font-weight:700;margin-right:2px}
+.sortbar .chip{padding:7px 15px;font-size:13px;font-weight:700}
+.sort-note{font-size:12.5px;opacity:.68}
 
 /* ── sections + cards ── */
 #results{display:flex;flex-direction:column;gap:52px}
@@ -446,9 +467,9 @@ footer{background:var(--paper);padding:48px 24px 40px;box-shadow:inset 0 2px 0 0
   .browse{padding:48px 20px 88px}
   .grid{gap:22px}
 }
-/* ── 전원 인트로: 검은 화면의 꺼진 게임기 → 누르면(또는 아무 키) 딸깍 소리와 함께 전원 불빛 → 화면이 켜짐
-      → 픽셀 등장 + 띠리리링 → 화면 속으로 확대되며 사이트가 열림(누른 뒤 약 1.4초).
-      브라우저는 한 번 누르기 전에는 소리를 막으므로, 소리가 꼭 나게 하려고 '눌러서 켜기'로 시작한다 ── */
+/* ── 전원 인트로: 검은 화면의 꺼진 게임기 → 저절로(누르지 않아도) 딸깍 소리와 함께 전원 불빛 → 화면이 켜짐
+      → 픽셀 등장 + 띠리리링 → 화면 속으로 확대되며 사이트가 열림(약 2초). 켜지는 중에 누르면 바로 들어간다.
+      브라우저는 한 번도 누르지 않은 페이지의 소리를 막을 수 있다. 막히면 처음 누르는 순간 효과음을 낸다 ── */
 #power{display:none}
 .powering #power{display:flex;position:fixed;inset:0;z-index:9999;background:var(--ink);
   flex-direction:column;align-items:center;justify-content:center;gap:18px;cursor:pointer;outline:none;
@@ -473,11 +494,6 @@ footer{background:var(--paper);padding:48px 24px 40px;box-shadow:inset 0 2px 0 0
   letter-spacing:.02em;animation:fadeUp .35s var(--ease) .15s both}
 .pw-title b{color:var(--mutagen);font-weight:inherit}
 #power.on .pw-title{animation:pwTitleOut .15s var(--ease) .75s both}
-.pw-press{margin:6px 0 0;display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:100px;
-  background:var(--mutagen);color:var(--ink);font-size:15px;font-weight:700;
-  box-shadow:inset 0 0 0 2px var(--ink), 3px 3px 0 0 var(--paper);animation:pwBlink 1.1s steps(1,end) .5s infinite}
-.pw-press svg{width:16px;height:16px}
-#power.on .pw-press{animation:pwTitleOut .1s linear forwards}
 @keyframes pwIn{0%{opacity:0;transform:scale(.82)}100%{opacity:1;transform:scale(1)}}
 @keyframes pwBreath{0%{transform:translateY(0)}100%{transform:translateY(-6px)}}
 @keyframes pwPress{0%{transform:scale(1)}50%{transform:scale(.95)}100%{transform:scale(1)}}
@@ -511,7 +527,7 @@ footer{background:var(--paper);padding:48px 24px 40px;box-shadow:inset 0 2px 0 0
 </head>
 <body>
 
-<div id="power" class="idle" role="button" tabindex="0" aria-label="눌러서 전원 켜고 들어가기">
+<div id="power" class="idle" role="button" tabindex="0" aria-label="전원 켜는 중 · 누르면 바로 들어가기">
   <div class="pw-console">
     <svg viewBox="0 0 132 168">
       <rect x="4" y="4" width="124" height="160" rx="16" fill="#fff" stroke="#000" stroke-width="4"/>
@@ -531,7 +547,6 @@ footer{background:var(--paper);padding:48px 24px 40px;box-shadow:inset 0 2px 0 0
     </svg>
   </div>
   <p class="pw-title">에듀테크 <b>게임</b> 저장소</p>
-  <p class="pw-press"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/></svg>눌러서 전원 켜기</p>
 </div>
 <script>
 /* 전원 인트로: 이 스크립트는 아래 큰 스크립트와 따로 돈다(혹시 아래에서 오류가 나도 인트로에 갇히지 않게) */
@@ -539,7 +554,7 @@ footer{background:var(--paper);padding:48px 24px 40px;box-shadow:inset 0 2px 0 0
   var root = document.documentElement, el = document.getElementById('power');
   if (!root.classList.contains('powering') || !el) { if (el) el.remove(); return; }
   window.__introWait = window.__introWait || [];
-  var state = 'idle', ac = null;
+  var state = 'idle', ac = null, chimed = false;
   function end() {
     if (state === 'done') return; state = 'done';
     root.classList.remove('powering');
@@ -554,31 +569,59 @@ footer{background:var(--paper);padding:48px 24px 40px;box-shadow:inset 0 2px 0 0
     g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
     o.connect(g); g.connect(ac.destination); o.start(at); o.stop(at + dur + 0.02);
   }
-  function sound() {   /* 딸깍 + 도·미·솔·높은 도 */
+  function chime() {   /* 딸깍 + 도·미·솔·높은 도 */
+    var t = ac.currentTime + 0.01;
+    tone(140, t, 0.06, 0.12, 'triangle');
+    tone(523, t + 0.28, 0.12, 0.06); tone(659, t + 0.37, 0.12, 0.06); tone(784, t + 0.46, 0.12, 0.06);
+    tone(1047, t + 0.55, 0.42, 0.06); tone(1568, t + 0.55, 0.42, 0.025, 'triangle');
+  }
+  /* 소리를 낸다. 브라우저가 막고 있으면(아직 한 번도 누르지 않음) 울리지 않고 false를 돌려준다 */
+  function sound() {
+    if (chimed) return true;
     try {
-      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      ac = ac || new AC(); if (ac.state !== 'running') ac.resume();
-      var t = ac.currentTime + 0.01;
-      tone(140, t, 0.06, 0.12, 'triangle');
-      tone(523, t + 0.28, 0.12, 0.06); tone(659, t + 0.37, 0.12, 0.06); tone(784, t + 0.46, 0.12, 0.06);
-      tone(1047, t + 0.55, 0.42, 0.06); tone(1568, t + 0.55, 0.42, 0.025, 'triangle');
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return true;
+      ac = ac || new AC();
+      if (ac.state !== 'running') { var r = ac.resume(); if (r && r.catch) r.catch(function () {}); }
+      if (ac.state !== 'running') return false;
+      chimed = true; chime(); return true;
+    } catch (e) { return true; }
+  }
+  /* 소리가 막혔으면: 화면 어디든 처음 누르는(또는 키를 치는) 순간 효과음을 낸다(한 번만) */
+  var UNLOCK = ['pointerup', 'touchend', 'mousedown', 'keydown'];
+  function unlock() {
+    if (chimed) return stopWaiting();
+    try {
+      ac.resume().then(function () { if (!chimed) { chimed = true; chime(); } }, function () {});
     } catch (e) {}
+    stopWaiting();
+  }
+  function waitForTouch() { UNLOCK.forEach(function (n) { window.addEventListener(n, unlock, true); }); }
+  function stopWaiting() { UNLOCK.forEach(function (n) { window.removeEventListener(n, unlock, true); }); }
+  function start() {
+    if (state !== 'idle') return;
+    state = 'on';
+    if (!sound()) {
+      /* 막혀도 브라우저마다 잠깐 뒤에 풀리기도 한다(자주 온 사이트 등) */
+      setTimeout(function () { if (!chimed && ac && ac.state === 'running') { chimed = true; chime(); } }, 60);
+      waitForTouch();
+    }
+    el.classList.remove('idle'); el.classList.add('on');
+    el.addEventListener('animationend', function (ev) { if (ev.target === el) end(); });
+    setTimeout(end, 1700);                        /* 안전장치 */
   }
   function press(e) {
     if (e && e.type === 'keydown' && (e.ctrlKey || e.metaKey || e.altKey)) return;
     if (e && e.cancelable) e.preventDefault();
-    if (state === 'idle') {
-      state = 'on'; sound();                      /* 누른 그 순간에 소리를 내야 브라우저가 막지 않는다 */
-      el.classList.remove('idle'); el.classList.add('on');
-      el.addEventListener('animationend', function (ev) { if (ev.target === el) end(); });
-      setTimeout(end, 1700);                      /* 안전장치 */
-    } else if (state === 'on') {                  /* 켜지는 중에 한 번 더 누르면 바로 들어간다 */
+    if (state === 'idle') start();                /* 저절로 켜지기 전에 누르면 바로 켠다 */
+    else if (state === 'on') {                    /* 켜지는 중에 누르면 바로 들어간다 */
       state = 'skip'; el.classList.add('skip'); setTimeout(end, 230);
     }
   }
   el.addEventListener('pointerdown', press);
   document.addEventListener('keydown', function k(e) { if (state === 'done') { document.removeEventListener('keydown', k); return; } press(e); });
   try { el.focus({ preventScroll: true }); } catch (e) {}
+  /* 누르지 않아도 게임기가 나타난 뒤(0.6초) 저절로 전원이 켜진다 */
+  setTimeout(start, 600);
 })();
 </script>
 
@@ -586,6 +629,7 @@ footer{background:var(--paper);padding:48px 24px 40px;box-shadow:inset 0 2px 0 0
   <div class="nav-in">
     <a class="nav-brand" href="#top"><svg class="nav-mark" viewBox="0 0 132 168" aria-hidden="true"><rect x="6" y="6" width="120" height="156" rx="18" fill="#fff" stroke="#000" stroke-width="12"/><rect x="22" y="22" width="88" height="62" rx="6" fill="#699bf7" stroke="#000" stroke-width="10"/><rect x="22" y="108" width="16" height="40" rx="3"/><rect x="10" y="120" width="40" height="16" rx="3"/><circle cx="98" cy="116" r="11"/><circle cx="78" cy="138" r="11"/></svg>에듀테크 게임 저장소</a>
     <div class="nav-right">
+      <p class="visits" id="visits" hidden aria-live="off"><span class="v-item"><span class="v-k">오늘</span><b id="visitToday">0</b></span><span class="v-sep" aria-hidden="true"></span><span class="v-item"><span class="v-k">누적</span><b id="visitTotal">0</b></span></p>
       <a class="hard nav-btn" href="#browse">전체 게임</a>
     </div>
   </div>
@@ -658,6 +702,12 @@ footer{background:var(--paper);padding:48px 24px 40px;box-shadow:inset 0 2px 0 0
       </div>
       <div class="chips grade" id="gradeTabs"></div>
       <div class="chips subject" id="subjectTabs"></div>
+      <div class="sortbar" role="group" aria-label="정렬">
+        <span class="sort-k">정렬</span>
+        <button type="button" class="chip" data-sort="pop" aria-pressed="true">인기순</button>
+        <button type="button" class="chip" data-sort="new" aria-pressed="false">최신순</button>
+        <span class="sort-note" id="sortNote">게임을 많이 연 순서예요</span>
+      </div>
     </div>
 
     <div id="results"></div>
@@ -683,7 +733,7 @@ footer{background:var(--paper);padding:48px 24px 40px;box-shadow:inset 0 2px 0 0
       <h3>이 사이트는</h3>
       <ul>
         <li>설치·회원가입·로그인·광고 없이 무료예요.</li>
-        <li>학생 이름과 기록은 그 기기 안에만 저장돼요. 어디로도 보내지 않아요.</li>
+        <li>학생 이름과 기록은 그 기기 안에만 저장돼요. 바깥으로는 방문 수와 게임을 연 횟수만 세요.</li>
         <li>PC·태블릿·휴대폰 브라우저에서 바로 열려요. 타자 게임은 키보드가 필요해요.</li>
         <li>교과서 단원 복습용이라 출판사와 상관없이 쓸 수 있어요.</li>
       </ul>
@@ -1207,7 +1257,7 @@ function render() {
   if (!REDUCED) results.querySelectorAll('.card').forEach(el => snap.set(el.dataset.gid, el.getBoundingClientRect()));
 
   const tokens = queryTokens();
-  const filtered = games.filter(g => passes(g, { grade, subject, term, tokens }));
+  const filtered = sortGames(games.filter(g => passes(g, { grade, subject, term, tokens })));
   const collapse = !tokens.length && term === 'all';
 
   results.innerHTML = '';
@@ -1377,6 +1427,7 @@ function openGame(id, pushHash) {
     try { frame.focus(); frame.contentWindow.focus(); } catch (e) {}
   };
   frame.src = url;
+  countPlay(g.id);
   $('#launch').classList.add('open');
   document.body.style.overflow = 'hidden';
   document.title = g.title + ' · 에듀테크 게임 저장소';
@@ -1583,6 +1634,110 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
   document.addEventListener('pointerleave', () => { if (cur) { cur.classList.remove('tilt'); cur = null; } });
 }
 
+/* ── 방문자 수(오늘·누적)와 인기순 ──
+   GitHub Pages에는 서버가 없어서 무료 공개 카운터(abacus.jasoncameron.dev)에 숫자만 센다.
+   보내는 것은 칸 이름(날짜, 게임 번호)뿐이고, 학생 이름·기록은 보내지 않는다.
+   · 오늘: 한국 날짜별 칸. 같은 기기는 하루에 1명으로 센다.
+   · 누적: 7846(2026-11-30 기준 인디스쿨 게시글 누적 조회수, 선생님이 정한 시작값) + 이 사이트에서 센 방문 수.
+   · 인기순: 게임을 연 횟수(같은 탭에서 같은 게임은 1번). 6시간마다 새로 받아 온다.
+   카운터에 닿지 못하면 방문자 수는 숨기고, 정렬은 최신순과 같게 된다. */
+const STATS = { api: 'https://abacus.jasoncameron.dev', ns: 'hs7733-edutech-hub', base: 7846 };
+const POP_KEY = 'hub_pop_v1', POP_TTL = 6 * 3600 * 1000, SORT_KEY = 'hub_sort';
+let pop = null;                               // { 게임 번호: 연 횟수 }
+let sortMode = 'pop';
+try { if (localStorage.getItem(SORT_KEY) === 'new') sortMode = 'new'; } catch (e) {}
+
+function statCall(op, key) {                  // op: 'hit'(1 올리고 받기) 또는 'get'(받기만)
+  const ctl = 'AbortController' in window ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), 8000) : 0;
+  return fetch(STATS.api + '/' + op + '/' + STATS.ns + '/' + key, { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+    .then(r => {
+      clearTimeout(timer);
+      if (r.status === 404) return 0;           // 아직 한 번도 안 센 칸
+      if (!r.ok) throw new Error('stat ' + r.status);
+      return r.json().then(j => Math.max(0, Number(j && j.value) || 0));
+    }, err => { clearTimeout(timer); throw err; });
+}
+function kstDay() { return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
+
+function rollNumber(el, to) {
+  const fmt = n => Math.round(n).toLocaleString('ko-KR');
+  if (REDUCED) { el.textContent = fmt(to); return; }
+  const from = Math.max(0, to - Math.min(to, 120)), t0 = performance.now();
+  const step = t => {
+    const p = Math.min(1, (t - t0) / 900);
+    el.textContent = fmt(from + (to - from) * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function countVisit() {
+  const day = kstDay();
+  let first = false;
+  try { first = localStorage.getItem('hub_visit_day') !== day; } catch (e) { first = false; }
+  const op = first ? 'hit' : 'get';
+  const settle = p => p.then(value => ({ ok: true, value }), () => ({ ok: false }));   // 옛 브라우저용(allSettled 대신)
+  Promise.all([settle(statCall(op, 'visit-' + day)), settle(statCall(op, 'visit-total'))]).then(([t, a]) => {
+    if (!t.ok || !a.ok) return;                 // 하나라도 못 받으면 숨긴 채로 둔다
+    if (first) { try { localStorage.setItem('hub_visit_day', day); } catch (e) {} }
+    $('#visits').hidden = false;
+    afterIntro(() => { rollNumber($('#visitToday'), t.value); rollNumber($('#visitTotal'), STATS.base + a.value); });
+  });
+}
+
+function savePop() { try { localStorage.setItem(POP_KEY, JSON.stringify({ at: Date.now(), pop })); } catch (e) {} }
+function loadPop() {
+  let fresh = false;
+  try {
+    const c = JSON.parse(localStorage.getItem(POP_KEY) || 'null');
+    if (c && c.pop) { pop = c.pop; fresh = Date.now() - c.at < POP_TTL; }
+  } catch (e) {}
+  if (fresh) return;
+  /* 게임마다 칸이 하나라 6개씩 나눠 받는다(무료 카운터를 한꺼번에 두드리지 않게) */
+  const ids = games.map(g => String(g.id)), got = {};
+  let i = 0, fail = 0;
+  const worker = () => {
+    if (i >= ids.length) return Promise.resolve();
+    const id = ids[i++];
+    return statCall('get', 'play-' + id).then(v => { got[id] = v; }, () => { fail++; }).then(worker);
+  };
+  Promise.all(Array.from({ length: 6 }, worker)).then(() => {
+    if (fail > ids.length / 2) return;          // 거의 못 받았으면 버린다(다음에 다시)
+    pop = Object.assign({}, pop || {}, got);
+    savePop();
+    if (sortMode === 'pop') render();
+  });
+}
+function countPlay(id) {
+  const k = 'hub_play_' + id;
+  try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) { return; }
+  statCall('hit', 'play-' + id).then(v => { pop = pop || {}; pop[String(id)] = v; savePop(); }, () => {});
+}
+
+/* 시리즈(캐치 1~10탄 등)는 카드 1장이라 편들을 한 덩어리로 본다: 인기는 합, 최신은 가장 늦게 올린 편 */
+function sortGames(list) {
+  const popOf = g => g.series ? seriesEpisodes(g.series).reduce((s, x) => s + ((pop && pop[x.id]) || 0), 0) : ((pop && pop[g.id]) || 0);
+  const newOf = g => g.series ? Math.max.apply(null, seriesEpisodes(g.series).map(x => Number(x.id) || 0)) : (Number(g.id) || 0);
+  const rows = list.map((g, i) => ({ g, i, p: popOf(g), n: newOf(g) }));
+  rows.sort((a, b) => (sortMode === 'pop' ? b.p - a.p : 0) || b.n - a.n || a.i - b.i);
+  return rows.map(r => r.g);
+}
+function paintSort() {
+  document.querySelectorAll('.sortbar .chip').forEach(b => {
+    const on = b.dataset.sort === sortMode;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  $('#sortNote').textContent = sortMode === 'pop' ? '게임을 많이 연 순서예요' : '최근에 올린 게임부터 보여요';
+}
+document.querySelectorAll('.sortbar .chip').forEach(b => {
+  b.onclick = () => {
+    if (sortMode === b.dataset.sort) return;
+    sortMode = b.dataset.sort;
+    try { localStorage.setItem(SORT_KEY, sortMode); } catch (e) {}
+    paintSort(); render();
+  };
+});
+
 /* ── boot: 이 브라우저에서 관리자 창으로 고친 목록이 있고, 그 뒤로 저장소 목록이 바뀌지 않았으면 그것을 쓴다 ── */
 function boot() {
   /* 마지막 업데이트 날짜: GitHub Pages가 알려 주는 파일 수정 날짜를 쓴다(따로 고칠 필요 없음) */
@@ -1592,9 +1747,13 @@ function boot() {
   if (local && Number(local.base || 0) >= baseVersion) games = local.games;
   buildTicker();
   renderFresh();
+  paintSort();
+  try { const c = JSON.parse(localStorage.getItem(POP_KEY) || 'null'); if (c && c.pop) pop = c.pop; } catch (e) {}
   render();
   syncHash();
   document.querySelectorAll('[data-anim]').forEach(watch);
+  /* 숫자 받아 오기는 화면을 다 그린 뒤에 한다(느린 학교 인터넷에서도 목록이 먼저 뜨게) */
+  if ('fetch' in window) { countVisit(); loadPop(); }
 }
 boot();
 </script>
