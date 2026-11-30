@@ -83,7 +83,7 @@ button{font-family:"Jua","DoH",sans-serif;cursor:pointer;-webkit-tap-highlight-c
 #cloud .h{display:block;font-size:21px;color:#7440e6;margin-bottom:4px;position:relative;z-index:1}
 #cloud b{color:#e0244d;font-weight:normal}
 #banner{position:absolute;left:0;right:0;top:118px;text-align:center;font-family:"Bagel","Jua",sans-serif;font-size:76px;color:#fff;pointer-events:none;transform-origin:50% 60%}
-#banner small{display:block;font-family:"Jua","DoH",sans-serif;font-size:30px;margin-top:4px}
+#banner small{display:table;margin:6px auto 0;font-family:"Jua","DoH",sans-serif;font-size:30px;padding:4px 20px 6px;border-radius:22px;background:linear-gradient(#5ee6b8,#14a87c);box-shadow:0 0 0 4px #2a2350,0 5px 0 #2a2350;text-shadow:-2px -2px 0 #2a2350,2px -2px 0 #2a2350,-2px 2px 0 #2a2350,2px 2px 0 #2a2350}
 #note{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);padding:10px 24px;font-size:25px;border-radius:24px;pointer-events:none;white-space:nowrap}
 #note b{color:#fff2a0}#note.j-lemon b{color:#e0244d}
 
@@ -188,7 +188,7 @@ button{font-family:"Jua","DoH",sans-serif;cursor:pointer;-webkit-tap-highlight-c
 .howRow canvas{display:block;margin:0 auto 8px;width:240px;height:150px}
 .howRow b{display:block;font-size:24px;color:#e0244d;font-weight:normal}
 /* 노선 완료 */
-#clearUI .win{width:620px;text-align:center}
+#clearUI .win{width:560px;text-align:center}
 #clearUI .big{font-size:26px;line-height:1.5}
 #clearUI .big b{font-family:"Bagel","Jua",sans-serif;font-weight:normal;font-size:34px;color:#ffe27a}
 #speed{position:absolute;inset:0;pointer-events:none;opacity:0;background:repeating-conic-gradient(from 0deg at 50% 52%,rgba(255,255,255,0) 0deg 4deg,rgba(255,255,255,.55) 4deg 4.5deg,rgba(255,255,255,0) 4.5deg 9deg);-webkit-mask-image:radial-gradient(ellipse at 50% 52%,transparent 34%,#000 78%);mask-image:radial-gradient(ellipse at 50% 52%,transparent 34%,#000 78%)}
@@ -210,7 +210,7 @@ button{font-family:"Jua","DoH",sans-serif;cursor:pointer;-webkit-tap-highlight-c
 #clearUI.celebrate #bNextRoute,#clearUI.celebrate #bClearShelf{animation:lnIn .25s ease-out both;animation-delay:1.05s}
 #clearUI .ln{display:block}
 #clearUI .zrow{display:flex;justify-content:center;gap:10px;margin:2px 0}
-#clearUI .zrow svg{width:58px;height:58px;fill:rgba(255,255,255,.3);stroke:#2a2350;stroke-width:3.5;stroke-linejoin:round}
+#clearUI .zrow svg{width:76px;height:76px;fill:rgba(255,255,255,.3);stroke:#2a2350;stroke-width:3.5;stroke-linejoin:round}
 #clearUI .zrow svg.on{fill:#ffd23a}
 #clearUI.celebrate .zrow svg.on{animation:zsPop .32s cubic-bezier(.2,1.8,.4,1) both;animation-delay:var(--d)}
 @keyframes zsPop{0%{transform:scale(0) rotate(-40deg)}100%{transform:scale(1) rotate(0)}}
@@ -5275,10 +5275,10 @@ function updateFace(dt) {
   const T0 = TRAIN, F = T0.F; if (!F) return;
   if (T0.exprT > 0) { T0.exprT -= dt; if (T0.exprT <= 0) T0.expr = 'idle'; }
   T0.blinkT -= dt; let blink = 1; if (T0.blinkT < 0.14) blink = 0.1; if (T0.blinkT < 0) T0.blinkT = 0.8 + Math.random() * 1.2;
-  const e = T0.expr, big = e === 'oops' || e === 'wow' ? 1.22 : e === 'focus' ? 0.92 : 1, happy = e === 'joy';
+  const e = T0.expr, big = e === 'wow' ? 1.38 : e === 'oops' ? 1.25 : e === 'focus' ? 0.9 : 1, happy = e === 'joy';
   F.eyes.forEach((m, k) => { m.visible = !happy; m.scale.set(big, 1.05 * big * (e === 'focus' ? 0.8 : 1) * blink, 0.6); F.pupils[k].visible = !happy && blink > 0.5; F.shines[k].visible = !happy && blink > 0.5; F.happy[k].visible = happy;
-    F.pupils[k].scale.setScalar(e === 'oops' ? 0.7 : 1).setZ(0.5); F.pupils[k].position.y = (F.eyeY ?? 0.98) + (e === 'focus' ? 0.1 : 0); F.shines[k].position.y = F.pupils[k].position.y + 0.08;
-    F.brows[k].rotation.z = (k ? -1 : 1) * (e === 'focus' ? -0.35 : e === 'oops' ? 0.25 : 0); F.brows[k].position.y = (F.browY ?? 1.46) + (e === 'oops' || e === 'wow' ? 0.12 : 0); });
+    F.pupils[k].scale.setScalar(e === 'oops' ? 0.55 : e === 'wow' ? 1.15 : 1).setZ(0.5); F.pupils[k].position.y = (F.eyeY ?? 0.98) + (e === 'focus' ? 0.1 : 0); F.shines[k].position.y = F.pupils[k].position.y + 0.08;
+    F.brows[k].rotation.z = (k ? -1 : 1) * (e === 'focus' ? -0.35 : e === 'oops' ? 0.4 : 0); F.brows[k].position.y = (F.browY ?? 1.46) + (e === 'wow' ? 0.2 : e === 'oops' ? 0.12 : 0); });
   F.smile.visible = e === 'idle'; F.open.visible = e === 'joy' || e === 'wow'; F.o.visible = e === 'oops'; F.flat.visible = e === 'focus';
 }
 /* 길 위의 자세: 몸통 기준점 s(앞쪽 끝)에서 차량마다 뒤로 */
@@ -5315,9 +5315,9 @@ function updateTrainAnim(dt, ds) {
 const STAGES = [
   { name: '놀이 매트 마을', topic: '원주와 원주율', col: '#ff3b5c' },
   { name: '블록 산', topic: '원주와 지름·반지름', col: '#2f8cff' },
-  { name: '물컵 호수', topic: '굴러간 거리', col: '#2ed3a0' },
+  { name: '물컵 호수', topic: '굴러간 거리와 둘레', col: '#2ed3a0' },
   { name: '피자 광장', topic: '원의 넓이', col: '#8e5bff' },
-  { name: '밤의 창가', topic: '색칠한 부분의 넓이', col: '#ff8a2a' }];
+  { name: '밤의 창가', topic: '색칠한 부분과 넓이 활용', col: '#ff8a2a' }];
 const PI_T = '(원주율: 3.14)';
 const Q = [
   /* ── 1노선: 원주와 원주율 ── */
@@ -5344,7 +5344,7 @@ const Q = [
     hint: '(원주) ÷ (지름)을 소수 셋째 자리까지 계산한 다음, 셋째 자리에서 반올림해요.',
     exp: '53.4 ÷ 17 = 3.141…, 65.98 ÷ 21 = 3.141…이므로 둘 다 3.14예요. 원의 크기가 달라도 원주율은 같아요.' },
   { no: 6, st: 0, src: '학습지 6', fig: { k: 'circleD', d: 9, fill: '#ffffff', note: '원주: 28.26 cm' },
-    steps: [{ ask: '원주와 지름을 이용하여 원주율을 구해 보세요.', opts: ['3.14', '3.41', '3.04', '3.24'], ans: '3.14' }],
+    steps: [{ ask: '원주가 28.26 cm인 원이에요.\n원주와 지름을 이용하여 원주율을 구해 보세요.', opts: ['3.14', '3.41', '3.04', '3.24'], ans: '3.14' }],
     hint: '원주율은 (원주) ÷ (지름)이에요. 그림에서 지름의 길이를 찾아 원주를 나눠 보세요.',
     exp: '그림의 지름은 9 cm예요. 28.26 ÷ 9 = 3.14예요.' },
   /* ── 2노선: 원주와 지름·반지름 ── */
@@ -5379,7 +5379,7 @@ const Q = [
     hint: '바퀴가 한 바퀴 구르면 원주만큼 가요. 한 바퀴 거리를 구한 다음, 굴린 횟수만큼 곱해요.',
     exp: '한 바퀴는 17 × 3.14 = 53.38 (cm), 4바퀴는 53.38 × 4 = 213.52 (cm)예요.' },
   { no: 14, st: 2, src: '변형',
-    steps: [{ ask: '지름이 24 cm인 기차 바퀴가 5바퀴 굴렀어요. 기차는 몇 cm 갔을까요? ' + PI_T, opts: ['75.36 cm', '188.4 cm', '376.8 cm', '753.6 cm'], ans: '376.8 cm' }],
+    steps: [{ ask: '화물 기차의 바퀴 지름이 24 cm예요. 바퀴가 5바퀴 굴렀다면 화물 기차는 몇 cm 갔을까요? ' + PI_T, opts: ['75.36 cm', '188.4 cm', '376.8 cm', '753.6 cm'], ans: '376.8 cm' }],
     hint: '바퀴가 한 바퀴 돌 때 가는 거리는 원의 무엇과 같을까요? 그 거리가 몇 번 모이는지 생각해 보세요.',
     exp: '한 바퀴는 24 × 3.14 = 75.36 (cm), 5바퀴는 75.36 × 5 = 376.8 (cm)예요.' },
   { no: 15, st: 2, src: '변형',
@@ -5391,7 +5391,7 @@ const Q = [
     hint: '반지름이 주어졌어요. 원주를 구하려면 먼저 지름을 알아야 해요.',
     exp: '지름은 15 × 2 = 30 (cm), 한 바퀴는 30 × 3.14 = 94.2 (cm), 6바퀴는 94.2 × 6 = 565.2 (cm)예요.' },
   { no: 17, st: 2, src: '변형',
-    steps: [{ ask: '지름이 18 cm인 바퀴는 지름이 8 cm인 바퀴보다 한 바퀴 굴렀을 때 몇 cm 더 갈까요? ' + PI_T, opts: ['10 cm', '31.4 cm', '56.52 cm', '81.64 cm'], ans: '31.4 cm' }],
+    steps: [{ ask: '한 바퀴 굴렸을 때, 지름이 18 cm인 바퀴는 지름이 8 cm인 바퀴보다 몇 cm 더 갈까요? ' + PI_T, opts: ['10 cm', '31.4 cm', '56.52 cm', '81.64 cm'], ans: '31.4 cm' }],
     hint: '두 바퀴가 한 바퀴씩 굴렀을 때 가는 거리(원주)를 각각 구해서 빼 보세요.',
     exp: '18 × 3.14 = 56.52 (cm), 8 × 3.14 = 25.12 (cm)이므로 56.52 − 25.12 = 31.4 (cm) 더 가요. 지름이 길면 원주도 길어요.' },
   { no: 18, st: 2, src: '변형',
@@ -5529,9 +5529,10 @@ function drawBoard(g, W2, H2, st, mode, Hc) {
   /* 판 높이는 내용에 맞춘다(Hc를 주면 그 높이 안에 맞춤). 돌려준 값 = 쓴 높이(px) */
   const q = st.q, step = q.steps[st.i], fig = step.fig || q.fig;
   const showFig = fig && mode !== 'ok';
-  const tx0 = 40, tw = showFig ? W2 * 0.56 : W2 - 80, body = mode === 'ok' ? q.exp : step.ask;
-  const maxH = Hc || H2; let fs = step.small && mode !== 'ok' ? 40 : 54, lines;
-  for (; fs >= 26; fs -= 2) { g.font = FONT(fs); lines = wrapLines(g, body, tw); if (104 + lines.length * fs * 1.36 + 22 <= maxH && lines.length <= (showFig ? 7 : 6)) break; }
+  const tx0 = 40, tw = showFig ? W2 * 0.58 : W2 - 80, body = mode === 'ok' ? q.exp : step.ask;
+  const maxH = Hc || H2; let fs = step.small && mode !== 'ok' ? 42 : 54, lines;
+  for (; fs >= 28; fs -= 2) { g.font = FONT(fs); lines = wrapLines(g, body, tw); if (104 + lines.length * fs * 1.36 + 22 <= maxH && lines.length <= (showFig ? 7 : 6)) break; }
+  if (fs < 28) { fs = 28; g.font = FONT(fs); lines = wrapLines(g, body, tw); }
   const lh = fs * 1.36, textH = lines.length * lh;
   const used = Hc || Math.min(H2, Math.max(showFig ? 420 : 250, 104 + textH + 30));
   g.clearRect(0, 0, W2, H2);
@@ -5546,15 +5547,16 @@ function drawBoard(g, W2, H2, st, mode, Hc) {
   g.font = FONT(fs); g.textAlign = 'left'; g.textBaseline = 'top';
   const ty = 100 + Math.max(0, (used - 100 - 20 - textH) / 2);
   lines.forEach((ln, k) => { drawRich(g, ln, tx0, ty + k * lh, fs); });
-  if (showFig) { g.fillStyle = '#ffffff'; rr(g, W2 * 0.6, 98, W2 * 0.38, used - 114, 26); g.fill(); drawFig(g, fig, W2 * 0.6 + 10, 106, W2 * 0.38 - 20, used - 130); }
+  if (showFig) { g.fillStyle = '#ffffff'; rr(g, W2 * 0.62, 98, W2 * 0.36, used - 114, 26); g.fill(); drawFig(g, fig, W2 * 0.62 + 10, 106, W2 * 0.36 - 20, used - 130); }
   return used;
 }
 /* 숫자는 진한 남색 + 연노랑 형광펜 띠, □는 점선 상자 */
 function drawRich(g, ln, x, y, fs) {
-  const parts = ln.split(/(\d+(?:[.,]\d+)*|□)/), plain = /^[①-⑤]/.test(ln);
+  const parts = ln.split(/(\d+(?:[.,]\d+)*|□|<)/), plain = /^[①-⑤]/.test(ln);
   parts.forEach((p, i) => { if (!p) return; const w = g.measureText(p).width;
     const num = /^\d/.test(p) && !plain && !(/\($/.test(parts[i - 1] || '') && /^\)/.test(parts[i + 1] || ''));
-    if (p === '□') { g.save(); g.setLineDash([5, 4]); g.strokeStyle = '#ff3b5c'; g.lineWidth = 3; g.strokeRect(x + 2, y + fs * 0.08, w - 4, fs * 0.95); g.restore(); }
+    if (p === '<') { /* 부등호는 글꼴의 가는 꺾쇠(〈)처럼 보이지 않게 굵은 선으로 직접 그림 */ g.save(); g.strokeStyle = '#2a2350'; g.lineWidth = Math.max(3, fs * 0.1); g.lineCap = 'round'; g.lineJoin = 'round'; const cx = x + w / 2, cy = y + fs * 0.52, s2 = fs * 0.26; g.beginPath(); g.moveTo(cx + s2, cy - s2); g.lineTo(cx - s2, cy); g.lineTo(cx + s2, cy + s2); g.stroke(); g.restore(); }
+    else if (p === '□') { g.save(); g.setLineDash([5, 4]); g.strokeStyle = '#ff3b5c'; g.lineWidth = 3; g.strokeRect(x + 2, y + fs * 0.08, w - 4, fs * 0.95); g.restore(); }
     else if (num) { g.fillStyle = 'rgba(255,210,58,.45)'; g.fillRect(x - 2, y + fs * 0.55, w + 4, fs * 0.45); g.fillStyle = '#1d2a8a'; g.fillText(p, x, y); }
     else { g.fillStyle = '#2a2350'; g.fillText(p, x, y); }
     x += w; });
@@ -5838,9 +5840,9 @@ function buildFun() {
 /* 이번 노선 별 사탕 출처(노선 완주 카드에 보여 줌) */
 function gain(kind, n) { G.zg = G.zg || { c: 0, g: 0, s: 0, m: 0 }; G.zg[kind] += n; }
 function resetFun(z) { G.zg = { c: 0, g: 0, s: 0, m: 0 }; SLOWZ.forEach((q) => { if (q.zone === z) { q.done = false; q.ok = true; q.warn = false; } }); GOLD.list.forEach((q) => { if (q.zone === z) { q.got = 0; q.m.visible = true; q.m.scale.setScalar(1.9); } }); }
-function noteMsg(html, kind) { const n = $('note'); n.innerHTML = html; n.className = 'jelly ' + (kind || 'j-lemon'); show(n, true); G.noteT = 2.4; }
+function noteMsg(html, kind) { G.noteDrive = false; const n = $('note'); n.innerHTML = html; n.className = 'jelly ' + (kind || 'j-lemon'); show(n, true); G.noteT = 2.4; }
 function updateFun(dt) {
-  if (G.noteT > 0) { G.noteT -= dt; if (G.noteT <= 0) show($('note'), false); }
+  if (G.noteT > 0) { G.noteT -= dt; if (G.noteDrive && G.ps !== 'drive') G.noteT = 0; /* 역에 서면 운전 안내는 바로 지움 */ if (G.noteT <= 0) show($('note'), false); }
   GOLD.list.forEach((q, i) => { if (q.got >= 1) return; if (q.got) { q.got = Math.min(1, q.got + dt * 2.2); q.m.scale.setScalar(1.9 * (1 + q.got * 1.2) * (1 - q.got)); q.m.position.copy(q.base).addScaledVector(q.up, q.got * 4); if (q.got >= 1) q.m.visible = false; return; }
     q.m.rotation.y += dt * 2.4; q.m.position.copy(q.base).addScaledVector(q.up, Math.sin(T * 3 + i) * 0.3); });
   if (SCENE !== 'play') return;
@@ -5852,7 +5854,7 @@ function updateFun(dt) {
   const slowV = VSLOW * TRAIN.D / 20 * 1.12;
   for (const z of SLOWZ) { if (z.done || z.zone !== G.zone) continue; const s = TRAIN.s, lit = s > z.s0 - 34 && s < z.s1 + 2;
     const k = lit ? 0.6 + Math.sin(T * 8) * 0.5 : 0; z.a.children.forEach((o) => { if (o.material && o.material.map === slowTex.t) o.material.emissiveIntensity = k; });
-    if (!z.warn && s > z.s0 - 30 && s < z.s0 && G.ps === 'drive') { z.warn = true; noteMsg("곧 <b>천천히 구간</b>! 레버를 '천천히'로 내려요", 'j-mint'); }
+    if (!z.warn && s > z.s0 - 30 && s < z.s0 && G.ps === 'drive') { z.warn = true; noteMsg("곧 <b>천천히 구간</b>! 레버를 '천천히'로 내려요", 'j-mint'); G.noteDrive = true; }
     if (s >= z.s0 + 4 && s < z.s1 && (G.lever === 2 || TRAIN.v > slowV)) z.ok = false;
     if (s >= z.s1) { z.done = true; if (z.ok && G.ps !== 'cine') { G.stars += 3; gain('s', 3); bumpStars(); syncHud(); sfx('stopPerfect'); setFace('joy', 1); noteMsg('천천히 통과! 별 사탕 <b>+3</b>', 'j-mint'); burst(TRAIN.g.position.clone().add(V3(0, 4, 0)), 20, 10, [PAL.mint, '#ffffff', PAL.lemon], 6, 1); }
       else { sfx('tap'); noteMsg("빨랐어요! 다음 달팽이 문에서는 '천천히'", 'j-sky'); } } }
@@ -6013,7 +6015,9 @@ function openAsk() {
   F.signs.forEach((s) => { s.pop = 0.001 + s.k * 0.06; });
   showTip(SAVE.how2 ? 'drivePost' : 'post1');
   /* 지문이 긴 문항은 역에 서자마자 문제를 크게 펼쳐 준다(닫고 운전) */
-  if (F.st.q.steps[F.st.i].small && !TEST && !QS.has('step')) setTimeout(() => { if (G.F === F && G.ps === 'ask') openBig(); }, 450);
+  /* 화면이 작은 기기(4:3·태블릿 작게·휴대폰)에서는 글이 조금만 길어도 크게 펼쳐 준다 */
+  const stp = F.st.q.steps[F.st.i], autoBig = stp.small || (SCALE < 0.85 && stp.ask.length > 45) || SCALE < 0.6;
+  if (autoBig && !TEST && !QS.has('step')) setTimeout(() => { if (G.F === F && G.ps === 'ask') openBig(); }, 450);
 }
 function recOf(no) { return G.rec[no] || (G.rec[no] = { no, tries: 0, wrong: [], first: true, ok: false }); }
 /* 말뚝을 눌렀을 때(터치·마우스·숫자 키): 기차가 그 말뚝까지 스스로 간다 */
@@ -6037,7 +6041,7 @@ function judge() {
     G.zst = (G.zst || 0) + (G.tries === 0 ? stars : 1);
     sfx('chime', 1 + (Math.random() - 0.5) * 0.08); TRAIN.squash = 1; bumpStars();
     { const sp0 = F.signs[k].g.localToWorld(V3(0, PLATE_Y + SIGN_H + 0.6, 0.6)); burst(sp0, 18, 14, [PAL.lemon, '#ffffff', PAL.mint, PAL.cherry], 8, 1.2); }
-    F.signs.forEach((q) => { if (q.k !== k && q.state === 'idle') setSign(F, q.k, 'dim'); });
+    F.signs.forEach((q) => { if (q.k !== k && (q.state === 'idle' || q.state === 'wrong')) setSign(F, q.k, 'dim'); }); /* 축하하는 동안 X는 숨김 */
     if (stars === 3) { setTimeout(() => sfx('stopPerfect'), 120); showBanner('딱 멈춤!', '정답 · 별 사탕 3개', 'perfect'); burst(F.signs[k].line.getWorldPosition(V3()).add(V3(0, 1, 0)), 24, 12, [PAL.lemon, '#ffffff', PAL.orange, PAL.cherry], 9, 1.2); setFace('wow', 1.4); }
     else { showBanner('정답!', (G.how === 'tap' ? '말뚝을 눌러 갔어요 · ' : stars === 2 ? '조금 비켜 멈췄어요 · ' : '') + '별 사탕 ' + stars + '개', 'ok'); setFace('joy', 1.4); }
     if (F.st.last) { r.ok = true; if (r.first) { G.stars += 2; gain('m', 2); } }
@@ -6232,7 +6236,7 @@ function tapBtn(id, fn) { const b = $(id); b.addEventListener('click', (e) => { 
 /* ── HUD ── */
 function syncHud() { refreshPoster();
   $('starN').textContent = G.stars;
-  const z = G.zone, items = Q.filter((q) => q.st === z);
+  const z = (G.clearZ != null && !UI.clear.classList.contains('hide')) ? G.clearZ : G.zone, items = Q.filter((q) => q.st === z);
   $('routeNm').textContent = `${z + 1}노선 ${STAGES[z].name}`;
   const cur = STEPS[G.si] ? STEPS[G.si].q.no : 99;
   $('routeDots').innerHTML = items.map((q) => `<i class="${G.rec[q.no] && G.rec[q.no].ok ? 'done' : q.no === cur && SCENE === 'play' ? 'now' : ''}"></i>`).join('');
@@ -6359,7 +6363,7 @@ function enterTitle() {
   $('nick').value = SAVE.name || ''; drawPlate(SAVE.name || ''); syncTrainName();
   const prog = SAVE.done.filter(Boolean).length; const own = $('owner');
   if (SAVE.owner) { $('ownerT').textContent = `${SAVE.owner} 기관사의 기록 · ${prog}노선 완주 · 별 사탕 ${SAVE.stars || 0}`; show(own, true); } else show(own, false);
-  CAM.mode = 'static'; CAM.tp.set(-216, 10, 108); CAM.tl.set(-199.5, 6.5, 140); CAM.tfov = 55; CAM.k = 2; camSnap();
+  CAM.mode = 'static'; CAM.tp.set(-216, 10, 108); CAM.tl.set(-200.5, 7.2, 140); CAM.tfov = 49; CAM.k = 2; camSnap();
   CAM.pos.set(-180, 30, 80); CAM.look.set(-200, 8, 150);
   placeTrain(); updateTrainAnim(0, 0); syncToggles();
 }
@@ -6440,7 +6444,7 @@ function showClear(z) {
   setLever(0, true); G.leverLock = 1; sfx('fanfare'); setFace('wow', 2);
   const items = Q.filter((q) => q.st === z), first = items.filter((q) => G.rec[q.no] && G.rec[q.no].ok && G.rec[q.no].first).length;
   const toys = items.filter((q) => (TOYS.find((t) => t.no === q.no) || {}).awake).length;
-  $('clearH').textContent = `${z + 1}노선 완주!`;
+  $('clearH').textContent = `${z + 1}노선 완주!`; G.clearZ = z;
   /* 노선 최고 기록: 이번 기록 별과 비교해 새 기록이면 저장 */
   const max = zoneMax(z), got = G.zst || 0; SAVE.best = SAVE.best || {}; const prev = SAVE.best[z], isNew = !prev || got > prev.st;
   if (isNew) SAVE.best[z] = { st: got, max }; const best = SAVE.best[z].st, rt = zoneRate(got, max), need = Math.ceil(max * 0.9) - best;
@@ -6449,13 +6453,13 @@ function showClear(z) {
     `노선 별 <b>${got}</b> / ${max}` + (isNew && prev ? ' <i class="nr">새 기록!</i>' : prev ? ` · 최고 <b>${best}</b>` : ''),
     `한 번에 맞힘 <b>${first}</b> / ${items.length} · 깨운 장난감 <b>${toys}</b>`,
     (() => { const g0 = G.zg || { c: 0, g: 0, s: 0, m: 0 }; return `별 사탕 <b>+${g0.c + g0.g + g0.s + g0.m}</b> <small>(줍기 ${g0.c} · 황금 ${g0.g} · 천천히 ${g0.s} · 역 ${g0.m})</small>`; })(),
-    need > 0 ? `별 3개 상자까지 노선 별 <b>${need}</b>개 더!` : `지금 별 사탕 <b>${G.stars}</b>개`].map((t, i) => `<span class="ln" style="--d:${0.3 + i * 0.22}s">${t}</span>`).join('');
+    need > 0 ? `별 3개 상자까지 노선 별 <b>${need}</b>개 더!` : `지금 별 사탕 <b>${G.stars}</b>개`].map((t, i) => `<span class="ln" style="--d:${0.25 + i * 0.12}s">${t}</span>`).join('');
   if (isNew && prev) setTimeout(() => sfx('stopPerfect'), 1000);
   UI.clear.classList.add('celebrate'); [0, 1, 2].forEach((i) => setTimeout(() => sfx('sticker'), 300 + i * 250));
   $('bNextRoute').textContent = z < 4 ? '다음 노선으로' : '결과 보기'; $('bClearShelf').textContent = '선반으로';
-  CLEARFN.a = () => { show(UI.clear, false); if (z < 4) continueZone(z + 1); else goResult(); };
-  CLEARFN.b = () => { show(UI.clear, false); enterShelf(); };
-  show(UI.clear, true); SAVE.stars = G.stars; persistRec();
+  CLEARFN.a = () => { show(UI.clear, false); G.clearZ = null; if (z < 4) continueZone(z + 1); else goResult(); };
+  CLEARFN.b = () => { show(UI.clear, false); G.clearZ = null; enterShelf(); };
+  show(UI.clear, true); syncHud(); SAVE.stars = G.stars; persistRec();
 }
 function continueZone(z) { G.ps = 'drive'; G.zst = 0; clearZonePerf(z); resetFun(z); zoneIntro(z); G.zone = z; G.si = firstSiOfZone(z); Q.filter((q) => q.st === z).forEach((q) => { delete G.rec[q.no]; }); G.clearShown = -1; G.leverLock = 0; NIGHT.target = z === 4 ? 1 : 0; syncHud(); showTip('go'); }
 function dropAllFans() { while (FANS.length) dropFan(FANS[0]); G.F = null; restoreView(); }
@@ -6506,6 +6510,15 @@ function buildShelf() {
     const tex = canvasTex(512, 360, (c) => drawBoxFace(c, z)); const f = mesh(new THREE.PlaneGeometry(w - 2, (w - 2) * 0.703), mat('#ffffff', { map: tex, r: 0.3, own: true }), 0, h / 2, 6.05, g); f.castShadow = false;
     SHELF.boxes.push({ g, body, tex, face: f, w, h, x, y, slide: 0 });
   });
+  /* 위 칸 왼쪽 빈자리와 벽: 장난감 비행기 · 별 사탕 병 · 쌓기 블록 · 깃발 줄(크기 3단 소품) */
+  const zS = ROOM.z0 + 10, yT = 107.3, P0 = grp(58, yT, zS); P0.scale.setScalar(1.8);
+  const pl = grp(0, 9, 0, P0); mesh(rbox(12, 2.6, 2.6, 1.1, 3), mat(PAL.sky, { cc: 0.6 }), 0, 0, 0, pl); mesh(rbox(3.2, 0.5, 14, 0.25, 2), mat(PAL.cherry, { cc: 0.6 }), 0.5, 0.2, 0, pl); mesh(rbox(1.6, 2.6, 0.5, 0.2, 2), mat(PAL.cherry, { cc: 0.6 }), -5.4, 1.4, 0, pl);
+  mesh(cyl(0.9, 0.9, 0.5, 16), mat(PAL.lemon, { cc: 0.6 }), 6.3, 0, 0, pl).rotation.z = PI / 2; mesh(cyl(0.12, 0.12, 6.4, 6), mat(PAL.ink), 1, -4.5, 0, pl); pl.rotation.z = 0.12;
+  const jar = grp(-2, 0, 2, P0); mesh(cyl(3, 3, 7, 20), mat('#dff4ff', { cc: 1, tr: 0.45 }), 0, 3.5, 0, jar); mesh(cyl(3.2, 3.2, 1.2, 20), mat(PAL.grape, { cc: 0.6 }), 0, 7.4, 0, jar);
+  for (let i = 0; i < 9; i++) mesh(sph(0.9, 10), mat([PAL.lemon, PAL.cherry, PAL.mint, PAL.orange][i % 4], { cc: 0.8 }), Math.cos(i * 2.4) * 1.6, 1 + (i % 4) * 1.3, Math.sin(i * 2.4) * 1.6, jar);
+  [[8, 1.6, PAL.mint], [11.5, 1.6, PAL.orange], [9.7, 4.8, PAL.cherry]].forEach(([x, y, c]) => mesh(rbox(3.2, 3.2, 3.2, 0.5, 3), mat(c, { cc: 0.6 }), x, y, 2, P0).rotation.y = 0.2);
+  const fl = grp(0, 0, zS - 4); const fa = V3(30, 146, 0), fb = V3(180, 146, 0);
+  for (let k = 0; k <= 16; k++) { const q = fa.clone().lerp(fb, k / 16); q.y -= Math.sin(k / 16 * PI) * 6; const f = mesh(cone(1.8, 3.4, 3), mat([PAL.cherry, PAL.lemon, PAL.mint, PAL.sky, PAL.grape][k % 5], { cc: 0.4 }), q.x, q.y - 1.6, q.z, fl); f.rotation.z = PI; }
 }
 function refreshShelf() { SHELF.boxes.forEach((b, z) => { drawBoxFace(b.tex.userData.g, z); b.tex.needsUpdate = true; b.body.material.color.set(zoneOpen(z) ? STAGES[z].col : '#a59fb8'); }); }
 function enterShelf() {
@@ -6790,16 +6803,19 @@ function drawFallback() {
 /* ══════════════ 그리기 · 루프 ══════════════ */
 function draw() {
   if (NOGL) { drawFallback(); return; }
-  if (POST.rt && !LOW) { POST.mat.uniforms.amt.value = SCENE === 'shelf' ? 0.15 : SCENE === 'title' ? 0.3 : SCENE === 'result' ? 0.12 : SCENE === 'play' && CAM.mode === 'ask' ? 0.45 : SCENE === 'play' ? 0.7 : 1; renderer.setRenderTarget(POST.rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(POST.scene, POST.cam); }
+  if (POST.rt && !LOW) { POST.mat.uniforms.amt.value = SCENE === 'shelf' ? 0.15 : SCENE === 'title' ? 0.08 : SCENE === 'result' ? 0.12 : SCENE === 'play' && CAM.mode === 'ask' ? 0.45 : SCENE === 'play' ? 0.7 : 1; renderer.setRenderTarget(POST.rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(POST.scene, POST.cam); }
   else renderer.render(scene, camera);
   if (SCENE === 'play') drawPortrait();
 }
 /* 빙글이 얼굴 창(왼쪽): 뒤에서 따라가는 카메라라 얼굴이 안 보이므로 앞에서 본 얼굴을 작게 한 번 더 그린다 */
-const PCAM = new THREE.PerspectiveCamera(30, 1, 0.2, 60); PCAM.layers.set(1); const _fw = V3(), _fr = V3(), _fu = V3();
+const PCAM = new THREE.PerspectiveCamera(26, 1, 0.2, 60); PCAM.layers.set(1);
+/* 얼굴 창 전용 채움빛(층 1에만): 밤 노선에서도 얼굴이 어둡게 묻히지 않게 */
+const FACEL = new THREE.DirectionalLight('#fff4e0', 0); FACEL.layers.set(1); scene.add(FACEL); scene.add(FACEL.target); const _fw = V3(), _fr = V3(), _fu = V3();
 function portraitLayers() { TRAIN.g.traverse((o) => o.layers.enable(1)); [hemi, sun, rim, fill].forEach((l) => l.layers.enable(1)); }
 function drawPortrait() {
   const f = TRAIN.face; if (!f) return; f.getWorldPosition(_a); _fw.set(0, 0, -1).applyQuaternion(TRAIN.g.quaternion); _fr.set(1, 0, 0).applyQuaternion(TRAIN.g.quaternion); _fu.set(0, 1, 0).applyQuaternion(TRAIN.g.quaternion);
-  PCAM.position.copy(_a).addScaledVector(_fw, 5.2).addScaledVector(_fr, 1.4).addScaledVector(_fu, 1.3); PCAM.up.copy(_fu); PCAM.lookAt(_b.copy(_a).addScaledVector(_fu, 0.5));
+  PCAM.position.copy(_a).addScaledVector(_fw, 4.4).addScaledVector(_fr, 1.0).addScaledVector(_fu, 1.0); PCAM.up.copy(_fu); PCAM.lookAt(_b.copy(_a).addScaledVector(_fu, 0.6));
+  FACEL.position.copy(PCAM.position); FACEL.target.position.copy(_a); FACEL.intensity = 0.35 + NIGHT.k * 1.8;
   const x = 20, y = 22, s = 120; /* #face 안쪽 칸과 같은 자리 */ renderer.setScissorTest(true); renderer.setScissor(x, y, s, s); renderer.setViewport(x, y, s, s);
   renderer.setClearColor(NIGHT.k > 0.5 ? '#3a3a7a' : '#bfe6ff', 1); renderer.render(scene, PCAM);
   renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); renderer.setClearColor('#000000', 1);
