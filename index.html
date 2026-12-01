@@ -813,7 +813,7 @@ footer{background:var(--paper);padding:48px 24px 40px;box-shadow:inset 0 2px 0 0
 
 <section class="top" id="top5" aria-labelledby="topTitle">
   <div class="top-in">
-    <div class="top-head"><h2 id="topTitle">인기 게임 TOP 5</h2><span class="hot-pill"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8.6 1.2c.4 2.6 3.9 4 3.9 8.1A4.5 4.5 0 0 1 8 13.8a4.5 4.5 0 0 1-4.5-4.5c0-2 1-3.2 2-4 .1 1.3.7 2.1 1.5 2.4-.4-2.6.6-4.9 1.6-6.5z" fill="rgb(255,90,60)" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg>HOT</span><p id="topNote">순위를 불러오는 중이에요…</p></div>
+    <div class="top-head"><h2 id="topTitle">주간 인기 게임 TOP 5</h2><span class="hot-pill"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8.6 1.2c.4 2.6 3.9 4 3.9 8.1A4.5 4.5 0 0 1 8 13.8a4.5 4.5 0 0 1-4.5-4.5c0-2 1-3.2 2-4 .1 1.3.7 2.1 1.5 2.4-.4-2.6.6-4.9 1.6-6.5z" fill="rgb(255,90,60)" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg>HOT</span><p id="topNote">순위를 불러오는 중이에요…</p></div>
     <div class="top-board" id="topBoard"></div>
   </div>
 </section>
@@ -1851,13 +1851,16 @@ function countVisit() {
   });
 }
 
-function savePop() { try { localStorage.setItem(POP_KEY, JSON.stringify({ at: Date.now(), pop })); } catch (e) {} }
+/* popAt: 카운터에서 숫자를 다 받아 온 시각. 게임 하나를 열어 그 숫자만 바뀌었을 때는 이 시각을 그대로 둔다
+   (예전에는 게임을 열 때마다 시각이 새로워져서, 옛 숫자가 계속 '방금 받은 것'처럼 남았다) */
+let popAt = 0;
+function savePop() { try { localStorage.setItem(POP_KEY, JSON.stringify({ at: popAt, pop })); } catch (e) {} }
 function loadPop() {
   let fresh = false;
   try {
     const c = JSON.parse(localStorage.getItem(POP_KEY) || 'null');
     /* 받아 둔 숫자가 모두 0이면(세기 시작 전에 받아 둔 것) 6시간을 기다리지 않고 새로 받는다 */
-    if (c && c.pop) { pop = c.pop; fresh = Date.now() - c.at < POP_TTL && Object.values(c.pop).some(v => v > 0); }
+    if (c && c.pop) { pop = c.pop; popAt = Number(c.at) || 0; fresh = Date.now() - popAt < POP_TTL && Object.values(c.pop).filter(v => v > 0).length >= 3; }
   } catch (e) {}
   if (fresh) return;
   /* 게임마다 칸이 하나라 6개씩 나눠 받는다(무료 카운터를 한꺼번에 두드리지 않게) */
@@ -1869,17 +1872,18 @@ function loadPop() {
     return statCall('get', 'play-' + id).then(v => { got[id] = v; }, () => { fail++; }).then(worker);
   };
   Promise.all(Array.from({ length: 6 }, worker)).then(() => {
-    if (fail > ids.length / 2) { popFail = true; renderTop(); return; }   // 거의 못 받았으면 버린다(다음에 다시)
+    if (fail > ids.length / 2) return;          // 거의 못 받았으면 버린다(다음에 다시)
     pop = Object.assign({}, pop || {}, got);
+    popAt = Date.now();
     savePop();
     if (sortMode === 'pop') render();
-    renderTop();
   });
 }
 function countPlay(id) {
   const k = 'hub_play_' + id;
   try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) { return; }
   statCall('hit', 'play-' + id).then(v => { pop = pop || {}; pop[String(id)] = v; savePop(); }, () => {});
+  weekHit(id);
 }
 
 /* 시리즈(캐치 1~10탄 등)는 카드 1장이라 편들을 한 덩어리로 본다: 인기는 합, 최신은 가장 늦게 올린 편 */
@@ -1908,8 +1912,35 @@ document.querySelectorAll('.sortbar .chip').forEach(b => {
 
 /* ── 인기 게임 TOP 5: 위 인기순 숫자(pop)로 순위를 매긴다. 시리즈는 편을 모두 더해 1칸으로 본다.
    칸은 늘 보인다. 연 기록이 있는 게임이 5개보다 적으면 남은 자리는 '비어 있어요' 자리로 두고,
-   숫자를 받는 중이거나 카운터에 닿지 못하면 그 안내를 띄운다. ── */
-let popFail = false;
+   숫자를 받는 중이거나 카운터에 닿지 못하면 그 안내를 띄운다.
+   숫자는 '최근 7일' 합계(주간 순위)다. 운영 선생님의 Apps Script 웹 앱(ASK_ENDPOINT, tools/문의접수_AppsScript.gs)이
+   날짜별로 세고(?op=hit), 한 번에 모든 게임 숫자를 돌려준다(?op=top). 위 인기순 정렬(누적, abacus)과는 따로 센다. ── */
+const WEEK_KEY = 'hub_week_v1', WEEK_TTL = 10 * 60 * 1000;
+let week = null, weekFail = false;
+function loadWeek() {
+  try {
+    const c = JSON.parse(localStorage.getItem(WEEK_KEY) || 'null');
+    if (c && c.counts) { week = c.counts; if (Date.now() - c.at < WEEK_TTL) { renderTop(); return; } }
+  } catch (e) {}
+  if (!ASK_ENDPOINT || !('fetch' in window)) { weekFail = !week; renderTop(); return; }
+  const ctl = 'AbortController' in window ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), 12000) : 0;
+  fetch(ASK_ENDPOINT + '?op=top', { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+    .then(r => r.json())
+    .then(j => {
+      clearTimeout(timer);
+      if (!j || !j.counts) throw new Error('top');
+      week = j.counts;
+      try { localStorage.setItem(WEEK_KEY, JSON.stringify({ at: Date.now(), counts: week })); } catch (e) {}
+    })
+    .catch(() => { clearTimeout(timer); if (!week) weekFail = true; })
+    .then(renderTop);
+}
+function weekHit(id) {
+  if (!ASK_ENDPOINT || !('fetch' in window)) return;
+  try { fetch(ASK_ENDPOINT + '?op=hit&id=' + encodeURIComponent(id), { mode: 'no-cors', cache: 'no-store', keepalive: true }); } catch (e) {}
+  week = week || {}; week[String(id)] = (week[String(id)] || 0) + 1;   // 내가 연 것은 바로 반영(다음 받기에서 서버 숫자로 맞춰진다)
+}
 const CROWN = '<svg class="crown" viewBox="0 0 58 46" aria-hidden="true"><path d="M5 40 3 12l14 12L29 4l12 20 14-12-2 28z" fill="rgb(255,199,0)" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/><circle cx="29" cy="28" r="4.5" fill="rgb(255,144,255)" stroke="#000" stroke-width="2.5"/><circle cx="15" cy="32" r="3" fill="rgb(105,155,247)" stroke="#000" stroke-width="2.2"/><circle cx="43" cy="32" r="3" fill="rgb(105,155,247)" stroke="#000" stroke-width="2.2"/></svg>';
 let topKey = '';
 function renderTop() {
@@ -1919,14 +1950,14 @@ function renderTop() {
     if (g.series) {
       if (seen.has(g.series)) return; seen.add(g.series);
       const eps = seriesEpisodes(g.series);
-      units.push({ g: eps[0], series: g.series, n: eps.reduce((s, x) => s + ((pop && pop[x.id]) || 0), 0), id: Math.max.apply(null, eps.map(x => Number(x.id) || 0)) });
-    } else units.push({ g, n: (pop && pop[g.id]) || 0, id: Number(g.id) || 0 });
+      units.push({ g: eps[0], series: g.series, n: eps.reduce((s, x) => s + ((week && week[x.id]) || 0), 0), id: Math.max.apply(null, eps.map(x => Number(x.id) || 0)) });
+    } else units.push({ g, n: (week && week[g.id]) || 0, id: Number(g.id) || 0 });
   });
   const top = units.filter(u => u.n > 0).sort((a, b) => b.n - a.n || b.id - a.id).slice(0, 5);
-  const state = top.length ? 'ok' : pop ? 'empty' : popFail ? 'fail' : 'wait';
-  $('#topNote').textContent = state === 'ok' ? '선생님들이 가장 많이 연 게임이에요'
+  const state = top.length ? 'ok' : week ? 'empty' : weekFail ? 'fail' : 'wait';
+  $('#topNote').textContent = state === 'ok' ? '최근 7일 동안 선생님들이 가장 많이 연 게임이에요'
     : state === 'wait' ? '순위를 불러오는 중이에요…' : state === 'fail' ? '지금은 순위를 불러오지 못했어요. 잠시 뒤에 다시 들어와 주세요'
-    : '아직 순위를 모으는 중이에요. 게임을 열면 순위에 올라가요';
+    : '이번 주 순위를 모으는 중이에요. 게임을 열면 순위에 올라가요';
   const key = state + '|' + top.map(u => (u.series || u.g.id) + ':' + u.n).join('|');
   if (key === topKey && !box.hidden) return;              // 같은 순위면 다시 그리지 않는다
   topKey = key;
@@ -1953,7 +1984,7 @@ function renderTop() {
     const label = u.series || game || name;                 // 크게는 게임 이름, 작게는 학년·과목·단원 이름
     const meta = u.series ? PLAY + ' · 시리즈' : (subjectOf(u.g.title) === '창체' ? PLAY
       : [info.grade && info.term ? info.grade + ' ' + info.term : info.grade, info.subject, u.g.unit ? u.g.unit + '단원' : '', game ? name : ''].filter(Boolean).join(' · '));
-    b.setAttribute('aria-label', r + '위 ' + label + ', ' + u.n.toLocaleString('ko-KR') + '번 열었어요');
+    b.setAttribute('aria-label', '주간 ' + r + '위 ' + label + ', 최근 7일 ' + u.n.toLocaleString('ko-KR') + '번 열었어요');
     const thumb = thumbBox(u.g, GRADE_TINT[u.series ? PLAY : gradeOf(u.g.title)] || GRADE_TINT['기타'], u.g.icon);
     const no = document.createElement('span'); no.className = 'rk-no'; no.textContent = r;
     const txt = document.createElement('span'); txt.className = 'rk-txt';
@@ -1961,7 +1992,7 @@ function renderTop() {
     const nm = document.createElement('span'); nm.className = 'rk-name'; nm.textContent = label;
     const bar = document.createElement('span'); bar.className = 'rk-bar';
     const i = document.createElement('i'); const cnt = document.createElement('b');
-    cnt.textContent = u.n.toLocaleString('ko-KR') + '번 열었어요';
+    cnt.textContent = '7일 동안 ' + u.n.toLocaleString('ko-KR') + '번';
     bar.append(i, cnt); txt.append(mt, nm, bar);
     if (r === 1) {
       const body = document.createElement('span'); body.className = 'rk-body';
@@ -2075,6 +2106,7 @@ function boot() {
   document.querySelectorAll('[data-anim]').forEach(watch);
   /* 숫자 받아 오기는 화면을 다 그린 뒤에 한다(느린 학교 인터넷에서도 목록이 먼저 뜨게) */
   if ('fetch' in window) { countVisit(); loadPop(); }
+  loadWeek();
 }
 boot();
 </script>
