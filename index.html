@@ -1948,7 +1948,7 @@ function renderTop() {
 /* ── 문의·제보: 오른쪽 아래 단추 → 쪽지 창 → 운영 선생님의 구글 Apps Script 웹 앱이
    구글 시트에 한 줄 적고 선생님 Gmail로 알림을 보낸다(tools/문의접수_AppsScript.gs).
    받는 메일 주소는 구글 계정에만 있고 이 파일에는 없다. 웹 앱 주소를 바꾸려면 ASK_ENDPOINT만 고친다. ── */
-const ASK_ENDPOINT = '';                         // 예: 'https://script.google.com/macros/s/AKfy.../exec'
+const ASK_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzlQq9m_mMLgFQfA38QCXub9yB7VygGrlEdX6YrZzGe1CfKqGYXh2gVoseLA6-Zx_QV/exec';
 const ASK_GAP = 60 * 1000;                       // 같은 기기에서 1분 안에 또 보내지 못하게
 let askKind = '오류 제보', askLastFocus = null;
 function fillAskGames(pre) {
