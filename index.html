@@ -4,13 +4,13 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>에듀테크 게임 저장소 · 초등 교과 수업용 게임 모음</title>
-<meta name="description" content="링크 하나로 바로 하는 초등 수업 게임 74개. 교과서 단원별로 찾고, 설치·로그인·광고 없이 무료로 써요." />
+<meta name="description" content="링크 하나로 바로 하는 초등 수업 게임 75개. 교과서 단원별로 찾고, 설치·로그인·광고 없이 무료로 써요." />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="에듀테크 게임 저장소" />
 <meta property="og:locale" content="ko_KR" />
 <meta property="og:url" content="https://gudtbsl123-alt.github.io/hs7733/" />
 <meta property="og:title" content="에듀테크 게임 저장소" />
-<meta property="og:description" content="링크 하나로 바로 하는 초등 수업 게임 74개. 교과서 단원별로 찾고, 설치·로그인·광고 없이 무료로 써요." />
+<meta property="og:description" content="링크 하나로 바로 하는 초등 수업 게임 75개. 교과서 단원별로 찾고, 설치·로그인·광고 없이 무료로 써요." />
 <meta property="og:image" content="https://gudtbsl123-alt.github.io/hs7733/og.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -236,6 +236,17 @@ h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--mutagen
 .crown{position:absolute;left:-14px;top:-20px;z-index:2;width:58px;height:46px;transform:rotate(-14deg);
   filter:drop-shadow(3px 3px 0 var(--ink));animation:crownBob 2.4s var(--ease) infinite alternate}
 @keyframes crownBob{0%{transform:rotate(-14deg) translateY(0)}100%{transform:rotate(-9deg) translateY(-4px)}}
+.rk.empty{cursor:default;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 2px rgba(0,0,0,.35);border:2px dashed transparent}
+.rk.empty .rk-no{background:transparent;box-shadow:inset 0 0 0 2px rgba(0,0,0,.4);color:rgba(0,0,0,.5)}
+.rk.empty .rk-name{color:rgba(0,0,0,.6)}
+.rk.empty .rk-meta{white-space:normal}
+.rk .rk-ph{display:grid;place-items:center;background:rgba(0,0,0,.06);color:rgba(0,0,0,.35)}
+.rk .rk-ph::after{box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.rk.champ .rk-ph svg{width:16%}
+.rk-ph svg{width:40%;height:auto}
+.rk.champ.empty{box-shadow:inset 0 0 0 2.5px rgba(0,0,0,.35)}
+@media (hover:hover){.rk.empty:hover{transform:none;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35)}}
+.rk.empty:active{transform:none}
 @media (max-width:860px){.top-board{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){
   .top{padding:24px 16px 30px}
@@ -800,9 +811,9 @@ footer{background:var(--paper);padding:48px 24px 40px;box-shadow:inset 0 2px 0 0
   </div>
 </section>
 
-<section class="top" id="top5" aria-labelledby="topTitle" hidden>
+<section class="top" id="top5" aria-labelledby="topTitle">
   <div class="top-in">
-    <div class="top-head"><h2 id="topTitle">인기 게임 TOP 5</h2><span class="hot-pill"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8.6 1.2c.4 2.6 3.9 4 3.9 8.1A4.5 4.5 0 0 1 8 13.8a4.5 4.5 0 0 1-4.5-4.5c0-2 1-3.2 2-4 .1 1.3.7 2.1 1.5 2.4-.4-2.6.6-4.9 1.6-6.5z" fill="rgb(255,90,60)" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg>HOT</span><p id="topNote">선생님들이 가장 많이 연 게임이에요</p></div>
+    <div class="top-head"><h2 id="topTitle">인기 게임 TOP 5</h2><span class="hot-pill"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8.6 1.2c.4 2.6 3.9 4 3.9 8.1A4.5 4.5 0 0 1 8 13.8a4.5 4.5 0 0 1-4.5-4.5c0-2 1-3.2 2-4 .1 1.3.7 2.1 1.5 2.4-.4-2.6.6-4.9 1.6-6.5z" fill="rgb(255,90,60)" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg>HOT</span><p id="topNote">순위를 불러오는 중이에요…</p></div>
     <div class="top-board" id="topBoard"></div>
   </div>
 </section>
@@ -975,7 +986,7 @@ footer{background:var(--paper);padding:48px 24px 40px;box-shadow:inset 0 2px 0 0
 
 <script>
 /* 게임 목록: 한 줄에 게임 하나. 새 게임은 학년 → 학기 → 과목 → 제목 순서 자리에 넣고 version을 1 올린다(docs/게임제작_참고.md 4장). */
-const FALLBACK = { version: 83, games: [
+const FALLBACK = { version: 85, games: [
   {"id":1,"icon":"🎢","title":"3학년 1학기 수학 길이와 시간(수학 코스터 타이쿤)","url":"./3학년 1학기 수학 길이와 시간(수학 코스터 타이쿤).html","unit":5,"tags":["덧셈","뺄셈","올림"]},
   {"id":34,"icon":"🧪","title":"3학년 1학기 수학 분수와 소수(마법 물약 제조소)","url":"./3학년 1학기 수학 분수와 소수(마법 물약 제조소).html","tags":["분모","분자","단위분수"]},
   {"id":2,"icon":"🔢","title":"3학년 1학기 수학 분수와 소수(에듀런)","url":"./3학년 1학기 수학 분수와 소수(에듀런).html","tags":["분모","분자"]},
@@ -1029,6 +1040,7 @@ const FALLBACK = { version: 83, games: [
   {"id":38,"icon":"🎨","title":"5학년 창체 캐치 8","url":"./catch8.html","game":"보스전·업적","series":"그림 넌센스 퀴즈","ep":8,"net":1,"tags":["넌센스","캐치","그림 퀴즈"]},
   {"id":47,"icon":"🎨","title":"5학년 창체 캐치 9","url":"./catch9.html","game":"황금폭발판","series":"그림 넌센스 퀴즈","ep":9,"net":1,"tags":["넌센스","캐치","그림 퀴즈"]},
   {"id":57,"icon":"🎨","title":"5학년 창체 캐치 10","url":"./catch10.html","game":"보스전·업적","series":"그림 넌센스 퀴즈","ep":10,"net":1,"tags":["넌센스","캐치","그림 퀴즈"]},
+  {"id":82,"icon":"🎨","title":"5학년 창체 캐치 11","url":"./catch11.html","game":"보스전·업적","series":"그림 넌센스 퀴즈","ep":11,"net":1,"tags":["넌센스","캐치","그림 퀴즈"]},
   {"id":35,"icon":"🎨","title":"5학년 창체 캐치 마인드 7","url":"./캐치 마인드 7.html","game":"보스전·업적","series":"그림 넌센스 퀴즈","ep":7,"net":1,"tags":["넌센스","캐치","그림 퀴즈"]},
   {"id":37,"icon":"🌗","title":"6학년 1학기 과학 지구의 운동","url":"./6학년 1학기 과학 지구의 운동.HTML","game":"우주 관제센터","unit":4,"tags":["태양","자전","별자리","계절","공전","자전축"]},
   {"id":10,"icon":"🏛️","title":"6학년 1학기 사회 민주주의(젭스타일)","url":"./6학년 1학기 사회 민주주의(젭스타일).html","tags":["선거","국회","정부","법원","삼권분립","헌법"]},
@@ -1051,6 +1063,7 @@ const FALLBACK = { version: 83, games: [
   {"id":31,"icon":"🕹️","title":"창체 미니게임천국 1탄","url":"./미니게임천국 1탄.html","game":"교실 미니 게임 천국","tags":["폭탄"]},
   {"id":30,"icon":"💣","title":"창체 초성 단어 폭탄돌리기","url":"./초성 단어 폭탄돌리기.html","game":"초성 폭탄 돌리기 PRO","tags":["끝말"]},
   {"id":77,"icon":"🛷","title":"창체 크리스마스 계기교육(세계 일주 썰매 레이스)","url":"./창체 크리스마스 계기교육(세계 일주 썰매 레이스).html","tags":["크리스마스","세계 문화","나눔","핀란드","남반구","파롤","크리스마스 씰","같이 하기"]},
+  {"id":83,"icon":"🏬","title":"창체 세계 장애인의 날 계기교육(모두의 백화점 리모델링)","url":"./창체 세계 장애인의 날 계기교육(모두의 백화점 리모델링).html","tags":["장애 이해","세계 장애인의 날","유니버설 디자인","점자블록","수어","안내견","경사로","비장애인"]},
   {"id":56,"icon":"🛡️","title":"창체 타자 서바이벌(낱말 방어선)","url":"./창체 타자 서바이벌(낱말 방어선).html","tags":["타자"]},
   {"id":23,"icon":"⌨️","title":"창체 타자 연습","url":"./타자 연습.html","game":"타자 마스터: 스페이스 디펜더","tags":["타자"]}
 ] };
@@ -1791,10 +1804,10 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
    GitHub Pages에는 서버가 없어서 무료 공개 카운터(abacus.jasoncameron.dev)에 숫자만 센다.
    보내는 것은 칸 이름(날짜, 게임 번호)뿐이고, 학생 이름·기록은 보내지 않는다.
    · 오늘: 한국 날짜별 칸. 같은 기기는 하루에 1명으로 센다.
-   · 누적: 7846(2026-11-30 기준 인디스쿨 게시글 누적 조회수, 선생님이 정한 시작값) + 이 사이트에서 센 방문 수.
+   · 누적: 78460(2026-11-30 기준 인디스쿨 게시글 누적 조회수, 선생님이 정한 시작값. 처음에 7846으로 잘못 넣었다가 12-01에 바로잡음) + 이 사이트에서 센 방문 수.
    · 인기순: 게임을 연 횟수(같은 탭에서 같은 게임은 1번). 6시간마다 새로 받아 온다.
    카운터에 닿지 못하면 방문자 수는 숨기고, 정렬은 최신순과 같게 된다. */
-const STATS = { api: 'https://abacus.jasoncameron.dev', ns: 'hs7733-edutech-hub', base: 7846 };
+const STATS = { api: 'https://abacus.jasoncameron.dev', ns: 'hs7733-edutech-hub', base: 78460 };
 const POP_KEY = 'hub_pop_v1', POP_TTL = 6 * 3600 * 1000, SORT_KEY = 'hub_sort';
 let pop = null;                               // { 게임 번호: 연 횟수 }
 let sortMode = 'pop';
@@ -1843,7 +1856,8 @@ function loadPop() {
   let fresh = false;
   try {
     const c = JSON.parse(localStorage.getItem(POP_KEY) || 'null');
-    if (c && c.pop) { pop = c.pop; fresh = Date.now() - c.at < POP_TTL; }
+    /* 받아 둔 숫자가 모두 0이면(세기 시작 전에 받아 둔 것) 6시간을 기다리지 않고 새로 받는다 */
+    if (c && c.pop) { pop = c.pop; fresh = Date.now() - c.at < POP_TTL && Object.values(c.pop).some(v => v > 0); }
   } catch (e) {}
   if (fresh) return;
   /* 게임마다 칸이 하나라 6개씩 나눠 받는다(무료 카운터를 한꺼번에 두드리지 않게) */
@@ -1855,7 +1869,7 @@ function loadPop() {
     return statCall('get', 'play-' + id).then(v => { got[id] = v; }, () => { fail++; }).then(worker);
   };
   Promise.all(Array.from({ length: 6 }, worker)).then(() => {
-    if (fail > ids.length / 2) return;          // 거의 못 받았으면 버린다(다음에 다시)
+    if (fail > ids.length / 2) { popFail = true; renderTop(); return; }   // 거의 못 받았으면 버린다(다음에 다시)
     pop = Object.assign({}, pop || {}, got);
     savePop();
     if (sortMode === 'pop') render();
@@ -1893,26 +1907,44 @@ document.querySelectorAll('.sortbar .chip').forEach(b => {
 });
 
 /* ── 인기 게임 TOP 5: 위 인기순 숫자(pop)로 순위를 매긴다. 시리즈는 편을 모두 더해 1칸으로 본다.
-   연 기록이 있는 게임이 3개보다 적으면(카운터를 못 받았거나 막 시작했을 때) 칸째 숨긴다. ── */
+   칸은 늘 보인다. 연 기록이 있는 게임이 5개보다 적으면 남은 자리는 '비어 있어요' 자리로 두고,
+   숫자를 받는 중이거나 카운터에 닿지 못하면 그 안내를 띄운다. ── */
+let popFail = false;
 const CROWN = '<svg class="crown" viewBox="0 0 58 46" aria-hidden="true"><path d="M5 40 3 12l14 12L29 4l12 20 14-12-2 28z" fill="rgb(255,199,0)" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/><circle cx="29" cy="28" r="4.5" fill="rgb(255,144,255)" stroke="#000" stroke-width="2.5"/><circle cx="15" cy="32" r="3" fill="rgb(105,155,247)" stroke="#000" stroke-width="2.2"/><circle cx="43" cy="32" r="3" fill="rgb(105,155,247)" stroke="#000" stroke-width="2.2"/></svg>';
 let topKey = '';
 function renderTop() {
   const box = $('#top5');
-  if (!pop) { box.hidden = true; return; }
   const units = [], seen = new Set();
   games.forEach(g => {
     if (g.series) {
       if (seen.has(g.series)) return; seen.add(g.series);
       const eps = seriesEpisodes(g.series);
-      units.push({ g: eps[0], series: g.series, n: eps.reduce((s, x) => s + (pop[x.id] || 0), 0), id: Math.max.apply(null, eps.map(x => Number(x.id) || 0)) });
-    } else units.push({ g, n: pop[g.id] || 0, id: Number(g.id) || 0 });
+      units.push({ g: eps[0], series: g.series, n: eps.reduce((s, x) => s + ((pop && pop[x.id]) || 0), 0), id: Math.max.apply(null, eps.map(x => Number(x.id) || 0)) });
+    } else units.push({ g, n: (pop && pop[g.id]) || 0, id: Number(g.id) || 0 });
   });
   const top = units.filter(u => u.n > 0).sort((a, b) => b.n - a.n || b.id - a.id).slice(0, 5);
-  if (top.length < 3) { box.hidden = true; return; }
-  const key = top.map(u => (u.series || u.g.id) + ':' + u.n).join('|');
+  const state = top.length ? 'ok' : pop ? 'empty' : popFail ? 'fail' : 'wait';
+  $('#topNote').textContent = state === 'ok' ? '선생님들이 가장 많이 연 게임이에요'
+    : state === 'wait' ? '순위를 불러오는 중이에요…' : state === 'fail' ? '지금은 순위를 불러오지 못했어요. 잠시 뒤에 다시 들어와 주세요'
+    : '아직 순위를 모으는 중이에요. 게임을 열면 순위에 올라가요';
+  const key = state + '|' + top.map(u => (u.series || u.g.id) + ':' + u.n).join('|');
   if (key === topKey && !box.hidden) return;              // 같은 순위면 다시 그리지 않는다
   topKey = key;
-  const max = top[0].n, board = $('#topBoard');
+  const max = top.length ? top[0].n : 1, board = $('#topBoard');
+  /* 빈 자리: 아직 그 순위까지 연 기록이 없을 때 */
+  const empty = r => {
+    const d = document.createElement('div'); d.className = 'rk empty' + (r === 1 ? ' champ' : ''); d.dataset.r = r;
+    d.setAttribute('aria-label', r + '위 비어 있음');
+    const no = document.createElement('span'); no.className = 'rk-no'; no.textContent = r;
+    const txt = document.createElement('span'); txt.className = 'rk-txt';
+    const nm = document.createElement('span'); nm.className = 'rk-name'; nm.textContent = r === 1 ? '1위 자리가 비어 있어요' : '비어 있어요';
+    const mt = document.createElement('span'); mt.className = 'rk-meta'; mt.textContent = r === 1 ? '가장 많이 연 게임이 여기에 올라와요' : '게임을 열면 이 자리에 올라와요';
+    txt.append(nm, mt);
+    const ph = document.createElement('span'); ph.className = 'thumb rk-ph'; ph.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 33 6 13l9 8 5-12 5 12 9-8-2 20z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-dasharray="4 4"/></svg>';
+    if (r === 1) { const body = document.createElement('span'); body.className = 'rk-body'; body.append(no, txt); d.append(ph, body); }
+    else d.append(no, ph, txt);
+    return d;
+  };
   board.innerHTML = '';
   const row = (u, r) => {
     const b = document.createElement('button');
@@ -1939,9 +1971,9 @@ function renderTop() {
     requestAnimationFrame(() => requestAnimationFrame(() => { i.style.width = Math.max(8, Math.round(u.n / max * 60)) + '%'; }));
     return b;
   };
-  board.appendChild(row(top[0], 1));
+  board.appendChild(top[0] ? row(top[0], 1) : empty(1));
   const rest = document.createElement('div'); rest.className = 'rk-rest';
-  top.slice(1).forEach((u, k) => rest.appendChild(row(u, k + 2)));
+  for (let r = 2; r <= 5; r++) rest.appendChild(top[r - 1] ? row(top[r - 1], r) : empty(r));
   board.appendChild(rest);
   box.hidden = false;
 }
