@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>고루반 화면 시안</title>
+<!-- 화면 시안(정지 화면). 기능은 없다. 학생 이름은 모두 예시. -->
+<style>
+:root{
+  --paper:#F7F5EF; --card:#FFFFFF; --line:#DCD7CB; --ink:#1E2A26; --sub:#5E6B66;
+  --green:#1F6F5C; --green2:#E3EFEA; --green3:#2E8B73;
+  --coral:#D9534F; --coral2:#FBE7E5; --amber:#C98A12; --amber2:#FBF1DC;
+  --boy:#3D6FB6; --girl:#C2477A; --violet:#6B5BB5;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR",sans-serif;font-size:14px}
+.screen{display:none;width:1440px;height:900px;overflow:hidden;position:relative}
+.screen.on{display:flex}
+.brand{font-weight:800;letter-spacing:-.5px;color:var(--green)}
+.brand b{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 12px;font:inherit;color:var(--ink)}
+.btn.pri{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+.btn.soft{background:var(--green2);border-color:#C6DDD4;color:var(--green)}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:2px 8px;font-size:12px;background:#EEEBE3;color:var(--sub)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.sex{width:18px;height:18px;border-radius:5px;display:inline-grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+.sex.m{background:var(--boy)} .sex.f{background:var(--girl)}
+svg.i{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- A. 시작 ---------- */
+#A{flex-direction:column}
+#A .top{display:flex;align-items:center;justify-content:space-between;padding:22px 48px}
+#A .top .brand{font-size:26px}
+#A .hero{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;padding:10px 48px 0;flex:1}
+#A h1{font-size:40px;line-height:1.25;margin:40px 0 14px;letter-spacing:-1px}
+#A h1 em{font-style:normal;color:var(--green)}
+#A .lead{font-size:17px;color:var(--sub);line-height:1.7;margin:0 0 30px}
+.rolecard{display:flex;gap:18px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:14px;box-shadow:0 1px 0 #E6E1D5}
+.rolecard .ic{width:54px;height:54px;border-radius:12px;background:var(--green2);display:grid;place-items:center;color:var(--green);flex:none}
+.rolecard .ic svg{width:30px;height:30px}
+.rolecard h3{margin:0 0 6px;font-size:20px}
+.rolecard p{margin:0;color:var(--sub);line-height:1.6}
+.rolecard .go{margin-left:auto;align-self:center}
+.rolecard.alt .ic{background:#ECE8F6;color:var(--violet)}
+.safe{display:flex;gap:10px;margin-top:22px}
+.safe div{flex:1;border-left:3px solid var(--green3);padding:4px 12px;color:var(--sub);font-size:13px;line-height:1.55}
+.safe b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+.preview{position:relative;margin-top:44px}
+.preview .board{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;transform:rotate(-1.2deg);box-shadow:0 18px 40px -22px rgba(30,42,38,.35)}
+.mini h4{margin:0 0 8px;font-size:15px}
+.mini .bar{height:7px;border-radius:4px;background:linear-gradient(90deg,var(--boy) 0 48%,var(--girl) 48%);margin-bottom:4px}
+.mini .bar.g{background:linear-gradient(90deg,#2E8B73 0 33%,#9CC9B8 33% 66%,#DCEFE7 66%)}
+.mini .s{height:27px;font-size:12px !important;border-radius:6px;background:#F2EFE8;margin-top:6px;display:flex;align-items:center;gap:5px;padding:0 6px;font-size:11px;color:var(--sub)}
+.mini .s i{width:6px;height:12px;border-radius:2px;background:var(--boy)}
+.mini .s i.f{background:var(--girl)}
+.preview .note{position:relative;margin:26px 0 0 auto;width:max-content;background:var(--ink);color:#fff;border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.5;box-shadow:0 10px 24px -12px #000}
+.preview .note b{color:#9FE0C9}
+.foot{padding:16px 48px;color:var(--sub);font-size:12px;display:flex;gap:18px;border-top:1px solid var(--line)}
+
+/* ---------- 공통 작업 화면 ---------- */
+.side{width:232px;flex:none;background:#EFECE4;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px}
+.side .brand{font-size:21px;padding:2px 8px 4px}
+.side .who{font-size:12px;color:var(--sub);padding:0 8px 16px}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.steps li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:var(--sub)}
+.steps li .n{width:24px;height:24px;border-radius:50%;border:1.5px solid #B9B3A5;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.steps li.done .n{background:var(--green3);border-color:var(--green3);color:#fff}
+.steps li.cur{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 0 var(--line)}
+.steps li.cur .n{border-color:var(--green);color:var(--green)}
+.steps li small{display:block;font-weight:400;font-size:11px;color:var(--sub)}
+.side .bottom{margin-top:auto;font-size:12px;color:var(--sub);padding:10px 8px;border-top:1px solid var(--line);line-height:1.6}
+.side .bottom b{color:var(--green)}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.bar1{display:flex;align-items:center;gap:8px;padding:14px 22px;border-bottom:1px solid var(--line);background:var(--paper)}
+.bar1 h2{margin:0 12px 0 0;font-size:20px}
+.bar1 .sp{flex:1}
+.ok{background:var(--green2);color:var(--green);border-radius:8px;padding:6px 10px;font-weight:700;display:inline-flex;gap:6px;align-items:center}
+.warn{background:var(--amber2);color:#8A5E07;border-radius:8px;padding:6px 10px;display:inline-flex;gap:6px;align-items:center}
+
+/* ---------- B. 배치 보드 ---------- */
+.cands{display:flex;gap:10px;padding:12px 22px;border-bottom:1px solid var(--line)}
+.cand{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center}
+.cand.on{border:2px solid var(--green);padding:8px 11px;box-shadow:0 0 0 3px var(--green2)}
+.cand .t{font-weight:800;font-size:15px;grid-row:span 2}
+.cand .t small{display:block;font-weight:400;font-size:11px;color:var(--sub)}
+.cand .m{display:flex;gap:10px;font-size:12px;color:var(--sub);white-space:nowrap}
+.cand .m b{color:var(--ink)}
+.cand .m b.z{color:var(--green)}
+.cand .m b.r{color:var(--coral)}
+.board{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:14px 22px 18px;min-height:0}
+.col{background:#FBFAF6;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.col.drop{outline:2px dashed var(--green3);outline-offset:-3px;background:#F1F8F5}
+.col header{padding:10px 12px 8px;border-bottom:1px solid var(--line);background:var(--card)}
+.col header .h{display:flex;align-items:baseline;gap:8px}
+.col header h3{margin:0;font-size:18px}
+.col header .cnt{color:var(--sub);font-size:13px}
+.col header .cnt b{color:var(--ink);font-size:15px}
+.meter{display:grid;grid-template-columns:44px 1fr 46px;align-items:center;gap:6px;font-size:11px;color:var(--sub);margin-top:5px}
+.meter .track{height:8px;border-radius:4px;overflow:hidden;display:flex;background:#EEE}
+.meter .track i{display:block;height:100%}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.list{padding:8px;display:flex;flex-direction:column;gap:5px;overflow:hidden}
+.st{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid #E5E1D6;border-radius:8px;padding:6px 8px;position:relative}
+.st .nm{font-weight:700;font-size:14px}
+.st .fr{font-size:11px;color:var(--sub)}
+.st .tg{margin-left:auto;display:flex;gap:3px}
+.st.bad{border-color:var(--coral);background:var(--coral2)}
+.st.sel{border:2px solid var(--green);padding:5px 7px}
+.st.ghost{opacity:.35;border-style:dashed}
+.lift{position:absolute;z-index:5;width:300px;transform:rotate(2.5deg);box-shadow:0 14px 26px -10px rgba(0,0,0,.45);border:2px solid var(--green)}
+.finger{position:absolute;z-index:6;width:46px;height:46px;border-radius:50%;background:rgba(31,111,92,.18);border:2px solid rgba(31,111,92,.6)}
+.why{position:absolute;z-index:7;width:282px;background:var(--ink);color:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 18px 34px -14px #000;font-size:13px;line-height:1.6}
+.why h5{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px}
+.why ul{margin:0;padding-left:18px}
+.why li{margin:3px 0}
+.why .k{color:#9FE0C9;font-weight:700}
+.why .x{color:#F6B2AE;font-weight:700}
+.why:before{content:"";position:absolute;left:-7px;top:26px;border:7px solid transparent;border-left:0;border-right-color:var(--ink)}
+.why .acts{display:flex;gap:6px;margin-top:10px}
+.why .acts span{background:rgba(255,255,255,.12);border-radius:7px;padding:4px 9px;font-size:12px}
+
+/* ---------- C. 담임 학생 정보 ---------- */
+.quick{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--sub)}
+.tog{width:34px;height:20px;border-radius:99px;background:#CFC9BB;position:relative}
+.tog:after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff}
+.wrapC{display:grid;grid-template-columns:1fr 330px;gap:16px;padding:16px 22px;flex:1;min-height:0}
+table{border-collapse:separate;border-spacing:0;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:7px 9px;border-bottom:1px solid #EEEAE0;text-align:left;font-size:13px;white-space:nowrap}
+th{background:#F1EEE6;font-size:12px;color:var(--sub);font-weight:700}
+td.n{color:var(--sub);width:34px}
+td .nm{font-weight:700;font-size:14px}
+.lv{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.lv span{padding:3px 9px;font-size:12px;color:var(--sub)}
+.lv span.on{background:var(--green);color:#fff;font-weight:700}
+.tg2{display:inline-flex;align-items:center;gap:3px;border-radius:6px;padding:2px 7px;font-size:12px;border:1px solid}
+.t-life{color:#9A5B0B;border-color:#EBC98A;background:#FDF5E6}
+.t-sp{color:#5A4AA3;border-color:#C9C0EC;background:#F3F0FC}
+.t-basic{color:#1F6A8C;border-color:#A9D3E6;background:#EDF7FB}
+.t-multi{color:#7A4F2A;border-color:#DFC3A6;background:#FAF2EA}
+.t-lead{color:var(--green);border-color:#A9D3C4;background:var(--green2)}
+.t-move{color:#666;border-color:#ccc;background:#f3f3f3}
+.add{color:#AAA39A;font-size:12px}
+.fr2{display:flex;gap:4px}
+.fr2 span{background:#F2EFE8;border-radius:6px;padding:2px 7px;font-size:12px}
+.fr2 span.miss{background:var(--amber2);color:#8A5E07}
+tr.hi td{background:#F6FBF9}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.panel h4{margin:0 0 8px;font-size:15px}
+.panel p{margin:0 0 10px;color:var(--sub);line-height:1.6;font-size:13px}
+.paste{border:1.5px dashed #BDB6A6;border-radius:10px;padding:12px;font-family:"Noto Sans Mono CJK KR",monospace;font-size:12px;color:var(--sub);background:#FBFAF6;line-height:1.7;margin-bottom:10px}
+.res{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.res div{display:flex;align-items:center;gap:8px}
+.nextbar{display:flex;align-items:center;gap:10px;padding:12px 22px;border-top:1px solid var(--line);background:var(--paper)}
+.nextbar .sp{flex:1}
+.mark{position:absolute;bottom:6px;right:14px;font-size:11px;color:#A39B8B;z-index:9}
+</style>
+</head>
+<body>
+
+<!-- 아이콘 -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></symbol>
+  <symbol id="i-group" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="9" r="3"/><path d="M2.5 20c0-3 2.5-5 5.5-5s5.5 2 5.5 5M12 15.6c1.2-.4 2.9-.6 4.5-.6 3 0 5 2 5 5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-hash" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M10 4L8 20M16 4l-2 16"/></symbol>
+  <symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14"/><path d="M12 17.5h.01"/></symbol>
+  <symbol id="i-split" viewBox="0 0 24 24"><path d="M12 3v6M12 9L5 16M12 9l7 7M5 16v5M19 16v5"/></symbol>
+</svg>
+
+<!-- ================= A. 시작 화면 ================= -->
+<section class="screen" id="A">
+  <div class="top">
+    <div class="brand">고루<b>반</b> <span style="font-size:13px;color:var(--sub);font-weight:400;margin-left:8px">초등 반편성 도우미 · 2027학년도 판</span></div>
+    <div style="display:flex;gap:8px"><span class="btn"><svg class="i"><use href="#i-q"/></svg>쓰는 법</span><span class="btn">가짜 자료로 체험하기</span><span class="btn">저장한 파일 열기</span></div>
+  </div>
+  <div class="hero">
+    <div>
+      <h1>반을 <em>고루</em> 나누고,<br>왜 그렇게 나눴는지 설명할 수 있게.</h1>
+      <p class="lead">담임 선생님은 우리 반 학생 정보를 적어 보내고,<br>학년부장 선생님은 모아서 한 번에 나눈 뒤 함께 다듬습니다.</p>
+      <div class="rolecard">
+        <div class="ic"><svg class="i"><use href="#i-person"/></svg></div>
+        <div><h3>담임 화면</h3><p>명단 → 학생 정보 → 조건·보내기, 3단계면 끝나요.<br>암호를 건 파일로 부장님께 보냅니다.</p></div>
+        <span class="btn pri go">시작하기</span>
+      </div>
+      <div class="rolecard alt">
+        <div class="ic"><svg class="i"><use href="#i-group"/></svg></div>
+        <div><h3>부장 화면</h3><p>학년부장: 파일 모으기 → 자동 편성 → 배치 보드에서 협의.<br>인성부장: 학교 분리 명부를 여러 해 이어서 관리.</p></div>
+        <span class="btn go">시작하기</span>
+      </div>
+      <div class="safe">
+        <div><b>설치 없음</b>주소만 열면 됩니다. 파일로 내려받아 인터넷 없이도 쓸 수 있어요.</div>
+        <div><b>내 컴퓨터에서만</b>학생 정보는 어디로도 보내지 않아요.</div>
+        <div><b>자동 지움</b>정한 날이 지나면 이 컴퓨터에 남은 자료를 지워요.</div>
+      </div>
+    </div>
+    <div class="preview">
+      <div class="board">
+        <div class="mini"><h4>1반 · 24명</h4><div class="bar"></div><div class="bar g"></div><div class="s"><i></i>김도윤</div><div class="s"><i class="f"></i>박서아</div><div class="s"><i></i>이준우</div><div class="s"><i class="f"></i>최하린</div><div class="s"><i></i>정민재</div><div class="s"><i></i>한서준</div><div class="s"><i class="f"></i>노유진</div><div class="s"><i></i>염도하</div></div>
+        <div class="mini"><h4>2반 · 24명</h4><div class="bar"></div><div class="bar g"></div><div class="s"><i class="f"></i>윤지아</div><div class="s"><i></i>강시우</div><div class="s"><i class="f"></i>한예린</div><div class="s"><i></i>오태윤</div><div class="s"><i class="f"></i>서유나</div><div class="s"><i></i>진우빈</div><div class="s"><i class="f"></i>방예서</div><div class="s"><i></i>표시온</div></div>
+        <div class="mini"><h4>3반 · 23명</h4><div class="bar" style="background:linear-gradient(90deg,var(--boy) 0 52%,var(--girl) 52%)"></div><div class="bar g"></div><div class="s"><i></i>임하준</div><div class="s"><i class="f"></i>송채원</div><div class="s"><i></i>조은호</div><div class="s"><i class="f"></i>배수아</div><div class="s"><i></i>문건우</div><div class="s"><i class="f"></i>명재희</div><div class="s"><i></i>소준혁</div><div class="s"><i class="f"></i>연다은</div></div>
+        <div class="mini"><h4>4반 · 24명</h4><div class="bar"></div><div class="bar g"></div><div class="s"><i class="f"></i>신다온</div><div class="s"><i></i>권로운</div><div class="s"><i class="f"></i>황소율</div><div class="s"><i></i>안지호</div><div class="s"><i class="f"></i>유채아</div><div class="s"><i></i>위하람</div><div class="s"><i class="f"></i>예소은</div><div class="s"><i></i>기태민</div></div>
+      </div>
+      <div class="note">결과 번호 <b>#4827</b> · 꼭 지킬 조건 <b>모두 지킴</b><br>반 인원 차 1명 · 남녀 차 1명 · 친구 없는 학생 0명</div>
+    </div>
+  </div>
+  <div class="foot"><span>이 프로그램은 학생 정보를 서버로 보내지 않습니다.</span><span>개인정보 처리 안내</span><span>버전 1.0 (시안)</span></div>
+  <span class="mark">시안 A · 시작 화면</span>
+</section>
+
+<!-- ================= B. 부장 · 배치 보드 ================= -->
+<section class="screen" id="B">
+  <aside class="side">
+    <div class="brand">고루<b>반</b></div>
+    <div class="who">부장 화면 · 4학년 → 5학년 4개 반</div>
+    <ol class="steps">
+      <li class="done"><span class="n"><svg class="i" style="width:13px;height:13px"><use href="#i-check"/></svg></span><div>설정<small>학년·반 수·규정</small></div></li>
+      <li class="done"><span class="n"><svg class="i" style="width:13px;height:13px"><use href="#i-check"/></svg></span><div>파일 모으기<small>4개 반 모두 받음</small></div></li>
+      <li class="done"><span class="n"><svg class="i" style="width:13px;height:13px"><use href="#i-check"/></svg></span><div>분리 명부<small>따로 짝 3 · 흩을 모둠 1</small></div></li>
+      <li class="done"><span class="n"><svg class="i" style="width:13px;height:13px"><use href="#i-check"/></svg></span><div>조건 확인<small>꼭 14 · 되도록 9</small></div></li>
+      <li class="done"><span class="n"><svg class="i" style="width:13px;height:13px"><use href="#i-check"/></svg></span><div>자동 편성<small>후보 3개</small></div></li>
+      <li class="cur"><span class="n">6</span><div>배치 보드<small>끌어서 다듬기</small></div></li>
+      <li><span class="n">7</span><div>내보내기<small>명단·숫자표·인계</small></div></li>
+    </ol>
+    <div class="bottom">이 컴퓨터의 자료는<br><b>2027. 3. 15.</b>에 자동으로 지워져요.</div>
+  </aside>
+  <div class="main">
+    <div class="bar1">
+      <h2>배치 보드</h2>
+      <span class="ok"><svg class="i"><use href="#i-check"/></svg>꼭 지킬 조건 모두 지킴</span>
+      <span class="warn">되도록 조건 1건 못 지킴</span>
+      <span class="sp"></span>
+      <span class="btn"><svg class="i"><use href="#i-swap"/></svg>맞바꾸기</span>
+      <span class="btn"><svg class="i"><use href="#i-undo"/></svg>무르기</span>
+      <span class="btn"><svg class="i"><use href="#i-tv"/></svg>TV 화면</span>
+      <span class="btn soft"><svg class="i"><use href="#i-hash"/></svg>결과 번호 4827</span>
+      <span class="btn pri"><svg class="i"><use href="#i-down"/></svg>내보내기</span>
+    </div>
+    <div class="cands">
+      <div class="cand on"><div class="t">후보 가<small>#4827</small></div><div class="m">꼭 <b class="z">0</b> 되도록 <b>1</b> 인원 차 <b>1</b> 남녀 차 <b>1</b> 친구 없음 <b class="z">0</b></div><div class="m">조건 위반 수 · 담임 안과 다른 학생 <b>12명</b></div></div>
+      <div class="cand"><div class="t">후보 나<small>#1093</small></div><div class="m">꼭 <b class="z">0</b> 되도록 <b>0</b> 인원 차 <b>1</b> 남녀 차 <b>2</b> 친구 없음 <b class="r">1</b></div><div class="m">조건 위반 수 · 담임 안과 다른 학생 <b>17명</b></div></div>
+      <div class="cand"><div class="t">후보 다<small>#7710</small></div><div class="m">꼭 <b class="z">0</b> 되도록 <b>2</b> 인원 차 <b>0</b> 남녀 차 <b>1</b> 친구 없음 <b class="z">0</b></div><div class="m">조건 위반 수 · 담임 안과 다른 학생 <b>9명</b></div></div>
+    </div>
+    <div class="board" id="board"></div>
+  </div>
+  <span class="mark">시안 B · 부장 화면 · 배치 보드 (손가락으로 끌어 옮기는 중 + 이유 보기)</span>
+</section>
+
+<!-- ================= C. 담임 · 학생 정보 ================= -->
+<section class="screen" id="C">
+  <aside class="side">
+    <div class="brand">고루<b>반</b></div>
+    <div class="who">담임 화면 · 4학년 2반 (25명)</div>
+    <ol class="steps">
+      <li class="done"><span class="n"><svg class="i" style="width:13px;height:13px"><use href="#i-check"/></svg></span><div>명단<small>25명 · 남 13 여 12</small></div></li>
+      <li class="cur"><span class="n">2</span><div>학생 정보<small>성적·특성·친구 설문</small></div></li>
+      <li><span class="n">3</span><div>조건·보내기<small>암호 파일로 저장</small></div></li>
+    </ol>
+    <div class="bottom" style="margin-top:auto">
+      <div class="quick" style="margin-bottom:8px"><span class="tog"></span>자세히 보기 (우리 반 미리 나누기)</div>
+      이 컴퓨터의 자료는<br><b>2027. 3. 15.</b>에 자동으로 지워져요.
+    </div>
+  </aside>
+  <div class="main">
+    <div class="bar1">
+      <h2>② 학생 정보</h2>
+      <span style="color:var(--sub);font-size:13px">성적은 부장님이 정한 <b style="color:var(--ink)">3단계(상·중·하)</b>로 적어요.</span>
+      <span class="sp"></span>
+      <span class="btn"><svg class="i"><use href="#i-q"/></svg>꼬리표 설명</span>
+    </div>
+    <div class="wrapC">
+      <table id="tbl">
+        <thead><tr><th>번호</th><th>이름</th><th>성별</th><th>성적</th><th>특성 꼬리표</th><th>친구 설문 (같은 반이 되고 싶은 친구)</th><th>메모</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="panel">
+          <h4>친구 설문 붙여 넣기</h4>
+          <p>학생들이 쓴 설문을 엑셀에서 복사해 붙여 넣으세요. 이름 짝만 남기고 원문은 저장하지 않아요.</p>
+          <div class="paste">번호&nbsp;이름&nbsp;&nbsp;&nbsp;친구1&nbsp;&nbsp;&nbsp;친구2&nbsp;&nbsp;&nbsp;친구3<br>1&nbsp;&nbsp;&nbsp;&nbsp;김도윤&nbsp;정민재&nbsp;&nbsp;&nbsp;오태윤&nbsp;&nbsp;&nbsp;<br>2&nbsp;&nbsp;&nbsp;&nbsp;박서아&nbsp;최하린&nbsp;&nbsp;&nbsp;한예린&nbsp;&nbsp;&nbsp;서유나<br>…</div>
+          <div class="res">
+            <div><svg class="i" style="color:var(--green)"><use href="#i-check"/></svg>25명 중 24명의 설문을 읽었어요</div>
+            <div><span class="chip" style="background:var(--amber2);color:#8A5E07">확인</span>'이준' 학생을 명단에서 찾지 못했어요 (3번 줄)</div>
+          </div>
+        </div>
+        <div class="panel">
+          <h4>이 설문은 이렇게 쓰여요</h4>
+          <p style="margin:0">자동 편성 때 <b style="color:var(--ink)">적은 친구 중 적어도 한 명과 같은 반</b>이 되도록 애써요(되도록 조건). 따로 짝·분리 명부가 더 먼저예요.</p>
+        </div>
+      </div>
+    </div>
+    <div class="nextbar"><span style="color:var(--sub);font-size:13px">성적을 고르지 않은 학생 <b style="color:var(--coral)">2명</b> · 꼬리표는 없어도 돼요</span><span class="sp"></span><span class="btn">← 명단</span><span class="btn pri">③ 조건·보내기 →</span></div>
+  </div>
+  <span class="mark">시안 C · 담임 화면 · 학생 정보</span>
+</section>
+
+<script>
+/* 예시 자료 (가짜 이름) */
+const NM = {
+  1: ['김도윤m','박서아f','이준우m','최하린f','정민재m','윤지아f','강시우m','한예린f','오태윤m','서유나f'],
+  2: ['임하준m','송채원f','조은호m','배수아f','문건우m','신다온f','권로운m','황소율f','안지호m','유채아f'],
+  3: ['남궁현m','홍지유f','백승우m','노하은f','장태오m','구민서f','석우진m','전가윤f','하도경m','성아린f'],
+  4: ['류시안m','민서윤f','차건희m','진나윤f','엄재윤m','허지안f','봉준서m','탁수빈f','길현우m','추예나f']
+};
+const TG = {
+  '박서아':['#C98A12'], '조은호':['#6B5BB5'], '홍지유':['#1F6A8C'], '장태오':['#C98A12','#C98A12'],
+  '민서윤':['#2E8B73'], '이준우':['#2E8B73'], '신다온':['#7A4F2A'], '봉준서':['#C98A12'], '송채원':['#2E8B73']
+};
+const board = document.getElementById('board');
+const stat = [
+  {n:24,m:12,f:12,g:[8,8,8],tags:[['생활지도 3점','#C98A12'],['특수 1','#6B5BB5'],['리더 2','#2E8B73'],['기초학력 1','#1F6A8C']]},
+  {n:24,m:12,f:12,g:[8,9,7],tags:[['생활지도 3점','#C98A12'],['특수 0','#6B5BB5'],['리더 2','#2E8B73'],['다문화 1','#7A4F2A']]},
+  {n:23,m:12,f:11,g:[8,7,8],tags:[['생활지도 4점','#C98A12'],['특수 1','#6B5BB5'],['리더 2','#2E8B73'],['기초학력 1','#1F6A8C']]},
+  {n:24,m:12,f:12,g:[7,8,9],tags:[['생활지도 3점','#C98A12'],['특수 0','#6B5BB5'],['리더 3','#2E8B73'],['다문화 1','#7A4F2A']]}
+];
+const from = c => ['','1반','2반','3반','4반'];
+Object.entries(NM).forEach(([c, arr], ci) => {
+  const s = stat[ci];
+  const col = document.createElement('div');
+  col.className = 'col' + (ci === 2 ? ' drop' : '');
+  col.innerHTML = `<header><div class="h"><h3>${c}반</h3><span class="cnt"><b>${s.n}</b>명</span><span style="margin-left:auto;font-size:12px;color:var(--sub)">원래 반 고루 6·6·6·6</span></div>
+    <div class="meter"><span>남·여</span><span class="track"><i style="width:${s.m/s.n*100}%;background:var(--boy)"></i><i style="flex:1;background:var(--girl)"></i></span><span>${s.m} · ${s.f}</span></div>
+    <div class="meter"><span>상중하</span><span class="track"><i style="width:${s.g[0]/s.n*100}%;background:#2E8B73"></i><i style="width:${s.g[1]/s.n*100}%;background:#8CC3AE"></i><i style="flex:1;background:#D7ECE3"></i></span><span>${s.g.join('·')}</span></div>
+    <div class="tags">${s.tags.map(([t,cl])=>`<span class="chip"><span class="dot" style="background:${cl}"></span>${t}</span>`).join('')}</div></header>
+    <div class="list"></div>`;
+  const list = col.querySelector('.list');
+  arr.forEach((x, i) => {
+    const name = x.slice(0, -1), sx = x.slice(-1);
+    const el = document.createElement('div');
+    let cls = 'st';
+    if (name === '노하은') cls += ' bad';
+    if (name === '백승우') cls += ' sel';
+    if (name === '오태윤') cls += ' ghost';
+    el.className = cls;
+    el.dataset.name = name;
+    el.innerHTML = `<span class="sex ${sx}">${sx==='m'?'남':'여'}</span><span class="nm">${name}</span><span class="fr">${1+((i*3+ci)%4)}반 ${3+i*2}번</span><span class="tg">${(TG[name]||[]).map(cl=>`<span class="dot" style="background:${cl}"></span>`).join('')}</span>`;
+    list.appendChild(el);
+  });
+  list.insertAdjacentHTML('beforeend', `<div style="text-align:center;color:var(--sub);font-size:12px;padding:4px">아래로 넘겨 ${s.n - arr.length}명 더 보기</div>`);
+  board.appendChild(col);
+});
+/* 끌어 옮기는 카드, 손가락, 이유 말풍선 */
+requestAnimationFrame(() => {
+  const B = document.getElementById('B'), br = B.getBoundingClientRect();
+  const g = document.querySelector('[data-name="오태윤"]').getBoundingClientRect();
+  const lift = document.createElement('div');
+  lift.className = 'st lift';
+  lift.innerHTML = `<span class="sex m">남</span><span class="nm">오태윤</span><span class="fr">1반 19번</span><span class="tg"><span class="chip" style="background:var(--green2);color:var(--green)">3반으로 옮기기</span></span>`;
+  const x = g.left - br.left + 470, y = g.top - br.top - 70;
+  lift.style.left = x + 'px'; lift.style.top = y + 'px';
+  B.appendChild(lift);
+  const f = document.createElement('div'); f.className = 'finger';
+  f.style.left = (x + 120) + 'px'; f.style.top = (y + 8) + 'px'; B.appendChild(f);
+  const s = document.querySelector('[data-name="백승우"]').getBoundingClientRect();
+  const w = document.createElement('div'); w.className = 'why';
+  w.innerHTML = `<h5><span class="sex m">남</span>백승우 · 3반에 온 이유</h5>
+   <ul><li><span class="k">꼭</span> 학교 분리 명부: 4반 문건우와 따로</li>
+   <li><span class="k">되도록</span> 친구 설문: 장태오와 같은 반 (지킴)</li>
+   <li>3반 남학생이 1명 적어서 같은 순위의 1반 학생과 맞바꿈</li></ul>
+   <div class="acts"><span>반 고르기</span><span>이유 적기</span><span>고정</span></div>`;
+  w.style.left = Math.min(s.right - br.left + 12, 1440 - 282 - 8) + 'px'; w.style.top = (s.top - br.top - 20) + 'px';
+  B.appendChild(w);
+  const bad = document.querySelector('[data-name="노하은"]');
+  bad.querySelector('.tg').insertAdjacentHTML('afterbegin', '<span class="chip" style="background:#fff;color:var(--coral);border:1px solid var(--coral)">되도록 1</span>');
+});
+
+/* 담임 표 */
+const rows = [
+  ['김도윤','m','상',[],['정민재','오태윤'],''],
+  ['박서아','f','중',[['생활지도','t-life']],['최하린','한예린','서유나'],'모둠 활동 때 다툼 잦음'],
+  ['이준우','m','상',[['리더','t-lead']],['이준','강시우'],''],
+  ['최하린','f','하',[['기초학력','t-basic']],['박서아'],''],
+  ['정민재','m','중',[],['김도윤','강시우'],''],
+  ['윤지아','f','',[],['한예린'],''],
+  ['강시우','m','하',[['생활지도 많이','t-life']],['정민재'],'보호자 상담 있음'],
+  ['한예린','f','중',[['다문화','t-multi']],['윤지아','박서아'],''],
+  ['오태윤','m','',[['전학 예정','t-move']],[],'2월 전학'],
+  ['서유나','f','상',[['리더','t-lead']],['박서아','윤지아'],''],
+  ['임하준','m','중',[['특수교육','t-sp']],['조은호'],'특수학급 시간표 확인'],
+  ['송채원','f','하',[],['배수아','신다온'],''],
+  ['조은호','m','상',[],['임하준','문건우'],''],
+  ['배수아','f','중',[['교육복지','t-multi']],['송채원'],'']
+];
+const tb = document.querySelector('#tbl tbody');
+rows.forEach((r, i) => {
+  const [nm, sx, lv, tags, fr, memo] = r;
+  const tr = document.createElement('tr');
+  if (i === 1) tr.className = 'hi';
+  tr.innerHTML = `<td class="n">${i+1}</td><td><span class="nm">${nm}</span></td><td><span class="sex ${sx}">${sx==='m'?'남':'여'}</span></td>
+    <td><span class="lv">${['상','중','하'].map(l=>`<span class="${l===lv?'on':''}">${l}</span>`).join('')}</span>${lv?'':' <span style="color:var(--coral);font-size:12px">고르기</span>'}</td>
+    <td>${tags.map(([t,c])=>`<span class="tg2 ${c}">${t}</span>`).join(' ')} <span class="add">+ 꼬리표</span></td>
+    <td><span class="fr2">${fr.map(f=>`<span class="${f==='이준'?'miss':''}">${f}</span>`).join('')}</span></td>
+    <td style="color:var(--sub);font-size:12px;max-width:170px;overflow:hidden;text-overflow:ellipsis">${memo}</td>`;
+  tb.appendChild(tr);
+});
+
+const id = (location.hash || '#A').slice(1);
+document.getElementById(id).classList.add('on');
+</script>
+</body>
+</html>
