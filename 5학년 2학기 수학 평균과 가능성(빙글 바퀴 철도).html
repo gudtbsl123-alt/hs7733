@@ -5634,8 +5634,10 @@ function drawBoard(g, W2, H2, st, mode, Hc) {
 }
 /* 숫자는 진한 남색 + 연노랑 형광펜 띠, □는 점선 상자 */
 function drawRich(g, ln, x, y, fs) {
-  const parts = ln.split(/(\d+(?:[.,]\d+)*|□|<)/), plain = /^[①-⑤]/.test(ln);
-  parts.forEach((p, i) => { if (!p) return; const w = g.measureText(p).width;
+  const parts = ln.split(/(\d+(?:[.,]\d+)*|□|<|[①-⑤㉠-㉢])/), plain = /^[①-⑤]/.test(ln);
+  parts.forEach((p, i) => { if (!p) return; const w = CIRC[p] ? fs * 0.98 : g.measureText(p).width;
+    if (CIRC[p]) { /* ㉠·① 기호: 글꼴 기호가 작아 동그라미와 글자를 직접 그림 */ const ox = x + w / 2, oy = y + fs * 0.56, r = fs * 0.43, f0 = g.font; g.fillStyle = '#ffffff'; g.strokeStyle = '#2a2350'; g.lineWidth = Math.max(2.5, fs * 0.07); g.beginPath(); g.arc(ox, oy, r, 0, TAU); g.fill(); g.stroke();
+      g.font = FONT(Math.round(fs * 0.58)); g.fillStyle = '#2a2350'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(CIRC[p], ox, oy + fs * 0.02); g.textAlign = 'left'; g.textBaseline = 'top'; g.font = f0; x += w; return; }
     const num = /^\d/.test(p) && !plain && !(/\($/.test(parts[i - 1] || '') && /^\)/.test(parts[i + 1] || ''));
     if (p === '<') { /* 부등호는 글꼴의 가는 꺾쇠(〈)처럼 보이지 않게 굵은 선으로 직접 그림 */ g.save(); g.strokeStyle = '#2a2350'; g.lineWidth = Math.max(3, fs * 0.1); g.lineCap = 'round'; g.lineJoin = 'round'; const cx = x + w / 2, cy = y + fs * 0.52, s2 = fs * 0.26; g.beginPath(); g.moveTo(cx + s2, cy - s2); g.lineTo(cx - s2, cy); g.lineTo(cx + s2, cy + s2); g.stroke(); g.restore(); }
     else if (p === '□') { g.save(); g.setLineDash([5, 4]); g.strokeStyle = '#ff3b5c'; g.lineWidth = 3; g.strokeRect(x + 2, y + fs * 0.08, w - 4, fs * 0.95); g.restore(); }
