@@ -1791,10 +1791,10 @@ if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
    GitHub Pages에는 서버가 없어서 무료 공개 카운터(abacus.jasoncameron.dev)에 숫자만 센다.
    보내는 것은 칸 이름(날짜, 게임 번호)뿐이고, 학생 이름·기록은 보내지 않는다.
    · 오늘: 한국 날짜별 칸. 같은 기기는 하루에 1명으로 센다.
-   · 누적: 7846(2026-11-30 기준 인디스쿨 게시글 누적 조회수, 선생님이 정한 시작값) + 이 사이트에서 센 방문 수.
+   · 누적: 78460(2026-11-30 기준 인디스쿨 게시글 누적 조회수, 선생님이 정한 시작값. 처음에 7846으로 잘못 넣었다가 12-01에 바로잡음) + 이 사이트에서 센 방문 수.
    · 인기순: 게임을 연 횟수(같은 탭에서 같은 게임은 1번). 6시간마다 새로 받아 온다.
    카운터에 닿지 못하면 방문자 수는 숨기고, 정렬은 최신순과 같게 된다. */
-const STATS = { api: 'https://abacus.jasoncameron.dev', ns: 'hs7733-edutech-hub', base: 7846 };
+const STATS = { api: 'https://abacus.jasoncameron.dev', ns: 'hs7733-edutech-hub', base: 78460 };
 const POP_KEY = 'hub_pop_v1', POP_TTL = 6 * 3600 * 1000, SORT_KEY = 'hub_sort';
 let pop = null;                               // { 게임 번호: 연 횟수 }
 let sortMode = 'pop';
