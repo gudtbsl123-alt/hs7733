@@ -189,6 +189,118 @@ h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--mutagen
 }
 .badge.new{background:var(--magenta)}
 
+/* ── 인기 게임 TOP 5: 게임을 연 횟수(바깥 카운터) 순위. 숫자를 못 받았거나 너무 적으면 칸째 숨긴다 ── */
+.top{position:relative;z-index:1;background:var(--yellow);padding:34px 24px 40px;box-shadow:inset 0 -2px 0 0 var(--ink)}
+.top[hidden]{display:none}
+.top-in{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.top-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top-head h2{font-size:28px}
+.hot-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 8px;border-radius:100px;background:var(--paper);box-shadow:inset 0 0 0 2px var(--ink);font-size:12px;font-weight:800}
+.hot-pill svg{width:13px;height:13px}
+.top-head p{margin:0;font-size:14px;font-weight:600;color:var(--ink-soft)}
+.top-board{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.rk{position:relative;display:flex;align-items:center;gap:14px;padding:10px 14px 10px 10px;border:none;border-radius:14px;
+  background:var(--paper);color:var(--ink);text-align:left;cursor:pointer;font:inherit;width:100%;min-width:0;
+  box-shadow:inset 0 0 0 2px var(--ink), 5px 5px 0 0 var(--ink);transition:transform 150ms var(--ease), box-shadow 150ms var(--ease)}
+.rk:active{transform:translate(3px,3px);box-shadow:inset 0 0 0 2px var(--ink), 0 0 0 0 var(--ink)}
+.rk:focus-visible{outline:3px solid var(--blue-500);outline-offset:3px}
+@media (hover:hover){.rk:hover{transform:translate(-2px,-2px);box-shadow:inset 0 0 0 2px var(--ink), 8px 8px 0 0 var(--ink)}
+  .rk:hover .thumb img{transform:scale(1.05)}}
+.rk-no{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:var(--paper);
+  box-shadow:inset 0 0 0 2px var(--ink);font-family:var(--font-display);font-size:19px;font-weight:800;line-height:1}
+.rk[data-r="1"] .rk-no{background:var(--yellow)}
+.rk[data-r="2"] .rk-no{background:var(--grey-100)}
+.rk[data-r="3"] .rk-no{background:rgb(255,176,120)}
+.rk .thumb{flex:none;width:112px;border-radius:9px}
+.rk .thumb::after{border-radius:9px}
+.rk .thumb .glyph{font-size:26px}
+.rk-txt{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.rk-meta{font-size:11.5px;font-weight:700;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-name{font-size:16px;font-weight:800;line-height:1.25;letter-spacing:-.015em;word-break:keep-all;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rk-bar{display:flex;align-items:center;gap:8px;margin-top:2px}
+.rk-bar i{display:block;height:8px;border-radius:8px;background:var(--cornflower);box-shadow:inset 0 0 0 2px var(--ink);min-width:12px;
+  width:0;transition:width .9s var(--spring)}
+.rk-bar b{font-size:12.5px;font-weight:800;white-space:nowrap}
+.rk-rest{display:flex;flex-direction:column;gap:12px}
+.rk-rest .rk{flex:1}
+/* 1위: 큰 화면 카드 + 왕관 */
+.rk.champ{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:visible;box-shadow:inset 0 0 0 2.5px var(--ink), 7px 7px 0 0 var(--ink)}
+.rk.champ .thumb{width:auto;border-radius:12px 12px 0 0}
+.rk.champ .thumb::after{border-radius:12px 12px 0 0}
+.rk.champ .thumb .glyph{font-size:54px}
+.rk.champ .rk-body{display:flex;align-items:center;gap:14px;padding:14px 16px 16px}
+.rk.champ .rk-no{width:52px;height:52px;font-size:26px}
+.rk.champ .rk-name{font-size:21px}
+.rk.champ .rk-bar i{background:var(--magenta)}
+.crown{position:absolute;left:-14px;top:-20px;z-index:2;width:58px;height:46px;transform:rotate(-14deg);
+  filter:drop-shadow(3px 3px 0 var(--ink));animation:crownBob 2.4s var(--ease) infinite alternate}
+@keyframes crownBob{0%{transform:rotate(-14deg) translateY(0)}100%{transform:rotate(-9deg) translateY(-4px)}}
+@media (max-width:860px){.top-board{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){
+  .top{padding:24px 16px 30px}
+  .top-head h2{font-size:24px}
+  .rk .thumb{width:84px}
+  .rk-name{font-size:15px}
+  .rk.champ .rk-name{font-size:18px}
+  .crown{left:-6px;top:-18px;width:48px;height:38px}
+  .ask-f textarea{min-height:88px}
+}
+@media (prefers-reduced-motion:reduce){.crown{animation:none}.rk-bar i{transition:none}}
+
+/* ── 오른쪽 아래 문의·제보 단추와 쪽지 창 ── */
+#askBtn{position:fixed;right:22px;bottom:22px;z-index:900;display:inline-flex;align-items:center;gap:8px;
+  padding:12px 18px 12px 14px;border:none;border-radius:100px;background:var(--mutagen);color:var(--ink);cursor:pointer;
+  font-size:15px;font-weight:800;box-shadow:inset 0 0 0 2.5px var(--ink), 5px 5px 0 0 var(--ink);
+  transition:transform 150ms var(--ease), box-shadow 150ms var(--ease);animation:popIn .5s var(--spring) .6s both;
+  -webkit-tap-highlight-color:transparent}
+#askBtn svg{width:24px;height:24px;flex:none}
+@media (hover:hover){#askBtn:hover{transform:translate(-2px,-2px);box-shadow:inset 0 0 0 2.5px var(--ink), 8px 8px 0 0 var(--ink)}}
+#askBtn:active{transform:translate(3px,3px);box-shadow:inset 0 0 0 2.5px var(--ink), 0 0 0 0 var(--ink)}
+#askBtn:focus-visible{outline:3px solid var(--blue-500);outline-offset:3px}
+.ask-open #askBtn,.powering #askBtn{display:none}
+@media (max-width:640px){#askBtn{right:14px;bottom:14px;padding:11px 15px 11px 12px;font-size:14px}}
+
+#ask{display:none;position:fixed;inset:0;z-index:1500;background:rgba(0,0,0,.35);align-items:flex-end;justify-content:flex-end;padding:22px}
+#ask.open{display:flex}
+.ask-box{position:relative;width:100%;max-width:400px;max-height:calc(100vh - 44px);max-height:calc(100dvh - 44px);overflow:auto;background:var(--paper);border-radius:18px;
+  box-shadow:inset 0 0 0 2.5px var(--ink), 9px 9px 0 0 var(--ink);padding:22px 22px 20px;display:flex;flex-direction:column;gap:14px;
+  animation:askIn .32s var(--spring) both;overscroll-behavior:contain}
+@keyframes askIn{0%{opacity:0;transform:translateY(24px) scale(.94);transform-origin:100% 100%}100%{opacity:1;transform:none}}
+.ask-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ask-top h2{font-size:24px;line-height:1.2}
+.ask-top p{margin:5px 0 0;font-size:13px;font-weight:600;color:var(--ink-soft);line-height:1.45;word-break:keep-all}
+.ask-x{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;padding:0}
+.ask-x svg{width:16px;height:16px}
+.ask-kinds{display:flex;flex-wrap:wrap;gap:8px}
+.ask-kinds .chip{padding:7px 14px;font-size:13.5px;font-weight:700}
+.ask-f{display:flex;flex-direction:column;gap:6px}
+.ask-f label{font-size:12.5px;font-weight:800}
+.ask-f label span{font-weight:600;color:var(--ink-soft)}
+.ask-f select,.ask-f input,.ask-f textarea{width:100%;background:var(--paper);border:none;border-radius:10px;color:var(--ink);
+  box-shadow:inset 0 0 0 2px var(--ink);padding:11px 12px;font-size:15px;font-weight:600;outline:none;font-family:inherit}
+.ask-f textarea{min-height:112px;resize:vertical;line-height:1.5}
+.ask-f select:focus,.ask-f input:focus,.ask-f textarea:focus{box-shadow:inset 0 0 0 2px var(--ink), 4px 4px 0 0 var(--cornflower)}
+.ask-count{align-self:flex-end;font-size:11.5px;font-weight:700;color:var(--grey-muted)}
+.ask-note{margin:0;padding:9px 12px;border-radius:10px;background:var(--lime-tint);box-shadow:inset 0 0 0 2px var(--ink);
+  font-size:12.5px;font-weight:600;line-height:1.45;word-break:keep-all}
+.ask-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.ask-err{margin:0;min-height:1em;font-size:13px;font-weight:700;color:rgb(214,40,57)}
+.ask-send{padding:13px 18px;border:none;border-radius:100px;background:var(--ink);color:var(--paper);font-size:16px;font-weight:800;cursor:pointer;
+  box-shadow:inset 0 0 0 2px var(--ink), 5px 5px 0 0 rgba(0,0,0,.3);transition:transform 150ms var(--ease), box-shadow 150ms var(--ease)}
+.ask-send:active{transform:translate(3px,3px);box-shadow:inset 0 0 0 2px var(--ink), 0 0 0 0 rgba(0,0,0,.3)}
+.ask-send:disabled{opacity:.55;cursor:default}
+.ask-done{display:none;flex-direction:column;align-items:center;gap:12px;padding:16px 4px 8px;text-align:center}
+.ask-done svg{width:88px;height:70px;animation:popIn .45s var(--spring) both}
+.ask-done h3{margin:0;font-family:var(--font-display);font-size:24px;font-weight:800;font-synthesis:none}
+.ask-done p{margin:0;font-size:14px;font-weight:600;color:var(--ink-soft);line-height:1.5;word-break:keep-all}
+.ask-box.sent form{display:none}
+.ask-box.sent .ask-done{display:flex}
+@media (max-width:640px){
+  #ask{padding:0;align-items:flex-end}
+  .ask-box{max-width:none;border-radius:18px 18px 0 0;max-height:92vh;max-height:92dvh;box-shadow:inset 0 0 0 2.5px var(--ink);padding:20px 16px calc(18px + env(safe-area-inset-bottom))}
+}
+
 /* ── browse ── */
 .browse{background:var(--paper-lime);padding:64px 24px 120px}
 .browse-in{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:34px}
@@ -688,6 +800,13 @@ footer{background:var(--paper);padding:48px 24px 40px;box-shadow:inset 0 2px 0 0
   </div>
 </section>
 
+<section class="top" id="top5" aria-labelledby="topTitle" hidden>
+  <div class="top-in">
+    <div class="top-head"><h2 id="topTitle">인기 게임 TOP 5</h2><span class="hot-pill"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8.6 1.2c.4 2.6 3.9 4 3.9 8.1A4.5 4.5 0 0 1 8 13.8a4.5 4.5 0 0 1-4.5-4.5c0-2 1-3.2 2-4 .1 1.3.7 2.1 1.5 2.4-.4-2.6.6-4.9 1.6-6.5z" fill="rgb(255,90,60)" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg>HOT</span><p id="topNote">선생님들이 가장 많이 연 게임이에요</p></div>
+    <div class="top-board" id="topBoard"></div>
+  </div>
+</section>
+
 <section class="browse" id="browse">
   <div class="browse-in">
     <div class="head" data-anim="rise">
@@ -820,6 +939,38 @@ footer{background:var(--paper);padding:48px 24px 40px;box-shadow:inset 0 2px 0 0
   </div>
 </div>
 
+<button type="button" id="askBtn" aria-haspopup="dialog" aria-controls="ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5h-9l-4.5 3.5v-3.5H4A1.5 1.5 0 0 1 2.5 16V6A1.5 1.5 0 0 1 4 4.5z" fill="#fff" stroke="#000" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="11" r="1.4"/><circle cx="12" cy="11" r="1.4"/><circle cx="16" cy="11" r="1.4"/></svg>문의·제보</button>
+<div id="ask" role="dialog" aria-modal="true" aria-labelledby="askTitle">
+  <div class="ask-box" id="askBox">
+    <div class="ask-top">
+      <div><h2 id="askTitle">문의·제보하기</h2><p>게임 오류, 틀린 문제, 만들어 줬으면 하는 게임을 알려 주세요. 사이트 운영 선생님께 바로 전달돼요.</p></div>
+      <button type="button" class="hard ask-x" id="askClose" aria-label="닫기"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
+    </div>
+    <form id="askForm" novalidate>
+      <div class="ask-f" style="gap:14px">
+        <div class="ask-kinds chips" id="askKinds" role="radiogroup" aria-label="무엇을 알려 주실까요">
+          <button type="button" class="chip on" role="radio" aria-checked="true" data-k="오류 제보">오류 제보</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-k="문제·정답 오류">문제·정답 오류</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-k="게임 요청">게임 요청</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-k="문의">그 밖의 문의</button>
+        </div>
+        <div class="ask-f"><label for="askGame">어떤 게임인가요? <span>(선택)</span></label><select id="askGame"></select></div>
+        <div class="ask-f"><label for="askMsg">내용</label><textarea id="askMsg" maxlength="1000" placeholder="예: 3단계 5번 문제에서 정답을 눌렀는데 틀렸다고 나와요."></textarea><span class="ask-count" id="askCount">0 / 1000</span></div>
+        <div class="ask-f"><label for="askMail">답장 받을 이메일 <span>(선택 · 답장이 필요할 때만)</span></label><input type="email" id="askMail" autocomplete="email" inputmode="email" placeholder="teacher@example.com" /></div>
+        <label class="ask-hp" aria-hidden="true">비워 두세요<input type="text" id="askHp" tabindex="-1" autocomplete="off" /></label>
+        <p class="ask-note">학생 이름·전화번호 같은 개인정보는 적지 말아 주세요.</p>
+        <p class="ask-err" id="askErr" role="alert"></p>
+        <button type="submit" class="ask-send" id="askSend">보내기</button>
+      </div>
+    </form>
+    <div class="ask-done" role="status">
+      <svg viewBox="0 0 88 70" aria-hidden="true"><rect x="4" y="10" width="80" height="54" rx="8" fill="rgb(212,255,91)" stroke="#000" stroke-width="3.5"/><path d="M6 14l38 28 38-28" fill="none" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/><circle cx="72" cy="14" r="12" fill="rgb(255,199,0)" stroke="#000" stroke-width="3.5"/><path d="M66.5 14l4 4 7-8" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h3>잘 보냈어요!</h3>
+      <p>알려 주셔서 고마워요. 확인하고 고칠게요.</p>
+      <button type="button" class="hard btn-lg" id="askAgain" style="padding:11px 20px;font-size:14px">하나 더 보내기</button>
+    </div>
+  </div>
+</div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -1707,6 +1858,7 @@ function loadPop() {
     pop = Object.assign({}, pop || {}, got);
     savePop();
     if (sortMode === 'pop') render();
+    renderTop();
   });
 }
 function countPlay(id) {
@@ -1739,6 +1891,140 @@ document.querySelectorAll('.sortbar .chip').forEach(b => {
   };
 });
 
+/* ── 인기 게임 TOP 5: 위 인기순 숫자(pop)로 순위를 매긴다. 시리즈는 편을 모두 더해 1칸으로 본다.
+   연 기록이 있는 게임이 3개보다 적으면(카운터를 못 받았거나 막 시작했을 때) 칸째 숨긴다. ── */
+const CROWN = '<svg class="crown" viewBox="0 0 58 46" aria-hidden="true"><path d="M5 40 3 12l14 12L29 4l12 20 14-12-2 28z" fill="rgb(255,199,0)" stroke="#000" stroke-width="3.5" stroke-linejoin="round"/><circle cx="29" cy="28" r="4.5" fill="rgb(255,144,255)" stroke="#000" stroke-width="2.5"/><circle cx="15" cy="32" r="3" fill="rgb(105,155,247)" stroke="#000" stroke-width="2.2"/><circle cx="43" cy="32" r="3" fill="rgb(105,155,247)" stroke="#000" stroke-width="2.2"/></svg>';
+let topKey = '';
+function renderTop() {
+  const box = $('#top5');
+  if (!pop) { box.hidden = true; return; }
+  const units = [], seen = new Set();
+  games.forEach(g => {
+    if (g.series) {
+      if (seen.has(g.series)) return; seen.add(g.series);
+      const eps = seriesEpisodes(g.series);
+      units.push({ g: eps[0], series: g.series, n: eps.reduce((s, x) => s + (pop[x.id] || 0), 0), id: Math.max.apply(null, eps.map(x => Number(x.id) || 0)) });
+    } else units.push({ g, n: pop[g.id] || 0, id: Number(g.id) || 0 });
+  });
+  const top = units.filter(u => u.n > 0).sort((a, b) => b.n - a.n || b.id - a.id).slice(0, 5);
+  if (top.length < 3) { box.hidden = true; return; }
+  const key = top.map(u => (u.series || u.g.id) + ':' + u.n).join('|');
+  if (key === topKey && !box.hidden) return;              // 같은 순위면 다시 그리지 않는다
+  topKey = key;
+  const max = top[0].n, board = $('#topBoard');
+  board.innerHTML = '';
+  const row = (u, r) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'rk' + (r === 1 ? ' champ' : ''); b.dataset.r = r;
+    const { name, game, info } = labelOf(u.g);
+    const label = u.series || game || name;                 // 크게는 게임 이름, 작게는 학년·과목·단원 이름
+    const meta = u.series ? PLAY + ' · 시리즈' : (subjectOf(u.g.title) === '창체' ? PLAY
+      : [info.grade && info.term ? info.grade + ' ' + info.term : info.grade, info.subject, u.g.unit ? u.g.unit + '단원' : '', game ? name : ''].filter(Boolean).join(' · '));
+    b.setAttribute('aria-label', r + '위 ' + label + ', ' + u.n.toLocaleString('ko-KR') + '번 열었어요');
+    const thumb = thumbBox(u.g, GRADE_TINT[u.series ? PLAY : gradeOf(u.g.title)] || GRADE_TINT['기타'], u.g.icon);
+    const no = document.createElement('span'); no.className = 'rk-no'; no.textContent = r;
+    const txt = document.createElement('span'); txt.className = 'rk-txt';
+    const mt = document.createElement('span'); mt.className = 'rk-meta'; mt.textContent = meta;
+    const nm = document.createElement('span'); nm.className = 'rk-name'; nm.textContent = label;
+    const bar = document.createElement('span'); bar.className = 'rk-bar';
+    const i = document.createElement('i'); const cnt = document.createElement('b');
+    cnt.textContent = u.n.toLocaleString('ko-KR') + '번 열었어요';
+    bar.append(i, cnt); txt.append(mt, nm, bar);
+    if (r === 1) {
+      const body = document.createElement('span'); body.className = 'rk-body';
+      body.append(no, txt); b.insertAdjacentHTML('beforeend', CROWN); b.append(thumb, body);
+    } else b.append(no, thumb, txt);
+    b.onclick = () => u.series ? openPicker(u.series) : openGame(u.g.id, true);
+    requestAnimationFrame(() => requestAnimationFrame(() => { i.style.width = Math.max(8, Math.round(u.n / max * 60)) + '%'; }));
+    return b;
+  };
+  board.appendChild(row(top[0], 1));
+  const rest = document.createElement('div'); rest.className = 'rk-rest';
+  top.slice(1).forEach((u, k) => rest.appendChild(row(u, k + 2)));
+  board.appendChild(rest);
+  box.hidden = false;
+}
+
+/* ── 문의·제보: 오른쪽 아래 단추 → 쪽지 창 → 운영 선생님의 구글 Apps Script 웹 앱이
+   구글 시트에 한 줄 적고 선생님 Gmail로 알림을 보낸다(tools/문의접수_AppsScript.gs).
+   받는 메일 주소는 구글 계정에만 있고 이 파일에는 없다. 웹 앱 주소를 바꾸려면 ASK_ENDPOINT만 고친다. ── */
+const ASK_ENDPOINT = '';                         // 예: 'https://script.google.com/macros/s/AKfy.../exec'
+const ASK_GAP = 60 * 1000;                       // 같은 기기에서 1분 안에 또 보내지 못하게
+let askKind = '오류 제보', askLastFocus = null;
+function fillAskGames(pre) {
+  const sel = $('#askGame');
+  const list = games.slice().sort((a, b) => a.title.localeCompare(b.title, 'ko'));
+  sel.innerHTML = '<option value="">사이트 전체 · 특정 게임 아님</option>' +
+    list.map(g => '<option value="' + g.id + '">' + labelOf(g).name.replace(/[<>&"]/g, '') + ' · ' + (g.title.match(/^[3-6]학년 [12]학기 \S+/) || [subjectOf(g.title)])[0] + '</option>').join('');
+  sel.value = pre ? String(pre) : '';
+}
+function paintKinds() {
+  document.querySelectorAll('#askKinds .chip').forEach(b => {
+    const on = b.dataset.k === askKind; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
+  $('#askMsg').placeholder = askKind === '게임 요청' ? '예: 5학년 2학기 과학 산과 염기 단원 게임이 있으면 좋겠어요.'
+    : askKind === '문제·정답 오류' ? '예: 2단계 4번 문제 정답이 ③이 아니라 ②인 것 같아요.'
+    : askKind === '문의' ? '궁금한 점을 적어 주세요.' : '예: 3단계 5번 문제에서 정답을 눌렀는데 틀렸다고 나와요.';
+}
+function openAsk() {
+  askLastFocus = document.activeElement;
+  $('#askBox').classList.remove('sent');
+  $('#askErr').textContent = '';
+  fillAskGames($('#askGame').value);
+  paintKinds();
+  $('#ask').classList.add('open');
+  document.documentElement.classList.add('ask-open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => { if (!TOUCH) $('#askMsg').focus(); else $('#askClose').focus(); }, 60);
+}
+function closeAsk() {
+  if (!$('#ask').classList.contains('open')) return;
+  $('#ask').classList.remove('open');
+  document.documentElement.classList.remove('ask-open');
+  if (!isOpen()) document.body.style.overflow = '';
+  if (askLastFocus && askLastFocus.focus) askLastFocus.focus();
+}
+$('#askBtn').onclick = openAsk;
+$('#askClose').onclick = closeAsk;
+$('#ask').addEventListener('click', e => { if (e.target.id === 'ask') closeAsk(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#ask').classList.contains('open')) { e.stopPropagation(); closeAsk(); } }, true);
+document.querySelectorAll('#askKinds .chip').forEach(b => { b.onclick = () => { askKind = b.dataset.k; paintKinds(); }; });
+$('#askMsg').addEventListener('input', () => { $('#askCount').textContent = $('#askMsg').value.length + ' / 1000'; $('#askErr').textContent = ''; });
+$('#askAgain').onclick = () => { $('#askBox').classList.remove('sent'); $('#askMsg').focus(); };
+$('#askForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const err = $('#askErr'), send = $('#askSend');
+  if (send.disabled) return;
+  const msg = $('#askMsg').value.trim(), mail = $('#askMail').value.trim();
+  if (msg.length < 5) { err.textContent = '내용을 조금 더 자세히 적어 주세요(5글자 이상).'; $('#askMsg').focus(); return; }
+  if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { err.textContent = '이메일 주소를 다시 확인해 주세요.'; $('#askMail').focus(); return; }
+  let last = 0; try { last = Number(localStorage.getItem('hub_ask_at')) || 0; } catch (x) {}
+  if (Date.now() - last < ASK_GAP) { err.textContent = '방금 보냈어요. 1분 뒤에 다시 보내 주세요.'; return; }
+  const done = () => {
+    try { localStorage.setItem('hub_ask_at', String(Date.now())); } catch (x) {}
+    $('#askMsg').value = ''; $('#askCount').textContent = '0 / 1000';
+    $('#askBox').classList.add('sent');
+    setTimeout(() => $('#askAgain').focus(), 50);
+  };
+  if ($('#askHp').value) { done(); return; }   // 자동 광고 프로그램이 채운 칸이면 보내지 않는다
+  if (!ASK_ENDPOINT || !('fetch' in window)) { err.textContent = '아직 접수 준비 중이에요. 조금만 기다려 주세요.'; return; }
+  const gid = $('#askGame').value, g = gid ? games.find(x => String(x.id) === gid) : null;
+  const body = {
+    _subject: '[게임 허브] ' + askKind + (g ? ' · ' + labelOf(g).name : ''),
+    종류: askKind, 게임: g ? g.title : '사이트 전체', 내용: msg,
+    보낸_곳: location.href.split('#')[0] + (g ? '#game=' + g.id : ''),
+    기기: (TOUCH ? '터치 ' : '') + innerWidth + '×' + innerHeight
+  };
+  if (mail) body.답장_메일 = mail;
+  send.disabled = true; send.textContent = '보내는 중…'; err.textContent = '';
+  /* Apps Script 웹 앱은 다른 사이트의 응답 읽기(CORS)를 막아서 'no-cors'로 보낸다.
+     응답은 못 읽지만, 인터넷이 끊기거나 주소가 막혔으면 fetch가 실패해서 오류를 보여 줄 수 있다. */
+  fetch(ASK_ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(() => done())
+    .catch(() => { err.textContent = '보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'; })
+    .then(() => { send.disabled = false; send.textContent = '보내기'; });
+});
+
 /* ── boot: 이 브라우저에서 관리자 창으로 고친 목록이 있고, 그 뒤로 저장소 목록이 바뀌지 않았으면 그것을 쓴다 ── */
 function boot() {
   /* 마지막 업데이트 날짜: GitHub Pages가 알려 주는 파일 수정 날짜를 쓴다(따로 고칠 필요 없음) */
@@ -1751,6 +2037,7 @@ function boot() {
   paintSort();
   try { const c = JSON.parse(localStorage.getItem(POP_KEY) || 'null'); if (c && c.pop) pop = c.pop; } catch (e) {}
   render();
+  renderTop();
   syncHash();
   document.querySelectorAll('[data-anim]').forEach(watch);
   /* 숫자 받아 오기는 화면을 다 그린 뒤에 한다(느린 학교 인터넷에서도 목록이 먼저 뜨게) */
