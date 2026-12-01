@@ -9,7 +9,8 @@
  * 설치(처음 한 번):
  *  1. 구글 시트를 새로 만들고 이름을 '게임 허브 문의함'으로 한다.
  *  2. 메뉴 [확장 프로그램] → [Apps Script]를 열고, 있던 글을 모두 지운 뒤 이 파일 전체를 붙여 넣고 저장한다.
- *  3. 위쪽 함수 고르기에서 '시험_보내기'를 고르고 [실행] → 권한 허용(고급 → 안전하지 않은 페이지로 이동 → 허용).
+ *  3. 위쪽 함수 고르기에서 '시험_보내기'를 고르고 [실행] → 권한 허용(고급 → 안전하지 않은 페이지로 이동
+ *     → '모두 선택' 체크 → 계속). 체크칸을 빼먹으면 권한 창이 다시 뜬다.
  *     시트에 '문의' 탭과 시험 줄이 생기고 메일이 오면 성공.
  *  4. [배포] → [새 배포] → 유형 '웹 앱'
  *     · 다음 사용자 인증 정보로 실행: 나
@@ -25,43 +26,48 @@ const MAX_LEN = 1000;
 function doPost(e) {
   try {
     const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    const msg = clip_(d['내용'], MAX_LEN);
-    if (msg.length < 5) return out_('short');
-    if (!underLimit_()) return out_('busy');
-
-    const row = [
-      new Date(),
-      clip_(d['종류'], 30),
-      clip_(d['게임'], 120),
-      msg,
-      clip_(d['답장_메일'], 120),
-      clip_(d['보낸_곳'], 300),
-      clip_(d['기기'], 40)
-    ];
-    sheet_().appendRow(row.map(safeCell_));
-
-    const me = Session.getEffectiveUser().getEmail();
-    const subject = clip_(d['_subject'], 120) || '[게임 허브] 문의';
-    const body = [
-      '종류: ' + row[1],
-      '게임: ' + row[2],
-      '',
-      msg,
-      '',
-      '답장 받을 메일: ' + (row[4] || '(적지 않음)'),
-      '보낸 곳: ' + row[5],
-      '기기: ' + row[6],
-      '',
-      '문의함 시트: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl()
-    ].join('\n');
-    const opt = {};
-    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row[4])) opt.replyTo = row[4];   // 메일에서 [답장]을 누르면 보낸 사람에게 간다
-    MailApp.sendEmail(me, subject, body, opt);
-    return out_('ok');
+    return out_(receive_(d));
   } catch (err) {
     console.error(err);
     return out_('error');
   }
+}
+
+/* 받은 문의 한 건을 시트에 적고 메일을 보낸다(문제가 있으면 오류를 그대로 던진다) */
+function receive_(d) {
+  const msg = clip_(d['내용'], MAX_LEN);
+  if (msg.length < 5) return 'short';
+  if (!underLimit_()) return 'busy';
+
+  const row = [
+    new Date(),
+    clip_(d['종류'], 30),
+    clip_(d['게임'], 120),
+    msg,
+    clip_(d['답장_메일'], 120),
+    clip_(d['보낸_곳'], 300),
+    clip_(d['기기'], 40)
+  ];
+  sheet_().appendRow(row.map(safeCell_));
+
+  const me = Session.getEffectiveUser().getEmail();
+  const subject = clip_(d['_subject'], 120) || '[게임 허브] 문의';
+  const body = [
+    '종류: ' + row[1],
+    '게임: ' + row[2],
+    '',
+    msg,
+    '',
+    '답장 받을 메일: ' + (row[4] || '(적지 않음)'),
+    '보낸 곳: ' + row[5],
+    '기기: ' + row[6],
+    '',
+    '문의함 시트: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl()
+  ].join('\n');
+  const opt = {};
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row[4])) opt.replyTo = row[4];   // 메일에서 [답장]을 누르면 보낸 사람에게 간다
+  MailApp.sendEmail(me, subject, body, opt);
+  return 'ok';
 }
 
 /* 주소창에서 웹 앱 주소를 열었을 때 살아 있는지 확인용 */
@@ -69,10 +75,13 @@ function doGet() { return out_('alive'); }
 
 /* 설치 3단계: 시트·메일이 되는지 시험 */
 function 시험_보내기() {
-  doPost({ postData: { contents: JSON.stringify({
+  // 권한 창에서 체크칸을 하나라도 빼면 시트·메일이 안 된다. 빠진 권한이 있으면 권한 창을 다시 띄운다.
+  ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
+  const r = receive_({
     _subject: '[게임 허브] 시험 문의', 종류: '시험', 게임: '사이트 전체',
     내용: '문의함이 잘 연결됐는지 보는 시험이에요.', 보낸_곳: 'Apps Script 편집기', 기기: '-'
-  }) } });
+  });
+  console.log(r === 'ok' ? '성공! 시트의 \'문의\' 탭과 Gmail을 확인하세요.' : '결과: ' + r);
 }
 
 function sheet_() {
