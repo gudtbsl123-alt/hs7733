@@ -4714,7 +4714,7 @@ function buildProps() {
 const POSTER = { tex: null, k: -1 };
 function drawPoster(g) {
   const done = posterOpen();
-  g.fillStyle = '#fff7e0'; g.fillRect(0, 0, 512, 640); g.fillStyle = '#ff8a2a'; g.fillRect(0, 0, 512, 90); g.font = FONT(64, 'Bagel'); g.textAlign = 'center'; olText(g, '평균', 256, 70, '#fff', '#2a2350', 10);
+  g.fillStyle = '#fff7e0'; g.fillRect(0, 0, 512, 640); g.fillStyle = '#ff8a2a'; g.fillRect(0, 0, 512, 90); g.font = FONT(64, 'Bagel'); g.textAlign = 'center'; olText(g, done ? '평균' : '블록 탑', 256, 70, '#fff', '#2a2350', 10); /* 1노선 중에는 2번 답('평균')이 보이지 않게 */
   /* 블록 탑 셋(2·4·3개)과 고르게 한 높이(3개) 점선 */
   const bs = 56, base = 400; [[136, 2, '#ff3b5c'], [256, 4, '#2f8cff'], [376, 3, '#2ed3a0']].forEach(([x, n, c]) => { for (let k = 0; k < n; k++) { g.fillStyle = c; g.fillRect(x - bs / 2, base - (k + 1) * bs, bs, bs - 4); g.lineWidth = 4; g.strokeStyle = '#2a2350'; g.strokeRect(x - bs / 2, base - (k + 1) * bs, bs, bs - 4); } });
   g.fillStyle = '#2a2350'; g.fillRect(70, base, 372, 8);
@@ -5671,8 +5671,8 @@ function drawSign(g, W2, H2, text, state, col = '#ff3b5c') {
     if (mid > 0) { const two = [t.slice(0, mid), t.slice(mid + 1)], f2 = fit(two, 92); if (f2 > fs + 8) { lines = two; fs = f2; } } }
   g.font = FONT(fs);
   const frac = /^(\d+)\/(\d+)$/.exec(String(text)), fcol = state === 'wrong' ? '#e9e6f2' : '#ffffff';
-  if (frac) { /* 분수는 교과서처럼 분자·가로선·분모로 */ const f2 = Math.min(84, H2 * 0.34), bw = f2 * 0.95; g.font = FONT(f2);
-    olText(g, frac[1], W2 / 2, H2 / 2 - f2 * 0.6, fcol, '#2a2350', Math.max(7, f2 * 0.12)); olText(g, frac[2], W2 / 2, H2 / 2 + f2 * 0.64, fcol, '#2a2350', Math.max(7, f2 * 0.12));
+  if (frac) { /* 분수는 교과서처럼 분자·가로선·분모로 */ const f2 = Math.min(96, H2 * 0.4), bw = f2 * 0.95; g.font = FONT(f2);
+    olText(g, frac[1], W2 / 2, H2 / 2 - f2 * 0.56, fcol, '#2a2350', Math.max(7, f2 * 0.12)); olText(g, frac[2], W2 / 2, H2 / 2 + f2 * 0.6, fcol, '#2a2350', Math.max(7, f2 * 0.12));
     g.fillStyle = '#2a2350'; rr(g, W2 / 2 - bw / 2 - 5, H2 / 2 - 7, bw + 10, 14, 7); g.fill(); g.fillStyle = fcol; rr(g, W2 / 2 - bw / 2, H2 / 2 - 2.5, bw, 5, 2.5); g.fill(); }
   else lines.forEach((l, k) => { g.font = FONT(fs); drawCirc(g, l, W2 / 2, H2 / 2 + (k - (lines.length - 1) / 2) * fs * 1.1 + 4, fs, fcol, '#2a2350', Math.max(7, fs * 0.12), W2 - 60); });
   if (state === 'wrong') { g.strokeStyle = '#2a2350'; g.lineWidth = 22; g.lineCap = 'round'; g.beginPath(); g.moveTo(W2 * 0.3, H2 * 0.16); g.lineTo(W2 * 0.7, H2 * 0.84); g.moveTo(W2 * 0.7, H2 * 0.16); g.lineTo(W2 * 0.3, H2 * 0.84); g.stroke(); g.strokeStyle = '#ff3b5c'; g.lineWidth = 12; g.stroke(); }
