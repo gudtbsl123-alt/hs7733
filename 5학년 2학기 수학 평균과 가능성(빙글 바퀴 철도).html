@@ -234,8 +234,8 @@ button{font-family:"Jua","DoH",sans-serif;cursor:pointer;-webkit-tap-highlight-c
       <button class="cb round lemon" id="bPause" aria-label="멈춤"><svg viewBox="0 0 48 48"><rect x="12" y="10" width="9" height="28" rx="4.5" fill="#2a2350"/><rect x="27" y="10" width="9" height="28" rx="4.5" fill="#2a2350"/></svg></button>
     </div>
     <div id="face"></div>
-    <div id="gauge" class="jelly j-sky"><svg viewBox="0 0 120 120" id="gWheel"><g id="gRot"><circle cx="60" cy="60" r="50" fill="#2a2350"/><circle cx="60" cy="60" r="41" fill="#ff3b5c"/><circle cx="60" cy="60" r="33" fill="#ffd23a"/><g stroke="#2a2350" stroke-width="7" stroke-linecap="round"><path d="M60 30v60M30 60h60M39 39l42 42M81 39L39 81"/></g><circle cx="60" cy="60" r="11" fill="#fff" stroke="#2a2350" stroke-width="5"/><circle cx="60" cy="16" r="6" fill="#fff"/></g></svg>
-      <div class="t">바퀴 지름 <b id="gD">20</b> cm<br>한 바퀴 <span id="gC">62.8</span> cm<br>굴러간 바퀴 <span id="gN">0</span></div></div>
+    <div id="gauge" class="jelly j-sky"><svg viewBox="0 0 120 120" id="gWheel"><circle cx="60" cy="60" r="54" fill="#2a2350"/><circle cx="60" cy="60" r="46" fill="#fff4d8"/><g stroke="#2a2350" stroke-width="4" stroke-linejoin="round"><rect x="27" y="58" width="18" height="30" rx="3" fill="#ff3b5c"/><rect x="51" y="34" width="18" height="54" rx="3" fill="#2f8cff"/><rect x="75" y="46" width="18" height="42" rx="3" fill="#2ed3a0"/></g><path d="M22 46h76" stroke="#e0244d" stroke-width="4" stroke-dasharray="7 5" stroke-linecap="round"/><path d="M22 90h76" stroke="#2a2350" stroke-width="5" stroke-linecap="round"/></svg>
+      <div class="t">멈춘 역 <b id="gN">0</b>곳<br>별 합계 <span id="gS">0</span>개<br>평균 <span id="gA">-</span></div></div>
     <div id="leverBox"><div id="lever" class="jelly"><div class="slot"></div>
         <span class="lv" style="top:34px">빠르게</span><span class="lv" style="top:112px">천천히</span><span class="lv" style="top:190px">멈춤</span><span class="lv bk" style="top:268px">뒤로</span>
         <div id="knob"></div></div>
@@ -6138,7 +6138,7 @@ function judge() {
     F.chosen = k; G.ps = 'stop'; G.stopT = 0; setSign(F, k, 'right'); setBoard(F, 'ok'); hideCloud();
     const stars = G.how === 'tap' ? 1 : G.stopD < 0.6 ? 3 : G.stopD < 1.2 ? 2 : 1; const pv = G.stars; G.stars += stars; gain('m', stars); affordCheck(pv); if (stars === 3) { G.perfect++; SAVE.perfK = SAVE.perfK || {}; SAVE.perfK[G.si] = 1; }
     /* 노선 기록 별: 첫 정차에 맞히면 멈춘 솜씨대로(1~3), 다시 생각해 맞히면 1 */
-    G.zst = (G.zst || 0) + (G.tries === 0 ? stars : 1);
+    G.zst = (G.zst || 0) + (G.tries === 0 ? stars : 1); G.zn = (G.zn || 0) + 1; syncHud();
     sfx('chime', 1 + (Math.random() - 0.5) * 0.08); TRAIN.squash = 1; bumpStars();
     { const sp0 = F.signs[k].g.localToWorld(V3(0, PLATE_Y + SIGN_H + 0.6, 0.6)); burst(sp0, 18, 14, [PAL.lemon, '#ffffff', PAL.mint, PAL.cherry], 8, 1.2); }
     F.signs.forEach((q) => { if (q.k !== k && (q.state === 'idle' || q.state === 'wrong')) setSign(F, q.k, 'dim'); }); /* 축하하는 동안 X는 숨김 */
@@ -6340,7 +6340,9 @@ function syncHud() { refreshPoster();
   $('routeNm').textContent = `${z + 1}노선 ${STAGES[z].name}`;
   const cur = STEPS[G.si] ? STEPS[G.si].q.no : 99;
   $('routeDots').innerHTML = items.map((q) => `<i class="${G.rec[q.no] && G.rec[q.no].ok ? 'done' : q.no === cur && SCENE === 'play' ? 'now' : ''}"></i>`).join('');
-  const D = TRAIN.D; $('gD').textContent = D; $('gC').textContent = +(D * 3.14).toFixed(2);
+  /* 계기판: 이번 노선에서 정답 말뚝에 멈춘 역 수 · 노선 별 합계 · 역마다 평균(합계 ÷ 역 수) */
+  const zn = G.zn || 0, zs = G.zst || 0; $('gN').textContent = zn; $('gS').textContent = zs;
+  $('gA').textContent = zn ? ((zs * 10) % zn === 0 ? (zs / zn).toString() : '약 ' + (Math.round(zs / zn * 10) / 10).toFixed(1)) + '개' : '-';
 }
 const knobTop = (n) => 46 + (2 - n) * 78;
 function syncLever() { const k = $('knob'); k.style.top = knobTop(G.lever) + 'px'; k.className = G.lever === 2 ? 'g2' : G.lever === 1 ? 'g1' : G.lever === -1 ? 'gb' : ''; $('lever').classList.toggle('rev', !!inStation()); }
@@ -6348,8 +6350,6 @@ let gaugeN = -1;
 function updateUiFrame(dt) {
   const sp = SCENE === 'play' && (G.ps === 'drive' || G.ps === 'cine') ? clamp((Math.abs(TRAIN.v) - 8) / 8, 0, 0.85) : 0; const se = $('speed'); se.style.opacity = sp.toFixed(2); if (sp > 0) se.style.transform = `rotate(${(T * 40) % 9}deg) scale(1.15)`;
   if (SCENE === 'play') {
-    $('gRot').setAttribute('transform', `rotate(${(TRAIN.wheelA * 180 / PI) % 360} 60 60)`);
-    const n = Math.floor(G.distWheel / (TAU * TRAIN.R) * 10) / 10; if (n !== gaugeN) { gaugeN = n; $('gN').textContent = n.toFixed(1); }
     if (G.hint && !$('cloud').classList.contains('hide')) placeCloud();
     if (TIP.kind) placeTip();
   }
@@ -6531,7 +6531,7 @@ function drawHowStop(g) { g.fillStyle = '#eef6ff'; rr(g, 0, 0, 480, 300, 30); g.
 /* ══════════════ 노선 시작 · 완료 ══════════════ */
 function beginZone(z) {
   SCENE = 'play'; PAUSED = false; hideAll(); show(UI.hud, true);
-  dropAllFans(); G.F = null; G.zone = z; G.si = firstSiOfZone(z); G.ps = 'drive'; G.clearShown = -1; G.cine = null; G.slow = 1; G.leverLock = 0; G.wakeToy = null; G.overrun = 0; G.sigBrake = 0; G.zst = 0; G.lastWB = null; clearZonePerf(z); resetFun(z);
+  dropAllFans(); G.F = null; G.zone = z; G.si = firstSiOfZone(z); G.ps = 'drive'; G.clearShown = -1; G.cine = null; G.slow = 1; G.leverLock = 0; G.wakeToy = null; G.overrun = 0; G.sigBrake = 0; G.zst = 0; G.zn = 0; G.lastWB = null; clearZonePerf(z); resetFun(z);
   Q.filter((q) => q.st === z).forEach((q) => { delete G.rec[q.no]; });
   TRAIN.s = z === 0 ? 6.5 : ZS[z].s0 + 4; TRAIN.v = 0; G.lever = 0; syncLever(); G.distWheel = 0;
   for (let i = 0; i < CANDY.n; i++) if (CANDY.s[i] >= ZS[z].s0 && CANDY.s[i] <= ZS[z].s1) CANDY.got[i] = 0;
@@ -6561,7 +6561,7 @@ function showClear(z) {
   CLEARFN.b = () => { show(UI.clear, false); G.clearZ = null; enterShelf(); };
   show(UI.clear, true); syncHud(); SAVE.stars = G.stars; persistRec();
 }
-function continueZone(z) { G.ps = 'drive'; G.zst = 0; clearZonePerf(z); resetFun(z); zoneIntro(z); G.zone = z; G.si = firstSiOfZone(z); Q.filter((q) => q.st === z).forEach((q) => { delete G.rec[q.no]; }); G.clearShown = -1; G.leverLock = 0; NIGHT.target = z === 4 ? 1 : 0; syncHud(); showTip('go'); }
+function continueZone(z) { G.ps = 'drive'; G.zst = 0; G.zn = 0; clearZonePerf(z); resetFun(z); zoneIntro(z); G.zone = z; G.si = firstSiOfZone(z); Q.filter((q) => q.st === z).forEach((q) => { delete G.rec[q.no]; }); G.clearShown = -1; G.leverLock = 0; NIGHT.target = z === 4 ? 1 : 0; syncHud(); showTip('go'); }
 function dropAllFans() { while (FANS.length) dropFan(FANS[0]); G.F = null; restoreView(); }
 
 /* ══════════════ 선반: 크기가 다른 장난감 상자 5개 ══════════════ */
@@ -6731,7 +6731,7 @@ function drawShopIcon(g, it) {
     notes.forEach(([x, y], i) => { g.fillStyle = nc; g.beginPath(); g.ellipse(x, y + 30, 13, 10, -0.4, 0, TAU); g.fill(); g.lineWidth = 4; g.strokeStyle = '#2a2350'; g.stroke(); g.beginPath(); g.moveTo(x + 11, y + 26); g.lineTo(x + 11, y - 6); g.lineTo(x + 26, y + 4); g.stroke(); });
     g.font = FONT(24); g.fillStyle = '#2a2350'; g.fillText('누르면 들어 봐요', 150, 184); return; }
   const im = shopImg(it);
-  if (im) { if (it.cat === 'wheel') { const k = 0.5 + it.v / 31 * 0.5; g.drawImage(im, 150 - 150 * k, 80 - 85 * k, 300 * k, 170 * k); g.font = FONT(26); g.fillStyle = '#2a2350'; g.fillText(`한 바퀴 ${+(it.v * 3.14).toFixed(2)} cm`, 150, 184); }
+  if (im) { if (it.cat === 'wheel') { const k = 0.5 + it.v / 31 * 0.5; g.drawImage(im, 150 - 150 * k, 80 - 85 * k, 300 * k, 170 * k); g.font = FONT(26); g.fillStyle = '#2a2350'; g.fillText(`지름 ${it.v} cm`, 150, 184); }
     else g.drawImage(im, 0, it.cat === 'deco' ? 6 : 12); return; }
   /* 3D를 못 쓰는 PC: 간단한 그림 */
   if (it.cat === 'model' && it.v > 0) { const D0 = MODELS[it.v]; g.fillStyle = D0.body; rr(g, 40, 40, 220, 110, 22); g.fill(); g.lineWidth = 4; g.strokeStyle = '#2a2350'; g.stroke(); g.fillStyle = D0.mask; rr(g, 40, 40, 70, 110, 22); g.fill(); g.fillStyle = '#24324f'; rr(g, 50, 52, 52, 40, 8); g.fill();
@@ -6739,7 +6739,7 @@ function drawShopIcon(g, it) {
   if (it.cat === 'paint' || it.cat === 'model') { const P0 = PAINTS[it.v]; g.fillStyle = P0.boiler; rr(g, 40, 70, 150, 70, 34); g.fill(); g.fillStyle = P0.cab; rr(g, 170, 40, 80, 100, 14); g.fill(); g.fillStyle = P0.roof; rr(g, 160, 30, 100, 18, 9); g.fill(); g.fillStyle = '#fff4e2'; g.beginPath(); g.arc(46, 105, 34, 0, TAU); g.fill();
     g.fillStyle = '#2a2350'; g.beginPath(); g.arc(36, 98, 6, 0, TAU); g.arc(58, 98, 6, 0, TAU); g.fill(); for (const x of [80, 140, 210]) { g.fillStyle = '#2a2350'; g.beginPath(); g.arc(x, 150, 22, 0, TAU); g.fill(); g.fillStyle = P0.boiler; g.beginPath(); g.arc(x, 150, 14, 0, TAU); g.fill(); } }
   else if (it.cat === 'wheel') { const R = it.v * 2.1; g.fillStyle = '#2a2350'; g.beginPath(); g.arc(150, 92, R, 0, TAU); g.fill(); g.fillStyle = '#ff3b5c'; g.beginPath(); g.arc(150, 92, R * 0.8, 0, TAU); g.fill(); g.fillStyle = '#ffd23a'; g.beginPath(); g.arc(150, 92, R * 0.36, 0, TAU); g.fill();
-    g.font = FONT(26); g.fillStyle = '#2a2350'; g.fillText(`한 바퀴 ${+(it.v * 3.14).toFixed(2)} cm`, 150, 184); }
+    g.font = FONT(26); g.fillStyle = '#2a2350'; g.fillText(`지름 ${it.v} cm`, 150, 184); }
   else if (it.cat === 'deco') { g.fillStyle = '#ff3b5c'; rr(g, 60, 120, 180, 40, 14); g.fill(); g.lineWidth = 4; g.strokeStyle = '#2a2350'; g.stroke();
     if (it.v === 1) { g.fillStyle = '#ff5fa2'; g.beginPath(); g.moveTo(150, 96); g.lineTo(100, 70); g.lineTo(100, 118); g.closePath(); g.moveTo(150, 96); g.lineTo(200, 70); g.lineTo(200, 118); g.closePath(); g.fill(); g.stroke(); g.beginPath(); g.arc(150, 96, 14, 0, TAU); g.fill(); g.stroke(); }
     else if (it.v === 2) { g.fillStyle = '#2f5fd8'; rr(g, 104, 62, 92, 58, 16); g.fill(); g.stroke(); g.fillStyle = '#ffffff'; g.fillRect(106, 80, 88, 8); g.fillRect(106, 98, 88, 8); g.fillStyle = '#2a2350'; rr(g, 84, 112, 70, 12, 6); g.fill(); }
