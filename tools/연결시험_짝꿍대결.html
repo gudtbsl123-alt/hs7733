@@ -1,0 +1,28 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>우리 섬 개척단 짝꿍 대결 연결 시험</title>
+<style>body{font-family:sans-serif;max-width:680px;margin:40px auto;padding:0 16px;font-size:20px;line-height:1.6}li{margin:6px 0}.ok{color:#0a7d3c}.no{color:#c0182b}button{font-size:22px;padding:10px 24px}#sum{font-size:24px;font-weight:bold;margin-top:16px}</style></head>
+<body><h2>우리 섬 개척단: 짝꿍 대결 연결 시험</h2><p>학교 컴퓨터(학생용 PC)에서 열고 아래 단추를 누르세요. 시험 방을 만들고, 실시간으로 소식이 오는지 본 뒤 지웁니다. 모두 "통과"면 짝꿍 대결을 할 수 있어요.</p>
+<button id="go">시험 시작</button><ol id="out"></ol><div id="sum"></div>
+<script>
+const B='https://game-001-8da82-default-rtdb.asia-southeast1.firebasedatabase.app';
+const out=document.getElementById('out');let fails=0;
+const line=(t,ok,extra='')=>{if(!ok)fails++;const li=document.createElement('li');li.innerHTML=t+' : <b class="'+(ok?'ok':'no')+'">'+(ok?'통과':'실패')+'</b> '+extra;out.appendChild(li)};
+async function req(m,p,body){try{const r=await fetch(B+p+'.json',{method:m,cache:'no-store',headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined});return {s:r.status,j:await r.text()}}catch(e){return {s:0,j:String(e)}}}
+document.getElementById('go').onclick=async()=>{out.innerHTML='';fails=0;document.getElementById('sum').textContent='시험 중…';
+ const code=String(1000+Math.floor(Math.random()*9000));
+ let r=await req('PUT','/rooms/'+code+'/host',{game:'isl',state:'lobby',created:{'.sv':'timestamp'}});line('1. 방 만들기',r.s===200,r.s===200?'':'('+r.s+' '+r.j.slice(0,80)+')');
+ r=await req('PUT','/rooms/'+code+'/players/test01',{name:'시험1',sn:'lobby',sc:0,n:0});line('2. 첫째 학생 들어가기',r.s===200,r.s===200?'':'('+r.s+')');
+ // 실시간 소식(SSE): 학교 인터넷이 이것을 막거나 모아서 늦게 보내면 짝꿍 섬이 안 움직인다
+ const sse=await new Promise(res=>{let es;try{es=new EventSource(B+'/rooms/'+code+'.json')}catch(e){res({ok:false,why:String(e)});return}
+   let got=0;const t0=performance.now();const tm=setTimeout(()=>{es.close();res({ok:false,why:'8초 안에 소식이 안 옴'})},8000);
+   const done=()=>{clearTimeout(tm);es.close();res({ok:true,ms:Math.round(performance.now()-t0)})};
+   es.addEventListener('put',()=>{got++; if(got===1) req('PATCH','/rooms/'+code+'/players/test01',{sc:10,n:1,b:'0,17.2,1.5',hb:1}); else done();});
+   es.addEventListener('patch',done);
+   es.onerror=()=>{};});
+ line('3. 실시간 소식 받기(짝꿍 섬이 움직이는 데 필요)',sse.ok,sse.ok?sse.ms+'ms':'('+sse.why+')');
+ r=await req('PUT','/rooms/'+code+'/players/test02',{name:'시험2',sn:'lobby',sc:0,n:0});line('4. 둘째 학생 들어가기',r.s===200);
+ r=await req('PATCH','/rooms/'+code+'/host',{state:'play',at:{'.sv':'timestamp'}});line('5. 함께 출발 신호',r.s===200);
+ const t0=performance.now();r=await req('GET','/rooms/'+code);const ms=Math.round(performance.now()-t0);line('6. 방 읽기와 응답 속도',r.s===200&&r.j.includes('시험2')&&ms<1500,ms+'ms');
+ r=await req('DELETE','/rooms/'+code);line('7. 시험 방 지우기',r.s===200);
+ document.getElementById('sum').innerHTML=fails?'<span class="no">실패 '+fails+'개: 학교 인터넷에서 막혀 있을 수 있어요. 실패한 줄을 알려 주세요.</span>':'<span class="ok">모두 통과! 이 컴퓨터에서 짝꿍 대결을 할 수 있어요.</span>';
+};
+</script></body></html>
