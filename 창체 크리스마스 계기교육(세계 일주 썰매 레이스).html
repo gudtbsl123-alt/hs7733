@@ -4361,6 +4361,52 @@ if (save.low && !QS_.has('low')) LOW = true;
 /* ---------- 무대 맞추기 ---------- */
 const stage = $('game');
 let SCALE = 1;
+
+/* ---------- 태블릿 글씨 겹침 막기 ----------
+   글자 테두리는 -webkit-text-stroke + paint-order:stroke fill(테두리를 글자 뒤에 칠하기)로 그린다.
+   크롬 123 이전 엔진(갤럭시탭의 옛 삼성 인터넷·크롬 등)은 HTML 글자에 paint-order를 무시해서
+   두꺼운 테두리가 글자 위를 덮어 글자가 겹쳐 뭉개진다. 그런 브라우저에서는 같은 굵기의 테두리를
+   text-shadow 고리로 바꿔 그린다(모양은 같고, 테두리가 글자 뒤에만 깔린다). */
+(function strokeFallback() {
+  const m = / Chrome\/(\d+)/.exec(navigator.userAgent);
+  const old = QS_.get('nopo') === '1' || (m && +m[1] < 125 && !/Firefox\//.test(navigator.userAgent));
+  if (!old) return;
+  document.documentElement.classList.add('noPO');
+  const ring = (w, col) => { const r = w / 2; if (!(r > 0)) return 'none'; const out = [];
+    [[r, 24], [r * .62, 12]].forEach(([rr, n]) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; out.push(`${(rr * Math.cos(a)).toFixed(2)}px ${(rr * Math.sin(a)).toFixed(2)}px 0 ${col}`); } });
+    return out.join(','); };
+  // var()가 든 단축 속성은 낱개 속성이 비어 있어 단축 값을 직접 읽는다.
+  const parse = st => { let w = parseFloat(st.getPropertyValue('-webkit-text-stroke-width')), col = st.getPropertyValue('-webkit-text-stroke-color').trim();
+    const sh = st.getPropertyValue('-webkit-text-stroke').trim();
+    if (isNaN(w) && sh) { const mm = /^(\d*\.?\d+)(px)?\b\s*(.*)$/.exec(sh); if (mm) { w = +mm[1]; col = mm[3].trim() || col; } }
+    return [w, col || 'var(--ink)']; };
+  const conv = st => { const [w, col] = parse(st); if (isNaN(w)) return null;
+    return `-webkit-text-stroke-width:0 !important;text-shadow:${w > 0 ? ring(w, col) : 'none'}`; };
+  const css = [];
+  for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch (e) { continue; }
+    const walk = list => { for (const r of list) { if (r.cssRules && !r.selectorText) { walk(r.cssRules); continue; } if (!r.style || !r.selectorText) continue; const c = conv(r.style); if (c) css.push(`${r.selectorText}{${c}}`); } };
+    walk(rules); }
+  const el = document.createElement('style'); el.textContent = css.join('\n'); document.head.appendChild(el);
+  document.querySelectorAll('[style*="text-stroke"]').forEach(e => { const [w, col] = parse(e.style);
+    if (!isNaN(w)) { e.style.setProperty('text-shadow', w > 0 ? ring(w, col) : 'none'); e.style.setProperty('-webkit-text-stroke-width', '0', 'important'); } });
+})();
+
+/* ---------- 고해상도 화면에서 작은 캔버스(얼굴·아이콘) 또렷하게 ----------
+   터치 기기에서만, 가로 화면 기준 실제 화소 배율(최대 2)로 캔버스 속 화소를 늘린다.
+   그리는 코드는 그대로 1280×720 기준 좌표를 쓰고, getContext가 배율 변환을 걸어 준다.
+   매 장면 전체를 다시 칠하는 큰 캔버스(효과·2D 대체 화면·TV 중계판)는 무거워서 빼 둔다. */
+(function hdCanvases() {
+  if (LOW || !matchMedia('(pointer:coarse)').matches) return;
+  const sw = screen.width || innerWidth, sh = screen.height || innerHeight, L = Math.max(sw, sh), Sm = Math.min(sw, sh);
+  const k = Math.min(2, Math.round((devicePixelRatio || 1) * Math.min(L / W, Sm / H) * 4) / 4);
+  if (!(k > 1)) return;
+  const gc = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (t, o) { const g = gc.call(this, t, o); if (this.__hd && t === '2d' && g && g.__hdK !== this.width) { g.setTransform(this.__hd, 0, 0, this.__hd, 0, 0); g.__hdK = this.width; } return g; };
+  document.querySelectorAll('#game canvas').forEach(c => { if (/^(gl|fx|flat|hLive)$/.test(c.id)) return;
+    const w = c.width, h = c.height, cs = getComputedStyle(c);
+    if (cs.width === 'auto' || parseFloat(cs.width) === w) { c.style.width = w + 'px'; c.style.height = h + 'px'; }
+    c.width = Math.round(w * k); c.height = Math.round(h * k); c.__hd = c.width / w; });
+})();
 function fit() { const s = Math.min(innerWidth / W, innerHeight / H); SCALE = s; stage.style.left = ((innerWidth - W * s) / 2) + 'px'; stage.style.top = ((innerHeight - H * s) / 2) + 'px'; stage.style.transform = `scale(${s})`;
   const portrait = innerHeight > innerWidth * 1.05 && matchMedia('(pointer:coarse)').matches; $('rotate').style.display = portrait && !rotateOk ? 'flex' : 'none'; }
 let rotateOk = false;

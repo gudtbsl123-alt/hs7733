@@ -1,5 +1,7 @@
 /**
- * 에듀테크 게임 저장소 · 문의·제보 접수 (구글 Apps Script 웹 앱)
+ * 에듀테크 게임 저장소 · 문의·제보 접수 + 주간 인기 순위 (구글 Apps Script 웹 앱)
+ *
+ * (순위) 허브에서 게임을 열 때마다 ?op=hit 로 그날 연 횟수를 세고, ?op=top 으로 최근 7일 합계를 돌려준다.
  *
  * 허브(index.html) 오른쪽 아래 '문의·제보' 창에서 보낸 내용을
  *  1) 이 스크립트가 붙은 구글 시트의 '문의' 탭에 한 줄씩 적고
@@ -70,8 +72,51 @@ function receive_(d) {
   return 'ok';
 }
 
-/* 주소창에서 웹 앱 주소를 열었을 때 살아 있는지 확인용 */
-function doGet() { return out_('alive'); }
+/* GET: ?op=hit&id=게임번호 → 오늘 연 횟수 +1, ?op=top → 최근 7일 게임별 연 횟수, 그 밖에는 살아 있는지 확인 */
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  try {
+    if (p.op === 'hit') return out_(hit_(p.id));
+    if (p.op === 'top') return outJson_(top_());
+  } catch (err) { console.error(err); return out_('error'); }
+  return out_('alive');
+}
+
+/* ── 주간 인기 순위: 날짜(한국 시간)마다 {게임번호: 연 횟수}를 스크립트 속성에 모은다. 14일 지난 날은 지운다. ── */
+const KEEP_DAYS = 14, RANK_DAYS = 7;
+function kstDay_(offset) { return Utilities.formatDate(new Date(Date.now() - (offset || 0) * 864e5), 'Asia/Seoul', 'yyyy-MM-dd'); }
+function hit_(id) {
+  id = String(id || '');
+  if (!/^\d{1,5}$/.test(id)) return 'bad';
+  const lock = LockService.getScriptLock();
+  lock.waitLock(5000);
+  try {
+    const props = PropertiesService.getScriptProperties(), key = 'd:' + kstDay_(0);
+    const day = JSON.parse(props.getProperty(key) || '{}');
+    if (!day[id] && Object.keys(day).length >= 400) return 'full';
+    day[id] = (day[id] || 0) + 1;
+    props.setProperty(key, JSON.stringify(day));
+    if (Math.random() < 0.02) sweep_(props);
+    return 'ok';
+  } finally { lock.releaseLock(); }
+}
+function top_() {
+  const cache = CacheService.getScriptCache(), hit = cache.get('top');
+  if (hit) return JSON.parse(hit);
+  const props = PropertiesService.getScriptProperties(), counts = {};
+  for (let k = 0; k < RANK_DAYS; k++) {
+    const day = JSON.parse(props.getProperty('d:' + kstDay_(k)) || '{}');
+    for (const id in day) counts[id] = (counts[id] || 0) + day[id];
+  }
+  const res = { result: 'ok', days: RANK_DAYS, from: kstDay_(RANK_DAYS - 1), to: kstDay_(0), counts };
+  cache.put('top', JSON.stringify(res), 120);          // 2분 동안은 같은 답을 돌려준다
+  return res;
+}
+function sweep_(props) {
+  const keep = {}; for (let k = 0; k < KEEP_DAYS; k++) keep['d:' + kstDay_(k)] = 1;
+  props.getKeys().forEach(k => { if (k.indexOf('d:') === 0 && !keep[k]) props.deleteProperty(k); });
+}
+function outJson_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 /* 설치 3단계: 시트·메일이 되는지 시험 */
 function 시험_보내기() {
