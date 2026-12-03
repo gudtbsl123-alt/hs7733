@@ -18,6 +18,7 @@ const font = (name, file) => `@font-face{font-family:'${name}';src:url(data:font
 const html = `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>
 ${font('BHS', 'BlackHanSans-Regular.ttf')}
 ${font('DH', 'DoHyeon-Regular.ttf')}
+${font('JUA', 'Jua-Regular.ttf')}
 *{box-sizing:border-box;margin:0}
 body{width:1200px;height:630px;overflow:hidden;position:relative;background:#f3ffe3;font-family:'DH',sans-serif;color:#000}
 .grid{position:absolute;inset:0;background-image:linear-gradient(to right,rgba(0,0,0,.06) 1px,transparent 1px),linear-gradient(to bottom,rgba(0,0,0,.06) 1px,transparent 1px);
@@ -27,7 +28,7 @@ body{width:1200px;height:630px;overflow:hidden;position:relative;background:#f3f
 .brand{display:flex;align-items:center;gap:14px;font-size:31px}
 .brand svg{width:70px;height:61px;transform:rotate(-4deg)}
 .brand span{display:flex;flex-direction:column;line-height:1.15}
-.brand b{font-family:'BHS',sans-serif;font-weight:400;font-size:40px}
+.brand b{font-family:'JUA',sans-serif;font-weight:400;font-size:42px}
 .brand small{font-size:22px;color:#333}
 h1{margin-top:26px;font-family:'BHS',sans-serif;font-weight:400;font-size:82px;line-height:1.06;letter-spacing:-1px}
 h1 em{font-style:normal;background:linear-gradient(transparent 60%,#d4ff5b 60%);padding:0 4px}
