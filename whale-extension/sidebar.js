@@ -1,4 +1,4 @@
-/* 웨일 사이드바: 게임 저장소(허브)를 띄우고, 허브에서 고른 게임은 브라우저 새 탭으로 연다. */
+/* 웨일 사이드바: 에듀플레이(허브)를 띄우고, 허브에서 고른 게임은 브라우저 새 탭으로 연다. */
 const HUB = 'https://gudtbsl123-alt.github.io/hs7733/';
 const ORIGIN = 'https://gudtbsl123-alt.github.io';
 const frame = document.getElementById('hub');
