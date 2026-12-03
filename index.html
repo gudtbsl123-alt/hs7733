@@ -101,8 +101,23 @@ input::placeholder{color:var(--grey-muted)}
   .visits{padding:5px 11px;gap:8px;font-size:11.5px}
   .visits b{font-size:13.5px}
 }
-@media (max-width:400px){.nav-mark{width:30px;height:26px}.nav-name{font-size:16px}.nav-brand{gap:4px}}
-@media (max-width:340px){.nav-name{font-size:14px}.nav-mark{width:26px;height:23px}}
+/* 휴대폰: 이름 · 방문자 수 · 단추가 겹치지 않게. 그래도 모자라면 이름 쪽이 잘리고 겹치지는 않는다 */
+.nav-brand{overflow:hidden}
+.nav-right{flex:none}
+@media (max-width:480px){
+  .nav-btn{display:none}                          /* 바로 아래 첫 화면에 '학년·과목으로 찾기' 단추가 같은 일을 한다 */
+  .nav-mark{width:32px;height:28px}
+  .nav-name{font-size:19px}
+  .nav-brand{gap:5px}
+}
+@media (max-width:400px){
+  .nav-in{gap:8px}
+  .nav-name{font-size:17px}
+  .visits{padding:4px 9px;gap:6px;font-size:10.5px}
+  .visits b{font-size:12.5px}
+  .v-item{gap:3px}
+}
+@media (max-width:340px){.nav-name{font-size:15px}.nav-mark{width:26px;height:23px}.nav-in{padding:0 10px}}
 @media (max-width:380px){.nav-btn{padding:7px 11px;font-size:12px}}
 #bar{position:absolute;left:0;bottom:-2px;height:4px;width:0;background:var(--blue-500);z-index:1}
 
