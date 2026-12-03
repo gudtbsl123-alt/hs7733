@@ -26,8 +26,9 @@ body{width:1200px;height:630px;overflow:hidden;position:relative;background:#f3f
 .left{position:absolute;left:64px;top:58px;width:560px;z-index:5}
 .brand{display:flex;align-items:center;gap:14px;font-size:31px}
 .brand svg{width:70px;height:61px;transform:rotate(-4deg)}
-.brand b{font-family:'BHS',sans-serif;font-weight:400;font-size:38px;margin-right:12px}
-.brand small{font-size:26px;color:#333}
+.brand span{display:flex;flex-direction:column;line-height:1.15}
+.brand b{font-family:'BHS',sans-serif;font-weight:400;font-size:40px}
+.brand small{font-size:22px;color:#333}
 h1{margin-top:26px;font-family:'BHS',sans-serif;font-weight:400;font-size:82px;line-height:1.06;letter-spacing:-1px}
 h1 em{font-style:normal;background:linear-gradient(transparent 60%,#d4ff5b 60%);padding:0 4px}
 .sub{margin-top:22px;font-size:32px;color:#222}
@@ -41,7 +42,7 @@ h1 em{font-style:normal;background:linear-gradient(transparent 60%,#d4ff5b 60%);
 .s2{left:650px;top:378px;transform:rotate(2.5deg)}
 </style></head><body><div class="grid"></div>
 <div class="left">
-  <div class="brand"><svg viewBox="0 0 160 140"><path d="M40 60H120C141 60 153 78 155 100C157 121 147 134 134 132C123 130 116 118 108 112H52C44 118 37 130 26 132C13 134 3 121 5 100C7 78 19 60 40 60Z" fill="#2f6bf0" stroke="#000" stroke-width="7" stroke-linejoin="round"/><path d="M34 86H58V96H34ZM41 79H51V103H41Z" fill="#fff"/><circle cx="114" cy="80" r="6" fill="#fff"/><circle cx="127" cy="92" r="6" fill="#fff"/><circle cx="114" cy="104" r="6" fill="#fff"/><circle cx="101" cy="92" r="6" fill="#fff"/><path d="M52 34V50C52 58 108 58 108 50V34Z" fill="#000"/><path d="M80 8L134 27L80 46L26 27Z" fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round"/><path d="M80 27L120 34V54" fill="none" stroke="#ffc700" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="120" cy="56" r="6" fill="#ffc700" stroke="#000" stroke-width="3"/><path d="M140 12L146 4M146 26L156 22M141 40L151 44" stroke="#ffc700" stroke-width="6" stroke-linecap="round"/></svg><span><b>에듀플레이</b><small>에듀테크 게임 저장소</small></span></div>
+  <div class="brand"><svg viewBox="0 0 160 140"><path d="M40 60H120C141 60 153 78 155 100C157 121 147 134 134 132C123 130 116 118 108 112H52C44 118 37 130 26 132C13 134 3 121 5 100C7 78 19 60 40 60Z" fill="#2f6bf0" stroke="#000" stroke-width="7" stroke-linejoin="round"/><path d="M34 86H58V96H34ZM41 79H51V103H41Z" fill="#fff"/><circle cx="114" cy="80" r="6" fill="#fff"/><circle cx="127" cy="92" r="6" fill="#fff"/><circle cx="114" cy="104" r="6" fill="#fff"/><circle cx="101" cy="92" r="6" fill="#fff"/><path d="M52 34V50C52 58 108 58 108 50V34Z" fill="#000"/><path d="M80 8L134 27L80 46L26 27Z" fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round"/><path d="M80 27L120 34V54" fill="none" stroke="#ffc700" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="120" cy="56" r="6" fill="#ffc700" stroke="#000" stroke-width="3"/><path d="M140 12L146 4M146 26L156 22M141 40L151 44" stroke="#ffc700" stroke-width="6" stroke-linecap="round"/></svg><span><b>에듀플레이</b><small>교과 학습 게임 플랫폼 · 에듀테크 게임 저장소</small></span></div>
   <h1>링크 하나로<br>바로 하는<br><em>수업 게임</em></h1>
   <p class="sub">초등 3~6학년 · 교과서 단원별로 골라 쓰기</p>
   <div class="pills"><span class="pill">설치 없음</span><span class="pill">로그인 없음</span><span class="pill">광고 없음</span></div>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>에듀플레이(EduPlay) · 에듀테크 게임 저장소</title>
+<title>에듀플레이(EduPlay) · 교과 학습 게임 플랫폼 · 에듀테크 게임 저장소</title>
 <meta name="description" content="링크 하나로 바로 하는 초등 수업 게임 75개. 교과서 단원별로 찾고, 설치·로그인·광고 없이 무료로 써요." />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="에듀플레이(EduPlay)" />
@@ -759,7 +759,7 @@ footer{background:var(--paper);padding:48px 24px 40px;box-shadow:inset 0 2px 0 0
 
 <div class="nav">
   <div class="nav-in">
-    <a class="nav-brand" href="#top" aria-label="에듀플레이 처음으로"><svg class="nav-mark" viewBox="0 0 160 140" aria-hidden="true"><path d="M40 60H120C141 60 153 78 155 100C157 121 147 134 134 132C123 130 116 118 108 112H52C44 118 37 130 26 132C13 134 3 121 5 100C7 78 19 60 40 60Z" fill="#2f6bf0" stroke="#000" stroke-width="7" stroke-linejoin="round"/><path d="M34 86H58V96H34ZM41 79H51V103H41Z" fill="#fff"/><circle cx="114" cy="80" r="6" fill="#fff"/><circle cx="127" cy="92" r="6" fill="#fff"/><circle cx="114" cy="104" r="6" fill="#fff"/><circle cx="101" cy="92" r="6" fill="#fff"/><path d="M52 34V50C52 58 108 58 108 50V34Z" fill="#000"/><path d="M80 8L134 27L80 46L26 27Z" fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round"/><path d="M80 27L120 34V54" fill="none" stroke="#ffc700" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="120" cy="56" r="6" fill="#ffc700" stroke="#000" stroke-width="3"/><path d="M140 12L146 4M146 26L156 22M141 40L151 44" stroke="#ffc700" stroke-width="6" stroke-linecap="round"/></svg><span class="nav-name">에듀플레이<small>에듀테크 게임 저장소</small></span></a>
+    <a class="nav-brand" href="#top" aria-label="에듀플레이 처음으로"><svg class="nav-mark" viewBox="0 0 160 140" aria-hidden="true"><path d="M40 60H120C141 60 153 78 155 100C157 121 147 134 134 132C123 130 116 118 108 112H52C44 118 37 130 26 132C13 134 3 121 5 100C7 78 19 60 40 60Z" fill="#2f6bf0" stroke="#000" stroke-width="7" stroke-linejoin="round"/><path d="M34 86H58V96H34ZM41 79H51V103H41Z" fill="#fff"/><circle cx="114" cy="80" r="6" fill="#fff"/><circle cx="127" cy="92" r="6" fill="#fff"/><circle cx="114" cy="104" r="6" fill="#fff"/><circle cx="101" cy="92" r="6" fill="#fff"/><path d="M52 34V50C52 58 108 58 108 50V34Z" fill="#000"/><path d="M80 8L134 27L80 46L26 27Z" fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round"/><path d="M80 27L120 34V54" fill="none" stroke="#ffc700" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="120" cy="56" r="6" fill="#ffc700" stroke="#000" stroke-width="3"/><path d="M140 12L146 4M146 26L156 22M141 40L151 44" stroke="#ffc700" stroke-width="6" stroke-linecap="round"/></svg><span class="nav-name">에듀플레이<small>교과 학습 게임 플랫폼 · 에듀테크 게임 저장소</small></span></a>
     <div class="nav-right">
       <p class="visits" id="visits" hidden aria-live="off"><span class="v-item"><span class="v-k">오늘</span><b id="visitToday">0</b></span><span class="v-sep" aria-hidden="true"></span><span class="v-item"><span class="v-k">누적</span><b id="visitTotal">0</b></span></p>
       <a class="hard nav-btn" href="#browse">전체 게임</a>
@@ -889,7 +889,7 @@ footer{background:var(--paper);padding:48px 24px 40px;box-shadow:inset 0 2px 0 0
       </ul>
     </section>
   </div>
-  <p class="foot-bottom">에듀플레이 · 에듀테크 게임 저장소 · 게임 <span id="footCount">65</span>개 · 마지막 업데이트 <span id="footDate"></span></p>
+  <p class="foot-bottom">에듀플레이 · 교과 학습 게임 플랫폼 · 에듀테크 게임 저장소 · 게임 <span id="footCount">65</span>개 · 마지막 업데이트 <span id="footDate"></span></p>
 </footer>
 
 <div id="picker" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
@@ -1632,7 +1632,7 @@ function closeLaunch(popBack) {
   $('#launchFrame').onload = null;
   $('#launchFrame').src = 'about:blank';
   document.body.style.overflow = '';
-  document.title = '에듀플레이(EduPlay) · 에듀테크 게임 저장소';
+  document.title = '에듀플레이(EduPlay) · 교과 학습 게임 플랫폼 · 에듀테크 게임 저장소';
   /* 카드로 열었으면 뒤로 한 칸(보던 자리로), 공유 링크로 바로 들어왔으면 목록 주소로 바꾼다 */
   if (popBack && /^#game=/.test(location.hash)) {
     if (pushedLaunch) history.back(); else history.replaceState(null, '', location.pathname + '#browse');
