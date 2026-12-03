@@ -1571,10 +1571,19 @@ function fileNameOf(url) {
 function showRotateTip() {
   $('#rotateTip').classList.toggle('show', isOpen() && TOUCH && PORTRAIT.matches && !rotateDismissed);
 }
+/* 웨일 사이드바(whale-extension/)에 들어 있으면 좁은 칸에서 게임을 열지 않고, 확장 앱에 새 탭으로 열어 달라고 부탁한다 */
+const IN_WHALE = new URLSearchParams(location.search).get('from') === 'whale' && window.parent !== window;
 function openGame(id, pushHash) {
   const g = games.find(x => String(x.id) === String(id));
   if (!g) return;
   const url = new URL(g.url, location.href).href;
+  if (IN_WHALE) {
+    countPlay(g.id);
+    parent.postMessage({ hs7733: 'open', url: url }, '*');
+    if (/^#game=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search + '#browse');
+    toast('새 탭에서 열었어요');
+    return;
+  }
   const token = ++launchToken;
   const info = parseTitle(g.title);
   $('#launchTitle').textContent = g.title;
