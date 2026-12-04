@@ -11,6 +11,17 @@ button{border:0;border-radius:8px;padding:6px 10px;background:var(--paper);color
 @media (hover:hover){button:hover{background:var(--lime)}}
 button:active{transform:translateY(1px)}
 #tip{margin:0;padding:5px 10px;background:var(--lime);font-size:12.5px;box-shadow:inset 0 -2px 0 var(--ink)}
+#stage{flex:1;position:relative;display:flex;min-height:0}
+#stage[hidden]{display:none}
 iframe{flex:1;width:100%;border:0;display:block}
+#loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--paper);font-size:13px}
+#loading[hidden]{display:none}
+#loading i{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 3px #ddd;border:3px solid transparent;border-top-color:var(--blue);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#recent{display:flex;align-items:center;gap:6px;padding:5px 10px;box-shadow:inset 0 -2px 0 var(--ink);font-size:12px;font-weight:700}
+#recent[hidden]{display:none}
+#recentList{display:flex;gap:5px;overflow-x:auto;min-width:0;scrollbar-width:none}
+#recentList button{padding:3px 8px;font-size:12px;border-radius:100px;max-width:150px;overflow:hidden;text-overflow:ellipsis}
 #off{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px}
 #off[hidden]{display:none}
+#offTab{background:var(--blue)}
