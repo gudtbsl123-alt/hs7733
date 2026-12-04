@@ -1536,20 +1536,45 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
    학생 화면 = 자기 인물로 같은 보스와 싸움. 맞힌 공격만큼 보스 사기가 깎이고, 사기를 0으로 만든 학생이 '마지막 일격'
    혼자 하기는 인터넷을 전혀 쓰지 않는다.
    ========================================================= */
-const DB = 'https://game-001-8da82-default-rtdb.asia-southeast1.firebasedatabase.app/';
+/* 여러 반이 함께 써도 버티게(무료 요금제: 동시 연결 100개, 한 달 내려받기 한도):
+   늘 열린 연결(SSE)은 선생님 TV 한 대만 쓰고, 학생은 1.5~2초마다 짧게 물어본다(보스전 중에만 방 전체, 기다릴 때는 방 신호만).
+   쓰기는 print=silent. TV 창이 10분 넘게 숨겨지면 연결을 닫고 다시 보이면 연다. 방을 만들 때 12시간 넘은 방을 몇 개씩 지운다.
+   서버가 꽉 찼거나 쉬면 혼자 하기로 안내한다. */
+const DB = (typeof window.NET_DB === 'string' && window.NET_DB) || 'https://game-001-8da82-default-rtdb.asia-southeast1.firebasedatabase.app/';   // NET_DB: 자동 시험에서 가짜 서버로 바꿀 때만
 const NET = { role: null, code: '', pid: '', room: { host: null, players: {} }, es: null, round: -1, closing: false, prevDmg: {}, decided: false, feed: [], seenHeals: 0, seenGuards: 0, guardBuff: false };
 const SV_TIME = { '.sv': 'timestamp' };
-async function api(path, method = 'GET', body) { const r = await fetch(DB + path + '.json', { method, headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined, keepalive: method === 'DELETE' }); if (!r.ok) throw new Error('net ' + r.status); return r.json(); }
+async function api(path, method = 'GET', body, q = '') { const w = method === 'PUT' || method === 'PATCH'; const r = await fetch(DB + path + '.json' + (w ? '?print=silent' : q), { method, cache: 'no-store', headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined, keepalive: method === 'DELETE' });
+  if (!r.ok) { const e = new Error('net ' + r.status); e.status = r.status; throw e; } return r.status === 204 ? null : r.json(); }
+const BUSY = '서버가 꽉 찼어요. 혼자 하기로 해 보세요.';
+const netWhy = e => e && e.status ? BUSY : '인터넷에 연결되지 않았어요. 혼자 하기로 해 보세요.';
+const OLD_ROOM = 12 * 3600 * 1000;
+async function sweepRooms(code) {   // 방을 만든 뒤 한 번: 12시간 넘은 방·주인 없는 방을 6개까지 지운다(서버 시계 기준)
+  try { const mine = await api('rooms/' + code + '/host'); const now = mine && mine.created; if (!now) return;
+    const ks = Object.keys((await api('rooms', 'GET', null, '?shallow=true')) || {}).filter(k => k !== code);
+    for (let i = 0; i < 6 && ks.length; i++) { const k = ks.splice(Math.random() * ks.length | 0, 1)[0]; const h = await api('rooms/' + k + '/host');
+      if (!h || !h.created || now - h.created > OLD_ROOM) await api('rooms/' + k, 'DELETE'); } } catch (e) { /* 다음에 다시 */ } }
+function pollRoom(code) {   // 학생: 늘 열린 연결 대신 짧게 물어보기
+  clearTimeout(NET.pt); NET.pn = 0; NET.pfail = 0;
+  const tick = async () => { if (NET.code !== code || NET.closing) return; const full = S.scene === 'battle';
+    try { if (full) { const r = await api('rooms/' + code); if (NET.code !== code || NET.closing) return; NET.room = r || {}; NET.room.players = NET.room.players || {}; NET.count = null; }
+      else { const h = await api('rooms/' + code + '/host'); if (NET.code !== code || NET.closing) return; NET.room.host = h;
+        if (h && NET.pn++ % 2 === 0) { const k = await api('rooms/' + code + '/players', 'GET', null, '?shallow=true'); NET.count = k ? Object.keys(k).length : 0; } }
+      NET.pfail = 0; NET.bad = false; onRoom(null); }
+    catch (e) { if (++NET.pfail === 3) { NET.bad = true; toast(e && e.status ? '서버가 붐벼요. 잠깐 기다려 주세요.' : '연결이 약해요. 잠깐 기다려 주세요.'); } }
+    if (NET.code === code && !NET.closing) NET.pt = setTimeout(tick, document.hidden ? 8000 : full ? 2000 : 1500); };
+  tick(); }
+document.addEventListener('visibilitychange', () => { clearTimeout(NET.hideT); if (NET.role !== 'host' || !NET.code) return;
+  if (document.hidden) NET.hideT = setTimeout(() => { if (NET.es) { NET.es.close(); NET.es = null; } }, 600000); else if (!NET.es) listen(NET.code); });
 function applyAt(obj, path, data) { const ks = path.split('/').filter(Boolean); if (!ks.length) return data; let o = obj; for (let i = 0; i < ks.length - 1; i++) { if (o[ks[i]] == null || typeof o[ks[i]] !== 'object') o[ks[i]] = {}; o = o[ks[i]]; } const last = ks[ks.length - 1]; if (data === null) delete o[last]; else o[last] = data; return obj; }
 function listen(code) {
-  if (NET.es) NET.es.close(); const es = new EventSource(DB + 'rooms/' + code + '.json'); NET.es = es;
+  if (NET.es) NET.es.close(); NET.es = null; if (NET.role === 'student') { pollRoom(code); return; } const es = new EventSource(DB + 'rooms/' + code + '.json'); NET.es = es;
   const on = (ev, patch) => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (!m) return;
     if (patch) { for (const k in m.data) NET.room = applyAt(NET.room || {}, (m.path === '/' ? '' : m.path) + '/' + k, m.data[k]); }
     else NET.room = m.path === '/' ? (m.data || {}) : applyAt(NET.room || {}, m.path, m.data);
     NET.room = NET.room || {}; NET.room.players = NET.room.players || {};
     const mm = /^\/players\/([^/]+)/.exec(m.path); onRoom(mm ? mm[1] : null); };
   es.addEventListener('put', e => on(e, false)); es.addEventListener('patch', e => on(e, true));
-  es.addEventListener('cancel', () => toast('연결이 끊겼어요.')); es.onerror = () => { if (!NET.closing) NET.bad = true; }; es.onopen = () => { NET.bad = false; };
+  es.addEventListener('cancel', () => toast('연결이 끊겼어요.')); es.onerror = () => { if (NET.closing) return; NET.bad = true; if (es.readyState === 2 && NET.es === es) { NET.es = null; toast(BUSY); } }; es.onopen = () => { NET.bad = false; };
 }
 const randId = () => { const a = 'abcdefghijkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < 10; i++) s += a[Math.random() * a.length | 0]; return s; };
 const lkOf = () => '0000' + String(HEROES.findIndex(h => h.id === SV.hero)).padStart(2, '0') + String(Math.min(99, SV.lv)).padStart(2, '0');
@@ -1557,7 +1582,8 @@ function pv(pid, p) { const lk = String(p.lk || '00000000'); return { pid, name:
 function players(round) { return Object.entries(NET.room.players || {}).filter(([, p]) => p && p.name).map(([pid, p]) => pv(pid, p)).filter(p => round == null || p.round === round); }
 const hMax = h => h && h.round ? h.round % 10000 : 0;
 const rankLv = list => list.slice().sort((a, b) => (b.lv || 1) - (a.lv || 1) || (b.xp || 0) - (a.xp || 0));
-function roomTotal() { const r = NET.room.host ? NET.room.host.round : -1; return players(r).reduce((s, p) => s + (p.dmg || 0), 0); }
+function roomTotal() { const r = NET.room.host ? NET.room.host.round : -1; const me = NET.role === 'student' && NET.round === r ? (NET.myDmg || 0) : 0;   // 학생: 내 공격은 다음 물어보기를 기다리지 않고 바로 보탠다
+  return players(r).reduce((s, p) => s + (p.pid === NET.pid ? 0 : (p.dmg || 0)), 0) + Math.max(me, (players(r).find(p => p.pid === NET.pid) || {}).dmg || 0); }
 
 /* 전투 쪽에서 부르는 창구 */
 const NETB = {
@@ -1579,9 +1605,9 @@ async function host() {
   try { let code = ''; for (let k = 0; k < 8; k++) { const c = String(1000 + (Math.random() * 9000 | 0)); const h = await api('rooms/' + c + '/host'); if (h == null) { code = c; break; } }
     if (!code) throw new Error('code');
     await api('rooms/' + code + '/host', 'PUT', { game: 'rpg', state: 'lobby', created: SV_TIME, seg: 0, round: 0 });
-    Object.assign(NET, { role: 'host', code, room: { host: { state: 'lobby', seg: 0, round: 0 }, players: {} }, round: 0, decided: false, feed: [] }); listen(code);
+    Object.assign(NET, { role: 'host', code, room: { host: { state: 'lobby', seg: 0, round: 0 }, players: {} }, round: 0, decided: false, feed: [] }); listen(code); sweepRooms(code);
     hostCh = 0; bakeBG(CHAPTERS[0].theme); S.ch = 0; go('host'); S.toastMsg = '';
-  } catch (e) { toast('인터넷에 연결되지 않았어요. 혼자 하기로 해 보세요.'); }
+  } catch (e) { toast(netWhy(e)); }
 }
 function onRoom(pid) {
   if (NET.role === 'host') {
@@ -1623,7 +1649,7 @@ function studentWon(h) {
   seq([[2.6, () => { if (SV.xp >= xpNeed(SV.lv)) { S.afterLv = 'wait'; levelUpWait(); } else go('wait'); }]]);
 }
 function levelUpWait() { S.afterLv = 'wait'; levelUp(); }
-function leaveRoom() { NET.closing = true; if (NET.es) NET.es.close(); NET.es = null; if (NET.role === 'student' && NET.code) api('rooms/' + NET.code + '/players/' + NET.pid, 'DELETE').catch(() => { }); Object.assign(NET, { role: null, code: '', closing: false }); go('title', () => { S.titleT = S.t; }); }
+function leaveRoom() { NET.closing = true; clearTimeout(NET.pt); NET.count = null; if (NET.es) NET.es.close(); NET.es = null; if (NET.role === 'student' && NET.code) api('rooms/' + NET.code + '/players/' + NET.pid, 'DELETE').catch(() => { }); Object.assign(NET, { role: null, code: '', closing: false }); go('title', () => { S.titleT = S.t; }); }
 async function closeRoom() { NET.closing = true; if (NET.es) NET.es.close(); NET.es = null; try { await api('rooms/' + NET.code, 'DELETE'); } catch (e) { } Object.assign(NET, { role: null, code: '', closing: false }); go('title', () => { S.titleT = S.t; }); }
 addEventListener('pagehide', () => { if (NET.role === 'host' && NET.code) { try { fetch(DB + 'rooms/' + NET.code + '.json', { method: 'DELETE', keepalive: true }); } catch (e) { } } });
 async function hostStartBoss() {
@@ -1728,14 +1754,14 @@ async function joinRoom() {
   try { const h = await api('rooms/' + code + '/host'); if (!h || h.game !== 'rpg') { toast('그런 방이 없어요. 숫자를 다시 봐 주세요.'); SFX.no(); return; }
     const pid = randId(); await api('rooms/' + code + '/players/' + pid, 'PUT', { name: SV.name, lk: lkOf(), prog: 0, d: 0, done: false, round: -1 });
     Object.assign(NET, { role: 'student', code, pid, round: -1, room: { host: h, players: {} } }); listen(code); SFX.join(); S.toastMsg = ''; go('wait');
-  } catch (e) { toast('인터넷에 연결되지 않았어요.'); }
+  } catch (e) { toast(netWhy(e)); }
 }
 function drawWait() {
   const t = S.t, cam = Math.sin(t * .35) * 1.2; S.foes = []; S.boss = null; S.hero = { x: 84, y: 128, hx: 84, pose: ((t * .6) % 4) < .4 ? 'cheer' : 'idle' };
   drawWorld(t, cam); blit(); drawHUDMini();
   win(400, 140, 480, 240, C.cream); txt(`${NET.code}번 방`, 640, 160, 36, C.ink, 'center');
   txt('선생님 화면을 봐요.', 640, 220, 24, C.plum, 'center'); txt('보스가 나타나면 함께 싸워요!', 640, 256, 24, C.plum, 'center');
-  txt(`함께 있는 수호대 ${players().length}명`, 640, 316, 24, C.red, 'center');
+  txt(`함께 있는 수호대 ${NET.count != null ? NET.count : players().length}명`, 640, 316, 24, C.red, 'center');
   button(400, 600, 300, 72, '혼자 연습하기', C.teal, () => go('map', () => openMap()), true);
   button(720, 600, 200, 72, '나가기', C.mauve, leaveRoom, true);
   topButtons();

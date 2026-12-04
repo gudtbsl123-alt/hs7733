@@ -5710,19 +5710,46 @@ $('bRotOk').addEventListener('click', () => { rotateOk = true; fit(); });
    선생님 화면 = 방 코드·입장 목록·중계판·반 시상대 (선생님은 달리지 않음)
    학생 화면 = 방 코드 + 별명으로 들어가서 같은 문제로 동시에 달림
    ========================================================= */
-const DB = 'https://game-001-8da82-default-rtdb.asia-southeast1.firebasedatabase.app/';
+/* 여러 반이 함께 써도 버티게(무료 요금제: 동시 연결 100개, 한 달 내려받기 한도):
+   · 늘 열린 연결(SSE)은 선생님 TV 한 대만 쓴다. 학생은 1.5~3초마다 짧게 물어본다(연결을 붙잡지 않음).
+   · 학생 화면이 '기다리기'일 때는 방 신호(host)만, 달리는 중·결과에서만 방 전체를 읽는다.
+   · 쓰기는 print=silent(답을 돌려받지 않음). TV 창이 10분 넘게 숨겨져 있으면 연결을 닫고, 다시 보이면 다시 연다.
+   · 방을 만들 때 12시간 넘게 지난 방(닫지 않고 끈 방)을 몇 개씩 지운다.
+   · 서버가 꽉 찼거나 쉬면 '혼자 하기'로 부드럽게 안내한다. */
+const DB = (typeof window.NET_DB === 'string' && window.NET_DB) || 'https://game-001-8da82-default-rtdb.asia-southeast1.firebasedatabase.app/';   // NET_DB: 자동 시험에서 가짜 서버로 바꿀 때만
 const NET = { role: null, code: '', pid: '', room: { host: null, players: {} }, es: null, round: -1, lastSend: 0, closing: false };
 const SV_TIME = { '.sv': 'timestamp' };
-async function api(path, method = 'GET', body) { const r = await fetch(DB + path + '.json', { method, headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined, keepalive: method === 'DELETE' }); if (!r.ok) throw new Error('net ' + r.status); return r.json(); }
+async function api(path, method = 'GET', body, q = '') { const w = method === 'PUT' || method === 'PATCH'; const r = await fetch(DB + path + '.json' + (w ? '?print=silent' : q), { method, cache: 'no-store', headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined, keepalive: method === 'DELETE' });
+  if (!r.ok) { const e = new Error('net ' + r.status); e.status = r.status; throw e; } return r.status === 204 ? null : r.json(); }
+const BUSY = '같이 하기 서버가 꽉 찼어요. 혼자 하기로 달리고, 몇 분 뒤 다시 해 보세요.';
+const netWhy = e => e && e.status ? BUSY : '인터넷에 연결되지 않았어요. 혼자 하기로 달려 보세요.';
+const OLD_ROOM = 12 * 3600 * 1000;
+async function sweepRooms(code) {   // 방을 만든 뒤 한 번: 12시간 넘은 방·주인 없는 방을 6개까지 지운다(서버 시계 기준)
+  try { const mine = await api('rooms/' + code + '/host'); const now = mine && mine.created; if (!now) return;
+    const ks = Object.keys((await api('rooms', 'GET', null, '?shallow=true')) || {}).filter(k => k !== code);
+    for (let i = 0; i < 6 && ks.length; i++) { const k = ks.splice(Math.random() * ks.length | 0, 1)[0]; const h = await api('rooms/' + k + '/host');
+      if (!h || !h.created || now - h.created > OLD_ROOM) await api('rooms/' + k, 'DELETE'); } } catch (e) { /* 다음에 다시 */ } }
+function pollRoom(code) {   // 학생: 늘 열린 연결 대신 짧게 물어보기
+  clearTimeout(NET.pt); NET.pn = 0; NET.pfail = 0;
+  const tick = async () => { if (NET.code !== code || NET.closing) return; const full = S.scene === 'race' || S.scene === 'segResult';
+    try { if (full) { const r = await api('rooms/' + code); if (NET.code !== code || NET.closing) return; NET.room = r || {}; NET.room.players = NET.room.players || {}; NET.count = null; }
+      else { const h = await api('rooms/' + code + '/host'); if (NET.code !== code || NET.closing) return; NET.room.host = h;
+        if (h && NET.pn++ % 2 === 0) { const k = await api('rooms/' + code + '/players', 'GET', null, '?shallow=true'); NET.count = k ? Object.keys(k).length : 0; } }
+      if (NET.pfail >= 3) toast('다시 연결됐어요.'); NET.pfail = 0; $('netDot').classList.remove('bad'); onRoom(); }
+    catch (e) { if (++NET.pfail === 3) { $('netDot').classList.add('bad'); toast(e && e.status ? '서버가 붐벼요. 잠깐 기다리면 다시 이어져요.' : '연결이 약해요. 잠깐 기다려 주세요.'); } }
+    if (NET.code === code && !NET.closing) NET.pt = setTimeout(tick, document.hidden ? 8000 : S.scene === 'race' ? 2000 : S.scene === 'segResult' ? 3000 : 1500); };
+  tick(); }
+document.addEventListener('visibilitychange', () => { clearTimeout(NET.hideT); if (NET.role !== 'host' || !NET.code) return;
+  if (document.hidden) NET.hideT = setTimeout(() => { if (NET.es) { NET.es.close(); NET.es = null; } }, 600000); else if (!NET.es) listen(NET.code); });
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 3200); }
 function applyAt(obj, path, data) { const ks = path.split('/').filter(Boolean); if (!ks.length) return data; let o = obj; for (let i = 0; i < ks.length - 1; i++) { if (o[ks[i]] == null || typeof o[ks[i]] !== 'object') o[ks[i]] = {}; o = o[ks[i]]; } const last = ks[ks.length - 1]; if (data === null) delete o[last]; else o[last] = data; return obj; }
-function listen(code) { if (NET.es) NET.es.close(); const es = new EventSource(DB + 'rooms/' + code + '.json'); NET.es = es;
+function listen(code) { if (NET.es) NET.es.close(); NET.es = null; if (NET.role === 'student') { pollRoom(code); return; } const es = new EventSource(DB + 'rooms/' + code + '.json'); NET.es = es;
   const on = (ev, patch) => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (!m) return;
     if (patch) { for (const k in m.data) NET.room = applyAt(NET.room || {}, (m.path === '/' ? '' : m.path) + '/' + k, m.data[k]); }
     else NET.room = m.path === '/' ? (m.data || {}) : applyAt(NET.room || {}, m.path, m.data);
     NET.room = NET.room || {}; NET.room.players = NET.room.players || {}; onRoom(); };
   es.addEventListener('put', e => on(e, false)); es.addEventListener('patch', e => on(e, true));
-  es.addEventListener('cancel', () => toast('연결이 끊겼어요.')); es.onerror = () => { if (!NET.closing) $('netDot').classList.add('bad'); }; es.onopen = () => $('netDot').classList.remove('bad'); }
+  es.addEventListener('cancel', () => toast('연결이 끊겼어요.')); es.onerror = () => { if (NET.closing) return; $('netDot').classList.add('bad'); if (es.readyState === 2 && NET.es === es) { NET.es = null; toast(BUSY); } }; es.onopen = () => $('netDot').classList.remove('bad'); }
 const randId = () => { const a = 'abcdefghijkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < 10; i++) s += a[Math.random() * a.length | 0]; return s; };
 
 /* ---------- 선생님 화면 ---------- */
@@ -5731,9 +5758,9 @@ $('bHost').addEventListener('click', async () => { SFX.pop(); $('bHost').classLi
   try { let code = ''; for (let k = 0; k < 8; k++) { const c = String(1000 + (Math.random() * 9000 | 0)); const h = await api('rooms/' + c + '/host'); if (h == null) { code = c; break; } }
     if (!code) throw new Error('code');
     await api('rooms/' + code + '/host', 'PUT', { game: 'frac', state: 'lobby', created: SV_TIME, seg: 0, round: 0 });
-    Object.assign(NET, { role: 'host', code, room: { host: { state: 'lobby', seg: 0, round: 0 }, players: {} }, round: 0 }); listen(code);
+    Object.assign(NET, { role: 'host', code, room: { host: { state: 'lobby', seg: 0, round: 0 }, players: {} }, round: 0 }); listen(code); sweepRooms(code);
     $('hCode').textContent = code; $('hAddr').textContent = (location.origin + location.pathname).replace(/^https?:\/\//, '').replace(/index\.html$/, ''); hostSeg = 0; renderHostSegs(); hostView('lobby'); showScene('host');
-  } catch (e) { toast('인터넷에 연결되지 않았어요. 혼자 하기로 달려 보세요.'); }
+  } catch (e) { toast(netWhy(e)); }
   $('bHost').classList.remove('busy'); });
 function renderHostSegs() { $('hSegs').innerHTML = SEGS.map((s, i) => `<div class="hseg btn${i === hostSeg ? ' sel' : ''}" data-i="${i}" style="--tc:${STAMP_COL[i]}"><b>${i + 1}</b>${s.name}</div>`).join(''); $('hSegs').querySelectorAll('.hseg').forEach(el => el.addEventListener('click', () => { hostSeg = +el.dataset.i; SFX.tap(); renderHostSegs(); })); }
 function hostView(v) { ['lobby', 'board', 'podium'].forEach(n => $('h_' + n).style.display = n === v ? '' : 'none'); NET.hostView = v; }
@@ -5747,7 +5774,7 @@ function onRoom() {
     if (NET.hostView === 'board') renderBoard();
   } else if (NET.role === 'student') {
     const h = NET.room.host; if (!h) { if (!NET.closing) { toast('선생님이 방을 닫았어요.'); leaveRoom(); } return; }
-    const n = playersList().length; $('wCount').textContent = n + '명이 함께 있어요';
+    const n = NET.count != null ? NET.count : playersList().length; $('wCount').textContent = n + '명이 함께 있어요';
     if (h.state === 'race' && h.round !== NET.round) { NET.round = h.round; startRace(h.seg, { multi: true, seed: (+NET.code) * 31 + h.round }); sendProgress(true); }
     if (h.state === 'lobby' && (S.scene === 'segResult' || S.scene === 'race')) { showScene('wait'); }
     if (S.scene === 'segResult' && S.multi) multiResultText();
@@ -5813,11 +5840,11 @@ $('jGo').addEventListener('click', async () => { const code = $('jCode').value.t
     const pid = randId(); await api('rooms/' + code + '/players/' + pid, 'PUT', { name, lk: lookCode(save.look), prog: 0, d: 0, done: false, round: -1 });
     save.name = name; persist(); Object.assign(NET, { role: 'student', code, pid, room: { host: h, players: {} }, round: h.state === 'race' ? h.round : -1 }); listen(code);
     { const r = $('waitSled').querySelector('rect'); if (r) r.setAttribute('fill', hex(myLook().body)); } renderMyRow(); $('wCode').textContent = code + '번 방'; $('wName').textContent = name; showScene('wait'); SFX.correct();
-  } catch (e) { toast('인터넷에 연결되지 않았어요. 혼자 하기로 달려 보세요.'); }
+  } catch (e) { toast(netWhy(e)); }
   $('jGo').classList.remove('busy'); });
 $('jBack').addEventListener('click', () => { SFX.tap(); showScene('multiMenu'); });
 $('wLeave').addEventListener('click', () => leaveRoom(true));
-async function leaveRoom(manual) { const { code, pid } = NET; NET.closing = true; if (NET.es) NET.es.close(); NET.es = null; if (manual && code && pid) { try { await api('rooms/' + code + '/players/' + pid, 'DELETE'); } catch (e) { } } Object.assign(NET, { role: null, code: '', pid: '', closing: false }); S.multi = false; showScene('title'); }
+async function leaveRoom(manual) { const { code, pid } = NET; NET.closing = true; clearTimeout(NET.pt); if (NET.es) NET.es.close(); NET.es = null; NET.count = null; if (manual && code && pid) { try { await api('rooms/' + code + '/players/' + pid, 'DELETE'); } catch (e) { } } Object.assign(NET, { role: null, code: '', pid: '', closing: false }); S.multi = false; showScene('title'); }
 function sendProgress(force) { if (NET.role !== 'student') return; const now = Date.now(); if (!force && now - NET.lastSend < 1200) return; NET.lastSend = now;
   api('rooms/' + NET.code + '/players/' + NET.pid, 'PATCH', { prog: S.qi, pf: Math.round((S.mode === 'done' || S.scene === 'segResult' ? PER_SEG : S.qi + clamp((S.dist - S.segStart) / 140, 0, .95)) * 10) / 10, bo: S.turboT > 0 ? 1 : 0, d: Math.round(S.dist), first: S.firstTry, done: S.mode === 'done' || S.scene === 'segResult', time: Math.round(S.raceTime * 10) / 10, round: NET.round }).catch(() => { }); }
 function netReport(final) { if (S.multi) sendProgress(true); }
