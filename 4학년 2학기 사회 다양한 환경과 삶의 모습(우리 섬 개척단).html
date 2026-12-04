@@ -68,7 +68,7 @@ html,body{margin:0;height:100%;background:#2a2238;overflow:hidden;-webkit-touch-
 .dpeople{display:flex;gap:16px;justify-content:center;margin:6px 0 16px}
 .dp{min-width:220px;padding:10px 16px;font-size:27px;background:#3a2848;border:4px solid var(--ink);clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px)}
 .dp b{display:block;font-weight:400;font-size:25px;color:#cbb8d8}.dp.me{background:#6a5420}.dp.riv{background:#24557a}.dp.empty{opacity:.6}
-#dNet{font-size:25px;color:#cbb8d8;margin:4px 0 12px;min-height:30px}#dNet.ok{color:#bff0c0}#dNet.bad{color:#ffb3a0}
+#dNet{font-size:25px;color:#cbb8d8;margin:4px 0 12px;min-height:30px;word-break:keep-all}#dNet.ok{color:#bff0c0}#dNet.bad{color:#ffb3a0}
 #dBack{width:240px;height:64px;font-size:26px;margin-top:4px}
 #dStart[disabled]{filter:grayscale(.8) drop-shadow(0 6px 0 var(--ink));opacity:.6;cursor:default}
 #toast{position:absolute;left:50%;top:600px;transform:translateX(-50%);max-width:900px;padding:14px 28px;background:var(--plum);border:4px solid var(--ink);color:var(--cream);font-family:DH,sans-serif;font-size:27px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:5;
@@ -5825,31 +5825,43 @@ function botTurn() {
    혼자 개척하기·컴퓨터 대결은 지금처럼 인터넷 없이 돈다. 대결 버튼을 누르기 전에는 바깥 주소를 하나도 부르지 않는다.
    내 칸(rooms/<번호>/players/<id>)에 보내는 것: name 이름, sc 점수, n 끝낸 문항, f 한 번에 맞힌 문항, ch 장, cl 끝낸 장 수, sn 화면, ph 단계,
    k 연속, bo 개척선, b 지은 시설 "번호,x,z;…", v 마을 집 수, c 도시 건물 수, il 공항 섬, br 다리, kp 갯벌(1 지킴·2 메움),
-   dc 꾸미기 "id,x,z;…", dn 끝, en 결말, tm 걸린 초, hb 살아 있음 숫자 */
+   dc 꾸미기 "id,x,z;…", dn 끝, en 결말, tm 걸린 초, hb 살아 있음 숫자
+   여러 반이 함께 써도 버티게(무료 요금제: 동시 연결 100개, 한 달 내려받기 한도): 늘 열린 연결(SSE)을 쓰지 않고 1.2~1.5초마다 방을 짧게 물어본다.
+   쓰기는 print=silent. 둘 다 끝나 승부가 나면 물어보기를 멈추고 15초 뒤 방을 지운다. 방을 만들 때 12시간 넘은 방을 몇 개씩 지운다.
+   서버가 꽉 찼거나 쉬면 혼자 개척하기·컴퓨터 대결로 안내한다. */
 function soloish() { return G.mode === 'solo' || G.mode === 'duel'; }
 const DB = (typeof window.ISL_DB === 'string' && window.ISL_DB) || 'https://game-001-8da82-default-rtdb.asia-southeast1.firebasedatabase.app/';   // ISL_DB: 자동 시험에서 가짜 서버로 바꿀 때만
 const NET = { role: null, code: '', pid: '', name: '', room: { host: null, players: {} }, es: null, closing: false, started: false, busy: false, view: 'dMenu',
   lastSend: 0, sig: '', hb: 0, rivalId: '', rival: null, rivalAt: 0, rivalLeft: false, pings: [], news: null, outcome: null, scoreBump: -9 };
 const SV_TIME = { '.sv': 'timestamp' };
-async function api(path, method = 'GET', body) { const r = await fetch(DB + path + '.json', { method, cache: 'no-store', headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined }); if (!r.ok) throw new Error('net ' + r.status); return r.json(); }
+async function api(path, method = 'GET', body, q = '') { const w = method === 'PUT' || method === 'PATCH'; const r = await fetch(DB + path + '.json' + (w ? '?print=silent' : q), { method, cache: 'no-store', headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
+  if (!r.ok) { const e = new Error('net ' + r.status); e.status = r.status; throw e; } return r.status === 204 ? null : r.json(); }
+const BUSY = '대결 서버에 사람이 너무 많아요. 혼자 개척하기나 컴퓨터 대결을 하고, 몇 분 뒤 다시 해 보세요.';
+const OLD_ROOM = 12 * 3600 * 1000;
+async function sweepRooms(code) {   // 방을 만든 뒤 한 번: 12시간 넘은 방·주인 없는 방을 6개까지 지운다(서버 시계 기준)
+  try { const mine = await api('rooms/' + code + '/host'); const now = mine && mine.created; if (!now) return;
+    const ks = Object.keys((await api('rooms', 'GET', null, '?shallow=true')) || {}).filter((k) => k !== code);
+    for (let i = 0; i < 6 && ks.length; i++) { const k = ks.splice(Math.random() * ks.length | 0, 1)[0]; const h = await api('rooms/' + k + '/host');
+      if (!h || !h.created || now - h.created > OLD_ROOM) await api('rooms/' + k, 'DELETE'); } } catch (e) { /* 다음에 다시 */ } }
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 3200); }
 function applyAt(obj, path, data) { const ks = path.split('/').filter(Boolean); if (!ks.length) return data; let o = obj; for (let i = 0; i < ks.length - 1; i++) { if (o[ks[i]] == null || typeof o[ks[i]] !== 'object') o[ks[i]] = {}; o = o[ks[i]]; } const l = ks[ks.length - 1]; if (data === null) delete o[l]; else o[l] = data; return obj; }
-function listen(code) { if (NET.es) NET.es.close(); const es = new EventSource(DB + 'rooms/' + code + '.json'); NET.es = es;
-  const on = (ev, patch) => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } if (!m) return;
-    if (patch) { for (const k in m.data) NET.room = applyAt(NET.room || {}, (m.path === '/' ? '' : m.path) + '/' + k, m.data[k]); }
-    else NET.room = m.path === '/' ? (m.data || {}) : applyAt(NET.room || {}, m.path, m.data);
-    NET.room = NET.room || {}; NET.room.players = NET.room.players || {}; onRoom(); };
-  es.addEventListener('put', (e) => on(e, false)); es.addEventListener('patch', (e) => on(e, true));
-  es.addEventListener('cancel', () => toast('연결이 끊겼어요.')); }
+function listen(code) {   // 늘 열린 연결 대신 짧게 물어보기(둘이 하는 방이라 방 전체가 작다)
+  clearTimeout(NET.pt); NET.pfail = 0;
+  const tick = async () => { if (NET.code !== code || NET.closing || NET.stopped) return;
+    try { const r = await api('rooms/' + code); if (NET.code !== code || NET.closing) return; NET.room = r || {}; NET.room.players = NET.room.players || {};
+      if (NET.pfail >= 3) toast('다시 연결됐어요.'); NET.pfail = 0; onRoom(); }
+    catch (e) { if (++NET.pfail === 3) toast(e && e.status ? '대결 서버에 사람이 많아요. 잠깐 기다리면 다시 이어져요.' : '연결이 약해요. 잠깐 기다려 주세요.'); }
+    if (NET.code === code && !NET.closing && !NET.stopped) NET.pt = setTimeout(tick, document.hidden ? 8000 : NET.started ? 1500 : 1200); };
+  tick(); }
 const rid = () => { const a = 'abcdefghijkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < 10; i++) s += a[Math.random() * a.length | 0]; return s; };
-function resetNet() { if (NET.es) NET.es.close(); Object.assign(NET, { role: null, code: '', pid: '', room: { host: null, players: {} }, es: null, closing: false, started: false, busy: false, rivalId: '', rival: null, rivalLeft: false, pings: [], news: null, outcome: null }); }
+function resetNet() { if (NET.es) NET.es.close(); clearTimeout(NET.pt); clearTimeout(NET.endT); Object.assign(NET, { stopped: false, sentDone: false, role: null, code: '', pid: '', room: { host: null, players: {} }, es: null, closing: false, started: false, busy: false, rivalId: '', rival: null, rivalLeft: false, pings: [], news: null, outcome: null }); }
 
 /* ───────── 대결 창(타이틀의 파란 배) ───────── */
 function duelView(v) { ['dMenu', 'dJoin', 'dRoom'].forEach((k) => $(k).classList.toggle('hide', k !== v)); NET.view = v; }
 function netMsg(s, cls) { const e = $('dNet'); e.textContent = s; e.className = cls || ''; }
 async function netCheck() { netMsg('인터넷 연결을 확인하고 있어요…'); const t0 = performance.now();
   try { await api('rooms/0000/host'); const ms = Math.round(performance.now() - t0); NET.ok = true; if (NET.view === 'dMenu') netMsg(ms < 1500 ? '인터넷 연결 좋아요. 짝꿍과 대결할 수 있어요.' : '인터넷이 조금 느려요. 그래도 할 수 있어요.', 'ok'); }
-  catch (e) { NET.ok = false; netMsg('이 컴퓨터에서는 대결 서버에 연결되지 않아요. 혼자 개척하기나 컴퓨터 대결을 해 보세요.', 'bad'); } }
+  catch (e) { NET.ok = false; netMsg(e && e.status ? BUSY : '이 컴퓨터에서는 대결 서버에 연결되지 않아요. 혼자 개척하기나 컴퓨터 대결을 해 보세요.', 'bad'); } }
 function openDuel() { if (!G.titleReady || G.duelCount || NET.started) return; $('dNameIn').value = ($('nick').value || '').trim(); $('dCodeIn').value = ''; duelView('dMenu'); $('duelWrap').classList.remove('hide'); $('nick').classList.add('hide'); netCheck(); }
 function closeDuel() { $('duelWrap').classList.add('hide'); if (G.scene === 'title' && G.titleReady && !NET.started) $('nick').classList.remove('hide'); }
 function nameOf() { const n = ($('dNameIn').value || '').trim().slice(0, 8); if (!n) { toast('내 이름을 먼저 써 주세요.'); try { $('dNameIn').focus(); } catch (e) { /* 무시 */ } return null; } return n; }
@@ -5862,10 +5874,10 @@ press('dMake', async () => { const name = nameOf(); if (!name || NET.busy) retur
     if (!code) throw new Error('code');
     await api('rooms/' + code + '/host', 'PUT', { game: 'isl', state: 'lobby', created: SV_TIME });
     const pid = rid(); await api('rooms/' + code + '/players/' + pid, 'PUT', { name, sn: 'lobby', sc: 0, n: 0 });
-    Object.assign(NET, { role: 'host', code, pid, name, room: { host: { game: 'isl', state: 'lobby' }, players: {} } }); listen(code);
+    Object.assign(NET, { role: 'host', code, pid, name, room: { host: { game: 'isl', state: 'lobby' }, players: {} } }); listen(code); sweepRooms(code);
     $('dCode').textContent = code; $('dRoomTip').textContent = '짝꿍에게 이 방 번호를 알려 주세요.'; $('dStartRow').classList.remove('hide'); duelView('dRoom'); renderLobby();
     netMsg('짝꿍이 들어오면 이름이 떠요. 그다음 함께 출발!을 눌러요.', 'ok'); sfx('ok', 0);
-  } catch (e) { netMsg('방을 만들지 못했어요. 인터넷 연결을 확인해 주세요.', 'bad'); }
+  } catch (e) { netMsg(e && e.status ? BUSY : '방을 만들지 못했어요. 인터넷 연결을 확인해 주세요.', 'bad'); }
   NET.busy = false; });
 press('dJoinGo', () => { if (!nameOf()) return; duelView('dJoin'); netMsg('짝꿍 화면에 뜬 방 번호를 써요.'); try { $('dCodeIn').focus(); } catch (e) { /* 무시 */ } });
 $('dCodeIn').addEventListener('input', () => { $('dCodeIn').value = $('dCodeIn').value.replace(/\D/g, '').slice(0, 4); });
@@ -5881,14 +5893,14 @@ press('dEnter', async () => { const name = nameOf(); const code = ($('dCodeIn').
         Object.assign(NET, { role: 'guest', code, pid, name, room: { host: h, players: pl } }); listen(code); onRoom();
         $('dCode').textContent = code; $('dRoomTip').textContent = '방에 들어왔어요!'; $('dStartRow').classList.add('hide'); duelView('dRoom'); renderLobby();
         netMsg('방을 만든 짝꿍이 함께 출발!을 누르면 바로 시작해요.', 'ok'); sfx('ok', 0); } }
-  } catch (e) { netMsg('들어가지 못했어요. 인터넷 연결을 확인해 주세요.', 'bad'); }
+  } catch (e) { netMsg(e && e.status ? BUSY : '들어가지 못했어요. 인터넷 연결을 확인해 주세요.', 'bad'); }
   NET.busy = false; });
 press('dStart', async () => { if ($('dStart').disabled || NET.role !== 'host') return;
   try { await api('rooms/' + NET.code + '/host', 'PATCH', { state: 'play', at: SV_TIME }); startDuel(); } catch (e) { toast('연결이 안 돼요. 다시 눌러 주세요.'); } });
 press('dBack', async () => { if (NET.view === 'dJoin') { duelView('dMenu'); netCheck(); return; }
   if (NET.view === 'dRoom') { await leaveRoom(); duelView('dMenu'); netCheck(); return; }
   closeDuel(); });
-async function leaveRoom() { const { code, pid, role, started } = NET; NET.closing = true; if (NET.es) NET.es.close(); NET.es = null;
+async function leaveRoom() { const { code, pid, role, started } = NET; NET.closing = true; clearTimeout(NET.pt); if (NET.es) NET.es.close(); NET.es = null;
   try { if (code) { if (role === 'host' && !started) await api('rooms/' + code, 'DELETE'); else if (pid) await api('rooms/' + code + '/players/' + pid, 'DELETE'); } } catch (e) { /* 이미 끊겼으면 그대로 */ }
   resetNet(); }
 function onRoom() {
@@ -5920,14 +5932,16 @@ function myState() { const sn = G.scene, done = sn === 'result' || sn === 'endin
     v: growN, c: cityN, il: islet.now.visible ? 1 : 0, br: islet.bridge && islet.bridge.visible ? 1 : 0, kp: G.kept === true ? 1 : G.kept === false ? 2 : 0,
     dc: decoObjs.map((d) => d.id + ',' + d.x.toFixed(1) + ',' + d.z.toFixed(1)).join(';'), dn: done ? 1 : 0, en: G.ending || '', tm: Math.round(Math.max(0, (done ? G.endT : T) - G.startT)) }; }
 function duelTick(force) {
-  if (!NET.started || !NET.code || NET.closing) return; const now = performance.now();
+  if (!NET.started || !NET.code || NET.closing || NET.stopped) return; const now = performance.now();
   if (NET.rival && NET.rival.dn && G.scene === 'result' && !NET.outcome) decideOutcome();
+  if (NET.outcome && NET.sentDone) { NET.stopped = true; clearTimeout(NET.pt); const code = NET.code;   // 둘 다 끝: 더 주고받을 것이 없으니 멈추고, 짝꿍이 내 끝을 읽을 시간(15초)을 준 뒤 방을 지운다
+    NET.endT = setTimeout(() => { if (NET.code === code) api('rooms/' + code, 'DELETE').catch(() => { /* 무시 */ }); }, 15000); return; }
   if (!force && now - NET.lastSend < 900) return;
   const st = myState(); const sig = JSON.stringify(st); if (!force && sig === NET.sig && now - NET.lastSend < 6000) return;
-  NET.lastSend = now; NET.sig = sig; st.hb = ++NET.hb; api('rooms/' + NET.code + '/players/' + NET.pid, 'PATCH', st).catch(() => { /* 다음에 다시 보낸다 */ });
+  NET.lastSend = now; NET.sig = sig; st.hb = ++NET.hb; api('rooms/' + NET.code + '/players/' + NET.pid, 'PATCH', st).then(() => { if (st.dn) NET.sentDone = true; }).catch(() => { /* 다음에 다시 보낸다 */ });
 }
 function parseList(s) { return String(s || '').split(';').filter(Boolean).map((r) => r.split(',')).map(([a, x, z]) => [a, +x, +z]); }
-function rivalUpdate(rv) { const prev = NET.rival; NET.rival = rv; NET.rivalId = rv.id; NET.rivalAt = performance.now(); NET.rivalLeft = false;
+function rivalUpdate(rv) { const prev = NET.rival; NET.rival = rv; NET.rivalId = rv.id; if (!prev || prev.hb !== rv.hb || prev.dn !== rv.dn) NET.rivalAt = performance.now(); NET.rivalLeft = false;   // 물어볼 때마다가 아니라 짝꿍이 새로 보낸 때만 '살아 있음'
   if (!prev) return;
   const pb = parseList(prev.b), nb = parseList(rv.b); if (nb.length > pb.length) { const l = nb[nb.length - 1]; NET.pings.push({ x: l[1], z: l[2], t: T }); tone(880, 0.06, 'triangle', 0.04); }
   if ((rv.sc || 0) !== (prev.sc || 0)) NET.scoreBump = T;
