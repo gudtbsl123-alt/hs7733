@@ -114,11 +114,17 @@ let toastTimer = 0;
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200); }
 
 /* ── 열기·즐겨찾기 ── */
+/* 새 탭으로 열기. tabs API는 권한 없이 쓸 수 있고, 혹시 없으면 window.open으로 연다. */
+function openUrl(url) {
+  const api = (typeof whale !== 'undefined' && whale.tabs) ? whale : (typeof chrome !== 'undefined' && chrome.tabs ? chrome : null);
+  if (api) { try { api.tabs.create({ url }); return; } catch (e) {} }
+  window.open(url, '_blank', 'noopener');
+}
 function open(g) {
   if (!navigator.onLine) { toast('인터넷에 연결되면 열 수 있어요'); return; }
   recent = [g.id].concat(recent.filter(x => x !== g.id)).slice(0, 10);
   store.set(KEY.recent, recent);
-  chrome.tabs.create({ url: g.url });
+  openUrl(g.url);
   toast('새 탭에서 열었어요');
   if (ui.view === 'recent') render(); else counts();
 }
@@ -250,7 +256,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { ui.vi
 let qt = 0;
 $('q').oninput = () => { $('clear').hidden = !$('q').value; clearTimeout(qt); qt = setTimeout(() => { q = $('q').value.trim().toLowerCase(); render(); }, 120); };
 $('clear').onclick = () => { $('q').value = ''; q = ''; $('clear').hidden = true; render(); $('q').focus(); };
-$('tab').onclick = () => chrome.tabs.create({ url: HUB });
+$('tab').onclick = () => openUrl(HUB);
 $('refresh').onclick = () => refresh(true);
 addEventListener('online', () => refresh(false));
 addEventListener('offline', () => offline());

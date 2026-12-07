@@ -6,7 +6,12 @@
 - 목록 데이터: 확장 안 `games.json`(+ 줄인 썸네일 `thumbs/`)으로 바로 보여 주고, 인터넷이 되면 사이트 `index.html`의 `FALLBACK` 목록(데이터만)을 받아 바꾼다. 그래서 **새 게임은 확장을 고치지 않아도 목록에 나타난다.** 사이트에서 받은 주소는 `https://gudtbsl123-alt.github.io/hs7733/…html`만 받는다
 - 인터넷 끊김·학교망 차단·12초 넘게 느림: 저장된 목록을 그대로 보여 주고 노란 안내 줄을 띄운다
 - 즐겨찾기·최근·받아 둔 목록은 확장의 localStorage에만 둔다. 권한(permissions)은 하나도 쓰지 않는다
-- 주소창 옆 단추와 '큰 화면' 단추: 에듀플레이 사이트를 새 탭으로 열기
+- '큰 화면' 단추: 에듀플레이 사이트를 새 탭으로 열기
+
+## 웨일 manifest 주의(설치 실패로 거절된 적 있음)
+- 웨일은 `action`과 `sidebar_action`을 함께 쓸 수 없다(whale.dev 매니페스트 문서). 함께 쓰면 설치가 안 되어 1.3.0이 "This extension cannot be installed"로 거절됐다. `action`·`background`를 넣지 말 것
+- `description`은 영문 기준 132자 이하(한글은 2자로 셈). 가운뎃점(·) 쓰지 말 것
+- `manifest_version`은 3만 된다
 - 허브의 `?from=whale`(`IN_WHALE`) 분기는 1.2.0까지 쓰던 방식이다. 지금 확장은 쓰지 않지만 옛 버전을 위해 남겨 둔다
 
 ## 직접 설치해 보기(스토어 등록 전)
