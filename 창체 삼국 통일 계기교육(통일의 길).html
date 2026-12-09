@@ -4181,14 +4181,16 @@ const Sfx = {
     switch (name) {
       case 'step': return this.noise(0.05, 0.05, 1800);
       case 'hit': this.tone(180, 0.12, 'square', 0.12, 90); return this.noise(0.08, 0.12, 600);
-      case 'ok': this.tone(523, 0.12, 'triangle', 0.2); setTimeout(() => this.tone(784, 0.25, 'triangle', 0.2), 90); return;
+      case 'ok': this.tone(523 * P, 0.12, 'triangle', 0.2); setTimeout(() => this.tone(784 * P, 0.25, 'triangle', 0.2), 90); return;
+      // 게임 속 성공(장단 통과·말 들어감·배 막기)은 문항 정답과 다른 소리: 낮은 징 + 나팔
+      case 'march': this.tone(196 * P, 0.22, 'sine', 0.25, 190 * P); setTimeout(() => this.tone(392 * P, 0.16, 'square', 0.07), 60); return;
       case 'wrong': return this.tone(220, 0.25, 'sine', 0.15, 180);
       case 'stele': this.tone(98 * P, 0.6, 'sine', 0.3, 70 * P); return this.noise(0.25, 0.1, 300);
       case 'wind': return this.noise(0.8, 0.06, 1200);
       case 'wave': return this.noise(0.6, 0.08, 400);
       case 'gong': this.tone(146, 1.4, 'sine', 0.3, 140); return this.tone(293, 1.0, 'sine', 0.1, 286);
       case 'open': this.tone(1046, 0.12, 'triangle', 0.16); setTimeout(() => this.tone(1568, 0.3, 'triangle', 0.16), 90); return;
-      case 'tap': return this.tone(660, 0.05, 'triangle', 0.1);
+      case 'tap': return this.tone(660 * P, 0.05, 'triangle', 0.1);
     }
   },
 };
@@ -4722,7 +4724,8 @@ const UI = (() => {
     c.beginPath(); c.arc(w / 2, 10, 8, 0, 7); c.fill(); c.stroke();
   }
   // 새로 나타난 보기는 0.35초 동안 누르지 못한다(터치 뒤 따라오는 클릭 막기)
-  function guard(btn) { btn.dataset.born = String(performance.now()); }
+  // 무거운 장면이 처음 그려지는 동안 늦게 보이는 보기도 있으니, 실제로 화면에 그려진 뒤 시각으로 다시 잰다
+  function guard(btn) { btn.dataset.born = String(performance.now()); requestAnimationFrame(() => requestAnimationFrame(() => { btn.dataset.born = String(performance.now()); })); }
   // 누른 때는 손가락이 닿은 순간(pointerdown)으로 잰다. 무거운 화면이 늦게 그려져도 따라온 탭을 막는다
   let lastDown = -1e9; document.addEventListener('pointerdown', e => { lastDown = e.timeStamp; }, true);
   function guarded(btn) { const now = performance.now(), t = now - lastDown < 1500 ? lastDown : now; return t - Number(btn.dataset.born || 0) < 350; }
@@ -5938,7 +5941,8 @@ const P2K = (() => {
     g.fillStyle = '#f3ead6'; g.font = '400 54px SongMyung'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(words[0], 0, -30); g.fillText(words[1], 0, 36); g.restore();
   }
-  const stampK = t => Math.min(1, 0.4 + t * 2.2) * (t < 0.3 ? 1.4 - t : 1);
+  // 낙관 도장: 크게 들렸다가 0.18초 만에 '쾅' 내려찍고 살짝 튕긴다
+  const stampK = t => t < 0.18 ? 1.6 - t / 0.18 * 0.6 : 1 + 0.06 * Math.sin((t - 0.18) * 30) * Math.max(0, 1 - (t - 0.18) * 4);
   // 왼쪽 위 제목판(글 길이에 맞춰 넓힌다)
   function titlePanel(txt) { const w = Math.max(372, 40 + txt.length * 21); UI.panel(16, 12, w, 58); UI.text(txt, 34, 41, 26, { font: 'SongMyung', weight: 'normal' }); return 16 + w; }
   // 향 시간 막대(1스테이지와 같은 꼴)
@@ -6094,11 +6098,12 @@ Stages[4] = function createStage4(ctx) {
   baekje.base.forEach((b, i) => b.set(-11 + (i % 10) * 2.4, 0, ENEMY_Z + 0.5 - Math.floor(i / 10) * 2.2)); baekje.sync(); enemy.add(baekje.g);
   // 신라 진영: 막사 · 붉은 깃발 · 큰 북 망루 · 북 치는 군사(주인공)
   const camp = new THREE.Group(); root.add(camp);
-  for (const s of [-1, 1]) { const tent = Ink.mesh(new THREE.ConeGeometry(2.4, 2.8, 8), PAL.white, null, 0.04); tent.position.set(s * 9, 1.4, 12); camp.add(tent);
-    const band = Ink.mesh(new THREE.CylinderGeometry(1.75, 1.95, 0.3, 8), PAL.red, null, false); band.position.set(s * 9, 0.9, 12); camp.add(band); }
+  for (const s of [-1, 1]) { const tent = Ink.mesh(new THREE.ConeGeometry(2.4, 2.8, 8), PAL.white, null, 0.04); tent.position.set(s * 16, 1.4, -3); camp.add(tent);
+    const band = Ink.mesh(new THREE.CylinderGeometry(1.75, 1.95, 0.3, 8), PAL.red, null, false); band.position.set(s * 16, 0.9, -3); camp.add(band); }
   const ourFlags = [];
-  for (let i = 0; i < 6; i++) { const f = P2K.flag(i % 3 === 1 ? PAL.yellow : PAL.red, 1.1); f.position.set(-13 + i * 5.2, 0, 7 + (i % 2) * 1.5); camp.add(f); ourFlags.push(f); }
-  const tower = new THREE.Group(); tower.position.set(0, 0, 9); camp.add(tower);
+  for (let i = 0; i < 6; i++) { const f = P2K.flag(i % 3 === 1 ? PAL.yellow : PAL.red, 1.1); f.position.set([-17, -1, 4.5, 9.5, 14, 19][i], 0, 5 + (i % 2) * 1.5); camp.add(f); ourFlags.push(f); }
+  // 북 망루는 왼쪽 앞: 북 치는 군사를 옆모습(3/4)으로 크게 보이게 하고, 북은 대열 쪽(+x)을 향한다
+  const tower = new THREE.Group(); tower.position.set(-6.2, 0, 7); tower.rotation.y = -Math.PI / 2; camp.add(tower);
   const deck = Ink.mesh(new THREE.BoxGeometry(4.4, 0.4, 3.4), 0x8a4b2f, null, 0.04); deck.position.y = 1.6; tower.add(deck);
   for (const [x, z] of [[-1.9, -1.4], [1.9, -1.4], [-1.9, 1.4], [1.9, 1.4]]) { const p = Ink.mesh(new THREE.BoxGeometry(0.28, 1.6, 0.28), 0x6b3a22, null, false); p.position.set(x, 0.8, z); tower.add(p); }
   const drum = new THREE.Group(); drum.position.set(0, 3.1, -0.4); tower.add(drum);
@@ -6111,7 +6116,7 @@ Stages[4] = function createStage4(ctx) {
   for (const s of [-1, 1]) { const face = new THREE.Mesh(new THREE.CircleGeometry(1.1, 24), new THREE.MeshBasicMaterial({ map: Ink.tex(faceC) })); face.position.z = s * 0.64; if (s < 0) face.rotation.y = Math.PI; drum.add(face); }
   for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; for (const s of [-1, 1]) { const st = Ink.mesh(new THREE.SphereGeometry(0.06, 5, 4), PAL.yellow, null, false); st.position.set(Math.cos(a) * 1.14, Math.sin(a) * 1.14, s * 0.55); drum.add(st); } }
   for (const s of [-1, 1]) { const leg = Ink.mesh(new THREE.BoxGeometry(0.16, 1.4, 0.16), 0x6b3a22, null, false); leg.position.set(s * 1.0, 2.4, -0.4); leg.rotation.z = s * 0.35; tower.add(leg); }
-  const hero = Ink.person({ robe: PAL.red, belt: PAL.yellow, hat: 'helmet', helmet: 0x7a6a4a, plume: PAL.yellow, scale: 1.15 });
+  const hero = Ink.person({ robe: PAL.red, belt: PAL.yellow, hat: 'helmet', helmet: 0x7a6a4a, plume: PAL.yellow, scale: 1.75 });
   hero.position.set(0, 1.8, 1.0); hero.rotation.y = Math.PI; tower.add(hero);
   const sticks = hero.userData.arms.map(a => { const st = Ink.mesh(new THREE.BoxGeometry(0.08, 0.9, 0.08), 0x6b3a22, null, false); st.position.y = -0.85; st.rotation.x = 0.5; a.add(st); return st; });
   // 신라군 대열(붉은 옷 · 누런 투구)
@@ -6124,7 +6129,7 @@ Stages[4] = function createStage4(ctx) {
   const hFlag = P2K.flag(PAL.red, 0.7); hFlag.position.set(0.5, 0, 0); hwarang.add(hFlag); hwarang.visible = false; root.add(hwarang);
   // 북 칠 때 퍼지는 먹 고리
   const ringC = Ink.canvas(128, 128, (g) => { Ink.brush(g, Array.from({ length: 41 }, (_, i) => [64 + Math.cos(i / 40 * 6.6) * 52, 64 + Math.sin(i / 40 * 6.6) * 52]), 7); });
-  const rings = []; for (let i = 0; i < 4; i++) { const s = Ink.sprite(ringC, 2, 2); s.visible = false; s.position.set(0, 3.1, 8.2); root.add(s); rings.push({ s, t: 9 }); }
+  const rings = []; for (let i = 0; i < 4; i++) { const s = Ink.sprite(ringC, 2, 2); s.visible = false; s.position.set(-5.6, 3.1, 7); root.add(s); rings.push({ s, t: 9 }); }
   const dust = []; for (let i = 0; i < (LowSpec.on ? 6 : 14); i++) { const s = Ink.smoke(); s.visible = false; root.add(s); dust.push({ s, t: 9 }); }
 
   /* ---------- 장단 ---------- */
@@ -6135,38 +6140,41 @@ Stages[4] = function createStage4(ctx) {
     [1, 0.5, 0.5, 1, 1, 0.5, 0.5, 1, 1, 0.5, 0.5, 1, 0.5, 0.5],
   ];
   let diff = 'normal', phase = 'play', step = 'intro', stepT = 0, sec = 0, notes = [], secT0 = 0, sT = 0, hits = 0, misses = 0, combo = 0, bestCombo = 0, retries = 0;
-  let asking = false, clearT = 0, front = FRONT0, frontWant = FRONT0, flash = null, hitPulse = 0, swing = 0, stray = 0, unTap = null, unPress = null, cut = 0;
+  let asking = false, clearT = 0, front = FRONT0, frontWant = FRONT0, flash = null, hitPulse = 0, swing = 0, stray = 0, penT = 0, unTap = null, unPress = null, cut = 0;
   const bpm = () => (diff === 'easy' ? 66 : 80) + sec * 6;
   const need = () => Math.ceil(notes.length * (diff === 'easy' ? 0.5 : 0.65));
   // 마구 두드리면 헛친 2번마다 맞힌 수 1을 깎는다(아무 때나 두드려 넘기지 못하게)
   const score = () => Math.max(0, hits - Math.floor(stray / 2));
-  const PX = 300, HIT_X = 300, STRIP_Y = 640;
+  const PX = 300, HIT_X = 480, STRIP_Y = 668;
   function buildNotes() {
     const beat = 60 / bpm(); let t = 2.0; notes = PATTERNS[sec].map(b => { const n = { t, res: null }; t += b * beat; return n; });
     secT0 = sT; hits = 0; misses = 0; combo = 0; stray = 0;
   }
   function press() {
-    if (step !== 'notes' || asking || phase !== 'play') return;
+    if (asking || phase !== 'play') return;
+    // 장단 밖(셈·전진 중)에도 북은 울린다. 판정만 하지 않는다
+    if (step !== 'notes') { swing = 0.18; Sfx.tone(110, 0.2, 'sine', 0.16, 80); return; }
     const now = sT - secT0; let best = null, bd = 0.16;
     for (const n of notes) if (!n.res && Math.abs(n.t - now) < bd) { bd = Math.abs(n.t - now); best = n; }
-    swing = 0.18; Sfx.tone(110, 0.25, 'sine', 0.35, 70); Sfx.noise(0.06, 0.08, 400);
-    if (!best) { stray++; combo = 0; flash = { txt: '헛쳤어요', t: 0.6, col: PAL.css.blue }; return; }
-    best.res = bd < 0.07 ? 'great' : 'good'; hits++; combo++; bestCombo = Math.max(bestCombo, combo); hitPulse = 1;
+    swing = 0.18; Sfx.tone(110, 0.25, 'sine', best ? 0.35 : 0.18, 70); Sfx.noise(0.06, 0.08, 400);
+    if (!best) { const pen0 = Math.floor(stray / 2); stray++; combo = 0; const pen = Math.floor(stray / 2) > pen0;
+      flash = { txt: pen ? '헛쳤어요 −1' : '헛쳤어요', t: pen ? 0.8 : 0.6, col: PAL.css.blue }; if (pen) penT = 0.35; return; }
+    best.res = bd < 0.07 ? 'great' : 'good'; best.popT = 0.15; if (best.res === 'great') Sfx.tone(220, 0.08, 'triangle', 0.12); hits++; combo++; bestCombo = Math.max(bestCombo, combo); hitPulse = 1;
     flash = { txt: best.res === 'great' ? '덩!' : '쿵!', t: 0.5, col: best.res === 'great' ? PAL.css.red : PAL.css.ink };
     const rg = rings.find(x => x.t > 0.5) || rings[0]; rg.t = 0; rg.s.visible = true;
     if (combo % 4 === 0) Sfx.play('tap', 1.5);
   }
-  function startSection() { step = 'count'; stepT = 0; buildNotes(); UI.toast(sec === 2 ? '마지막 장단! 화랑을 따라 나아가요' : `${sec + 1}째 장단 · 하나, 둘…`); }
+  function startSection() { step = 'count'; stepT = 0; buildNotes(); UI.toast(sec === 2 ? '마지막 장단! 화랑을 따라 나아가요' : sec === 0 ? '첫째 장단' : '둘째 장단'); }
   function judgeSection() {
     if (score() >= need()) {
-      step = 'advance'; stepT = 0; Sfx.play('ok');
+      step = 'advance'; stepT = 0; Sfx.play('march');
       frontWant = sec === 2 ? ENEMY_Z + 8 : front - 9;
       UI.toast(sec === 2 ? '신라군이 결사대를 넘어섰어요!' : `북소리가 하늘을 울려요! (${score()}/${notes.length})`);
     } else { retries++; step = 'retry'; stepT = 0; Sfx.play('wrong'); UI.toast(`장단이 흐트러졌어요 (${score()}/${notes.length}) · ${need()}번은 맞혀야 해요. 다시!`); }
   }
   // 흐름: 회의(14) → 1판 → 막힘 → 회의(15) → 2판 → 막힘(네 번 짐) → 화랑 → 회의(16) → 3판 → 승리
   function afterAdvance() {
-    if (sec === 2) { phase = 'clear'; clearT = 0; Sfx.play('gong'); hero.userData.setExpr('happy', 99); return; }
+    if (sec === 2) { phase = 'clear'; clearT = 0; UI.toast(''); Sfx.play('gong'); hero.userData.setExpr('happy', 99); return; }
     step = 'pushed'; stepT = 0; frontWant = FRONT0; Sfx.play('hit');
     UI.toast(sec === 0 ? '결사대가 거세게 막아 신라군이 물러났어요' : '결사대에 막혀 신라군이 네 번이나 졌어요…');
   }
@@ -6180,7 +6188,7 @@ Stages[4] = function createStage4(ctx) {
     phase = 'play'; step = 'intro'; stepT = 0; sec = 0; notes = []; sT = 0; secT0 = 0; hits = 0; misses = 0; combo = 0; bestCombo = 0; retries = 0; asking = false; clearT = 0;
     front = frontWant = FRONT0; flash = null; hitPulse = 0; swing = 0; cut = 0; hwarang.visible = false;
     enemy.position.z = 0; enemyFlags.forEach(f => { f.rotation.z = 0; });
-    camera.position.set(4, 8, 22); camera.lookAt(0, 1.5, -12);
+    camera.position.set(2.5, 6.2, 22.5); camera.lookAt(-1.5, 1.2, -14);
     if (unTap) unTap(); if (unPress) unPress();
     unTap = P2K.onTap(() => press()); unPress = Input.onPress(k => { if (k === 'a') press(); });
     P2K.hideJoy(true);
@@ -6223,7 +6231,7 @@ Stages[4] = function createStage4(ctx) {
     // 카메라: 북 망루 뒤에서 대열과 백제 진영을 함께. 화랑 장면은 화랑 얼굴 쪽으로
     if (cut > 0) { cut -= dt; const hz = front - 2.6; camera.position.lerp(new THREE.Vector3(3, 3.2, hz - 6.5), Math.min(1, dt * 3)); camera.lookAt(0, 1.6, hz); }
     else if (phase === 'clear') { camera.position.lerp(new THREE.Vector3(10, 14, front + 18), Math.min(1, dt * 1.5)); camera.lookAt(0, 1, front - 14); }
-    else { const want = new THREE.Vector3(4 + Math.sin(t * 0.3) * 0.6, 8.2, 20); camera.position.lerp(want, Math.min(1, dt * 2.5)); camera.lookAt(0, 1.5, Math.min(-8, front - 10)); }
+    else { const want = new THREE.Vector3(2.5 + Math.sin(t * 0.3) * 0.5, 6.2, 22.5); camera.position.lerp(want, Math.min(1, dt * 2.5)); camera.lookAt(-1.5, 1.2, Math.min(-8, front - 10)); }
   }
 
   /* ---------- 화면 위 표시: 아래 한지 띠에 장단 매듭이 흘러온다 ---------- */
@@ -6234,16 +6242,16 @@ Stages[4] = function createStage4(ctx) {
     UI.text(`${combo}연타`, x0 + 286, 41, 22, { align: 'right', font: 'SongMyung', weight: 'normal', color: combo >= 4 ? PAL.css.red : PAL.css.ink });
     if ((step === 'count' || step === 'notes' || step === 'judge') && notes.length) {
       const now = sT - secT0;
-      UI.panel(200, STRIP_Y - 46, 860, 92, { knot: false });
+      UI.panel(HIT_X - 60, STRIP_Y - 38, 1270 - HIT_X + 50, 76, { knot: false });
       g.save();
       // 북 테두리(치는 자리)
       g.fillStyle = hitPulse > 0 ? '#f6dca0' : '#f1e2bf'; g.strokeStyle = PAL.css.ink; g.lineWidth = 5; g.beginPath(); g.arc(HIT_X, STRIP_Y, 34 + hitPulse * 6, 0, 7); g.fill(); g.stroke();
       g.strokeStyle = PAL.css.red; g.lineWidth = 3; g.beginPath(); g.arc(HIT_X, STRIP_Y, 24, 0, 7); g.stroke();
       // 흐르는 붓 선
-      Ink.brush(g, [[HIT_X + 40, STRIP_Y], [1040, STRIP_Y]], 3, 'rgba(35,32,28,.35)');
+      Ink.brush(g, [[HIT_X + 40, STRIP_Y], [1240, STRIP_Y]], 3, 'rgba(35,32,28,.35)');
       notes.forEach(n => {
-        const x = HIT_X + (n.t - now) * PX; if (x < 220 || x > 1050) return;
-        if (n.res === 'great' || n.res === 'good') return;
+        const x = HIT_X + (n.t - now) * PX; if (x < HIT_X - 40 || x > 1240) return;
+        if (n.res === 'great' || n.res === 'good') { if (n.popT > 0) { n.popT -= 1 / 60; const k = 1 + (0.15 - n.popT) / 0.15 * 0.6; g.globalAlpha = Math.max(0, n.popT / 0.15); g.fillStyle = PAL.css.yellow; g.strokeStyle = PAL.css.ink; g.lineWidth = 3; g.beginPath(); g.arc(HIT_X, STRIP_Y, 26 * k, 0, 7); g.fill(); g.stroke(); g.globalAlpha = 1; } return; }
         g.globalAlpha = n.res === 'miss' ? 0.3 : 1;
         g.fillStyle = PAL.css.red; g.strokeStyle = PAL.css.ink; g.lineWidth = 3;
         g.beginPath(); g.moveTo(x, STRIP_Y - 20); g.lineTo(x + 18, STRIP_Y); g.lineTo(x, STRIP_Y + 20); g.lineTo(x - 18, STRIP_Y); g.closePath(); g.fill(); g.stroke();
@@ -6251,8 +6259,9 @@ Stages[4] = function createStage4(ctx) {
         g.globalAlpha = 1;
       });
       g.restore();
-      UI.text(`${score()} / ${notes.length}`, 1040, STRIP_Y - 22, 24, { align: 'right', font: 'SongMyung', weight: 'normal' });
-      UI.text(`${need()}번 맞히면 나아가요`, 1040, STRIP_Y + 24, 18, { align: 'right' });
+      if (penT > 0) penT -= 1 / 60;
+      UI.text(`${score()} / ${notes.length}`, 1240, STRIP_Y - 54, 24 * (penT > 0 ? 0.88 : 1), { align: 'right', font: 'SongMyung', weight: 'normal', color: penT > 0 ? PAL.css.blue : PAL.css.ink });
+      UI.text(`${need()}번 맞히면 나아가요`, 1240 - 90, STRIP_Y - 54, 18, { align: 'right', outline: 4 });
       if (step === 'count') UI.text(now < 0.9 ? '하나' : '둘', HIT_X, STRIP_Y - 74, 40, { align: 'center', font: 'SongMyung', weight: 'normal', outline: 6 });
     }
     if (flash) UI.text(flash.txt, HIT_X, STRIP_Y - 74 - (0.5 - flash.t) * 40, 40, { align: 'center', font: 'SongMyung', weight: 'normal', color: flash.col, outline: 6 });
@@ -6318,6 +6327,12 @@ Stages[5] = function createStage5(ctx) {
   function snowPine(seed) { const p = Ink.pine(seed); p.children.forEach((c, i) => { if (i > 0) { const cap = Ink.mesh(new THREE.ConeGeometry(0.75 - i * 0.12, 0.3, 9), 0xf6f3ea, null, false); cap.position.set(c.position.x, c.position.y + 0.22, c.position.z); p.add(cap); } }); return p; }
   for (let i = 0; i < (LowSpec.on ? 40 : 76); i++) { const z = 10 - i * (DIST + 30) / (LowSpec.on ? 40 : 76), s = i % 2 ? 1 : -1; const p = snowPine(600 + i); p.position.set(roadX(z) + s * (5 + r() * 16), 0, z); p.scale.setScalar(1.1 + r() * 0.6); root.add(p); }
   for (let i = 0; i < 40; i++) { const z = 8 - i * 8.6, s = i % 2 ? -1 : 1; const st = Ink.prop('stone', 640 + i); st.position.set(roadX(z) + s * (3.6 + r() * 3), 0, z); st.scale.setScalar(1.4); root.add(st); }
+  // 길가 채우기: 눈 덮인 바위 · 마른 덤불 가지 · 수레바퀴 자국 옆 눈더미(작은·중간 크기)
+  for (let i = 0; i < (LowSpec.on ? 30 : 60); i++) { const z = 6 - i * 5.6 - r() * 3, s = i % 2 ? -1 : 1, x = roadX(z) + s * (3.4 + r() * 7);
+    if (i % 3 === 0) { const rk = Ink.mesh(new THREE.DodecahedronGeometry(0.5 + r() * 0.7, 0), 0x8a8478, null, 0.05); rk.scale.y = 0.6; rk.position.set(x, 0.2, z); root.add(rk);
+      const cap = Ink.mesh(new THREE.SphereGeometry(0.55 + r() * 0.5, 9, 5, 0, Math.PI * 2, 0, Math.PI / 2), 0xf6f3ea, null, false); cap.scale.y = 0.45; cap.position.set(x, 0.42, z); root.add(cap); }
+    else if (i % 3 === 1) { const br = new THREE.Group(); br.position.set(x, 0, z); root.add(br); for (let k = 0; k < 4; k++) { const st = Ink.mesh(new THREE.BoxGeometry(0.05, 0.9 + r() * 0.6, 0.05), 0x5c4033, null, false); st.position.set((k - 1.5) * 0.12, 0.45, 0); st.rotation.z = (k - 1.5) * 0.35; br.add(st); } }
+    else { const sd = Ink.mesh(new THREE.SphereGeometry(0.8 + r() * 0.6, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), 0xf3efe4, null, false); sd.scale.y = 0.35; sd.position.set(x, 0, z); root.add(sd); } }
   // 봉수대 쉼터(돌 굴뚝 + 연기)와 깃발
   const rests = RESTS.map((z, k) => {
     const g = new THREE.Group(), x = roadX(z) + (k ? -6 : 6); g.position.set(x, 0, z); root.add(g);
@@ -6364,7 +6379,7 @@ Stages[5] = function createStage5(ctx) {
   const streaks = []; for (let i = 0; i < 6; i++) { const s = Ink.sprite(streakC, 5, 1.2); s.visible = false; root.add(s); streaks.push(s); }
 
   /* ---------- 상태 ---------- */
-  let diff = 'normal', phase = 'play', sacksMax = 6, sacksLeft = 6, z = 8, lean = 0, gust = 0, gustDir = 0, gustT = 0, gustNext = 3, warnT = 0, warnDir = 0, stunT = 0;
+  let diff = 'normal', phase = 'play', sacksMax = 6, sacksLeft = 6, z = 8, lean = 0, gust = 0, gustDir = 0, gustT = 0, gustNext = 3, warnT = 0, warnDir = 0, stunT = 0, creakT = 0;
   let cp = 0, asking = false, restIdx = 0, arrived = false, arriveT = 0, clearT = 0, restarts = 0, drops = 0, botAxis = null, balanceT = 0;
   const rnd = Ink.rnd(9);
   function reset() {
@@ -6380,7 +6395,7 @@ Stages[5] = function createStage5(ctx) {
     s.visible = false; sacksLeft--; drops++; Sfx.play('hit'); hero.userData.setExpr('surprise', 1); helper.userData.setExpr('worry', 1.5);
     const m = Ink.mesh(sackGeo, PAL.white, null, 0.05); m.scale.set(1, 0.8, 1.1); const wp = new THREE.Vector3(); s.getWorldPosition(wp); m.position.copy(wp); root.add(m);
     fallen.push({ m, vx: dir * 3.2, vy: 3, t: 0 });
-    lean = 0; stunT = 0.9;
+    lean *= 0.3; stunT = 0.9; // 짐이 한 번에 똑바로 서지 않게(기울어서 떨어졌다는 원인이 남는다)
     if (sacksLeft <= 0) { UI.toast('군량을 모두 잃었어요! 쉼터에서 다시 실어요'); after(1.2, restartAtRest); }
     else UI.toast(sacksLeft === 1 ? '자루가 하나 남았어요! 바람 반대로 버텨요' : `군량 자루가 떨어졌어요 (${sacksLeft}자루 남음)`);
   }
@@ -6402,7 +6417,7 @@ Stages[5] = function createStage5(ctx) {
     for (let i = waits.length - 1; i >= 0; i--) { if (phase === 'play' && !asking) waits[i].t -= dt; if (waits[i].t <= 0) { const w = waits.splice(i, 1)[0]; w.fn(); } }
     let speed = 0, ax = 0;
     if (phase === 'play' && !asking && !arrived) {
-      if (stunT > 0) stunT -= dt;
+      if (stunT > 0) { stunT -= dt; lean -= lean * Math.min(1, dt * 4); }
       else if (sacksLeft > 0) {
         // 바람: 예고(눈발 줄) → 1.6초 동안 불기
         gustT -= dt; if (gustT <= 0 && warnT <= 0 && gust === 0) { gustNext -= dt; if (gustNext <= 0) newGust(); }
@@ -6418,7 +6433,7 @@ Stages[5] = function createStage5(ctx) {
         if (Math.random() < dt * 5) Sfx.play('step');
         // 쉼터
         if (cp < RESTS.length && z < RESTS[cp] + 2) {
-          cp++; Sfx.play('ok'); lean = 0; gust = 0; warnT = 0;
+          cp++; Sfx.play('march'); lean = 0; gust = 0; warnT = 0;
           asking = true; UI.toast('봉수대 쉼터에서 잠깐 쉬어 가요');
           ctx.ask(cp === 1 ? 17 : 18, () => { asking = false; hero.userData.setExpr('happy', 1.2); UI.toast('다시 길을 떠나요. 여기서 다시 시작할 수 있어요'); });
         }
@@ -6427,11 +6442,13 @@ Stages[5] = function createStage5(ctx) {
     }
     if (arrived && phase === 'play') {
       arriveT += dt;
-      if (!asking && arriveT > 1.4 && arriveT < 50) { asking = true; arriveT = 100; ctx.ask(19, () => { asking = false; phase = 'clear'; clearT = 0; Sfx.play('gong'); hero.userData.setExpr('happy', 99); helper.userData.setExpr('happy', 99); }); }
+      if (!asking && arriveT > 1.4 && arriveT < 50) { asking = true; arriveT = 100; ctx.ask(19, () => { asking = false; phase = 'clear'; clearT = 0; UI.toast(''); Sfx.play('gong'); hero.userData.setExpr('happy', 99); helper.userData.setExpr('happy', 99); }); }
     }
     if (phase === 'clear') clearT += dt;
     // 짐 기울기 + 바퀴 + 사람
     load.rotation.z = -lean * 0.5; load.position.x = lean * 0.25;
+    // 곧 떨어질 것 같으면 맨 위 자루가 덜덜 떨고 수레가 삐걱인다
+    { const top = sacks.filter(s => s.visible).pop(); sacks.forEach(s => { s.rotation.z = 0; }); if (top && Math.abs(lean) > 0.8 && phase === 'play' && !asking) { top.rotation.z = Math.sin(t * 75) * 0.15; creakT -= dt; if (creakT <= 0) { creakT = 0.4; Sfx.tone(300, 0.06, 'square', 0.05, 260); } } }
     ['w-1', 'w1'].forEach(k => { cart.userData[k].rotation.x -= speed * SPEED * dt / 0.55; });
     hero.userData.anim(dt, speed); helper.userData.anim(dt, speed);
     hero.rotation.z = lean * 0.15; helper.rotation.z = lean * 0.1;
@@ -6466,7 +6483,7 @@ Stages[5] = function createStage5(ctx) {
       const nx = 640 + Math.max(-1, Math.min(1, lean)) * W / 2; g.fillStyle = Math.abs(lean) > 0.7 ? PAL.css.red : PAL.css.ink; g.beginPath(); g.moveTo(nx, Y + 14); g.lineTo(nx - 10, Y + 30); g.lineTo(nx + 10, Y + 30); g.closePath(); g.fill();
       g.fillRect(nx - 2, Y - 16, 4, 32); g.restore();
       UI.text('짐 기울기', 640, Y - 26, 18, { align: 'center' });
-      if (warnT > 0 || gust > 0) { const d = gust > 0 ? gustDir : warnDir; UI.text(d < 0 ? '← 바람이 이쪽으로 밀어요' : '바람이 이쪽으로 밀어요 →', 640 + d * 330, Y, 22, { align: 'center', color: PAL.css.blue, outline: 5 }); }
+      if (warnT > 0 || gust > 0) { const d = gust > 0 ? gustDir : warnDir; UI.panel(640 + d * 400 - 150, Y - 24, 300, 48, { knot: false }); UI.text(d < 0 ? '← 바람이 이쪽으로 밀어요' : '바람이 이쪽으로 밀어요 →', 640 + d * 400, Y, 22, { align: 'center', color: PAL.css.blue }); }
     }
     if (phase === 'clear') P2K.stamp(g, 640, 300, P2K.stampK(clearT), ['군량', '전달']);
   }
@@ -6552,6 +6569,17 @@ Stages[6] = function createStage6(ctx) {
     if (!inOpen(a) && !inOpen(a2)) for (const y of [0.7, 1.35]) { const len = 2 * R_FENCE * Math.sin(Math.PI / N_POST) + 0.1; const rail = Ink.mesh(new THREE.BoxGeometry(0.12, 0.14, len), 0x9a6a3a, null, false);
       rail.position.set(Math.sin(mid) * R_FENCE * Math.cos(Math.PI / N_POST), y, Math.cos(mid) * R_FENCE * Math.cos(Math.PI / N_POST)); rail.rotation.y = mid + Math.PI / 2; pen.add(rail); }
   }
+  // 들판 채우기(큰·중간·작은 세 크기): 흙무더기 · 황토 맨땅 · 말발굽 자국 · 풀숲 · 세워 둔 창 묶음
+  { const rr = Ink.rnd(6161), ok = (x, z, d) => Math.hypot(x - C.x, z - C.z) > R_FENCE + d && Math.hypot(x, z - 14) > 4 && x > -BX;
+    const soilTex = Ink.tex(Ink.canvas(128, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(201,168,122,.75)'; g.beginPath(); for (let i = 0; i <= 24; i++) { const a = i / 24 * 6.283, rd = 50 + Math.sin(a * 3) * 8 + Math.cos(a * 5) * 5; g.lineTo(64 + Math.cos(a) * rd, 64 + Math.sin(a) * rd * 0.8); } g.fill();
+      for (let i = 0; i < 6; i++) Ink.brush(g, Ink.curve(20 + i * 15, 40 + (i % 3) * 18, 40 + i * 15, 44 + (i % 3) * 18, 4, 4), 1.6, 'rgba(120,98,70,.5)'); }));
+    const hoofTex = Ink.tex(Ink.canvas(128, 128, (g, w, h) => { g.clearRect(0, 0, w, h); for (let i = 0; i < 7; i++) { const x = 20 + i * 14, y = 64 + Math.sin(i * 1.3) * 22; g.strokeStyle = 'rgba(92,64,51,.55)'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 5, 0.4, 5.9); g.stroke(); } }));
+    for (let i = 0; i < 14; i++) { const x = -BX + rr() * BX * 2, z = BZ0 + rr() * (BZ1 - BZ0); if (!ok(x, z, 3)) continue; const m = new THREE.Mesh(new THREE.PlaneGeometry(4 + rr() * 3, 3 + rr() * 2), new THREE.MeshBasicMaterial({ map: soilTex, transparent: true, depthWrite: false })); m.rotation.set(-Math.PI / 2, 0, rr() * 3); m.position.set(x, 0.018, z); root.add(m); }
+    for (let i = 0; i < 16; i++) { const x = -BX + rr() * BX * 2, z = BZ0 + rr() * (BZ1 - BZ0); if (!ok(x, z, 2)) continue; const m = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshBasicMaterial({ map: hoofTex, transparent: true, depthWrite: false })); m.rotation.set(-Math.PI / 2, 0, rr() * 6); m.position.set(x, 0.022, z); root.add(m); }
+    for (let i = 0; i < (LowSpec.on ? 24 : 46); i++) { const x = -BX + rr() * BX * 2, z = BZ0 + rr() * (BZ1 - BZ0); if (!ok(x, z, 1.5)) continue; const gs = Ink.prop(i % 5 ? 'grass' : 'stone', 7800 + i); gs.position.set(x, 0, z); gs.scale.setScalar(0.8 + rr() * 0.9); root.add(gs); }
+    for (let i = 0; i < 4; i++) { const x = (i % 2 ? 1 : -1) * (12 + rr() * 8), z = 4 + rr() * 10; const bundle = new THREE.Group(); bundle.position.set(x, 0, z); root.add(bundle);
+      for (let k = 0; k < 5; k++) { const sp = Ink.mesh(new THREE.CylinderGeometry(0.05, 0.05, 3, 4), 0x7a4a2a, null, false); const a = k / 5 * 6.283; sp.position.set(Math.cos(a) * 0.3, 1.4, Math.sin(a) * 0.3); sp.rotation.set(Math.sin(a) * 0.2, 0, -Math.cos(a) * 0.2); bundle.add(sp); const tip = Ink.mesh(new THREE.ConeGeometry(0.1, 0.35, 4), 0xd8d2c0, null, false); tip.position.set(Math.cos(a) * 0.6, 2.95, Math.sin(a) * 0.6); bundle.add(tip); }
+      const gm = Ink.groundMark(1.1); bundle.add(gm); } }
   // 입구 양쪽 큰 기둥 + 신라 깃발, 바닥에 흙길(입구를 가리키는 띠)
   const gatePosts = [];
   for (const s of [-1, 1]) { const a = s * OPEN; const p = Ink.mesh(new THREE.CylinderGeometry(0.24, 0.28, 2.6, 6), 0x5a3a22, null, 0.05); p.position.set(Math.sin(a) * R_FENCE, 1.3, Math.cos(a) * R_FENCE); pen.add(p);
@@ -6565,13 +6593,13 @@ Stages[6] = function createStage6(ctx) {
   camp.base.forEach((b, i) => b.set(C.x - 9 + i * 2, 0, C.z - 8 - (i % 2) * 1.6)); camp.sync(); root.add(camp.g);
   for (const s of [-1, 1]) { const tn = Ink.mesh(new THREE.ConeGeometry(1.9, 2.4, 8), PAL.white, null, 0.04); tn.position.set(C.x + s * 12, 1.2, C.z - 6); root.add(tn); const f = P2K.flag(PAL.red, 1); f.position.set(C.x + s * 10.4, 0, C.z - 7.5); root.add(f); fortFlags.push(f); }
   // 나(신라 장수)
-  const hero = Ink.person({ robe: PAL.red, belt: PAL.yellow, hat: 'helmet', helmet: 0x7a6a4a, plume: PAL.yellow, scale: 1.15 }); root.add(hero);
+  const hero = Ink.person({ robe: PAL.red, belt: PAL.yellow, hat: 'helmet', helmet: 0x7a6a4a, plume: PAL.yellow, scale: 1.6 }); root.add(hero);
   const heroRing = Ink.groundMark(1.2); hero.add(heroRing);
   // 말: 당군의 말(청 안장 천). 우리 밖의 말 발밑에는 노란 고리
   const ringGeo = new THREE.TorusGeometry(1.5, 0.09, 6, 28), ringMat = new THREE.MeshBasicMaterial({ color: PAL.yellow });
   const horses = [];
   for (let i = 0; i < 8; i++) {
-    const h = P2K.horse({ color: [0x8a5a32, 0x5c4033, 0xb88a5a, 0x6e4a30][i % 4], mane: PAL.ink, saddle: PAL.blue, scale: 0.92 }); root.add(h);
+    const h = P2K.horse({ color: [0x8a5a32, 0x5c4033, 0xb88a5a, 0x6e4a30][i % 4], mane: PAL.ink, saddle: PAL.blue, scale: 1.05 }); root.add(h);
     const ring = new THREE.Mesh(ringGeo, ringMat); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; h.add(ring);
     horses.push({ g: h, ring, pos: new THREE.Vector3(), vel: new THREE.Vector3(), penned: false, wand: Math.random() * 6, active: true, scare: 0 });
   }
@@ -6602,7 +6630,7 @@ Stages[6] = function createStage6(ctx) {
     if (!keepAsked) { asked = 0; restarts = 0; }
     placeHorses(asked > 0 ? marks()[asked - 1] : 0);
     pos.set(0, 0, 14); hero.position.copy(pos); hero.rotation.y = Math.PI;
-    camera.position.set(0, 31, 25); camera.lookAt(0, 0, -1);
+    camera.position.set(0, 22, 19); camera.lookAt(0, 0, -1);
   }
   const ang = (x, z) => Math.atan2(x - C.x, z - C.z); // 0 = 입구 쪽(+z)
   const inOpen = a => Math.abs(a) < OPEN;
@@ -6663,9 +6691,9 @@ Stages[6] = function createStage6(ctx) {
         horses.forEach(o => { if (o === h || !o.active) return; const ex = p.x - o.pos.x, ez = p.z - o.pos.z, e = Math.hypot(ex, ez); if (e > 0 && e < 1.8) { p.x += ex / e * (1.8 - e) * 0.5; p.z += ez / e * (1.8 - e) * 0.5; } });
         // 우리 안으로 들어옴
         if (!h.penned && Math.hypot(p.x - C.x, p.z - C.z) < R_IN - 0.6) {
-          h.penned = true; h.ring.visible = false; Sfx.play('ok'); cheerT = 1.2; hero.userData.setExpr('happy', 1.2);
+          h.penned = true; h.ring.visible = false; Sfx.play('march'); cheerT = 1.2; hero.userData.setExpr('happy', 1.2);
           const k = penned(); UI.toast(k >= n ? '당군의 말을 모두 거두었어요!' : `말 ${k}마리를 목책 안에 넣었어요`);
-          if (asked < 3 && k >= marks()[asked]) { const no = 20 + asked; asked++; asking = true; ctx.ask(no, () => { asking = false; if (asked >= 3) { phase = 'clear'; clearT = 0; Sfx.play('gong'); hero.userData.setExpr('happy', 99); cheerT = 99; } }); }
+          if (asked < 3 && k >= marks()[asked]) { const no = 20 + asked; asked++; asking = true; ctx.ask(no, () => { asking = false; if (asked >= 3) { phase = 'clear'; clearT = 0; UI.toast(''); Sfx.play('gong'); hero.userData.setExpr('happy', 99); cheerT = 99; } }); }
         }
         const sp = Math.hypot(h.vel.x, h.vel.z);
         if (sp > 0.3) h.g.rotation.y = Math.atan2(-h.vel.x, -h.vel.z); // 말 머리(-z 쪽)가 달리는 쪽으로
@@ -6678,8 +6706,8 @@ Stages[6] = function createStage6(ctx) {
     if (phase === 'clear') clearT += dt;
     hero.userData.anim(dt, speed);
     // 카메라: 높이 비스듬히, 나와 우리가 함께 보이게
-    const fx = pos.x * 0.55, fz = (pos.z + C.z) * 0.5 + 2;
-    const want = new THREE.Vector3(fx, 31, fz + 25);
+    const fx = pos.x * 0.6, fz = pos.z * 0.6 + C.z * 0.4 + 3;
+    const want = new THREE.Vector3(fx, 22, fz + 19);
     camera.position.lerp(want, Math.min(1, dt * 3)); camera.lookAt(fx, 0, fz - 1);
   }
 
@@ -6696,7 +6724,7 @@ Stages[6] = function createStage6(ctx) {
       g.lineWidth = 2.5; for (const lx of [-8, -3, 4, 9]) { g.beginPath(); g.moveTo(lx, 5); g.lineTo(lx, 14); g.stroke(); }
       g.fillStyle = PAL.css.blue; g.fillRect(-5, -8, 10, 5); g.restore(); }
     // 다음 문항까지
-    if (phase === 'play' && asked < 3) UI.text(`${marks()[asked]}마리를 모으면 전령이 와요`, 24, 152, 18, { color: PAL.css.ink, outline: 4 });
+    if (phase === 'play' && asked < 3) { UI.panel(16, 136, 290, 38, { knot: false }); UI.text(`${marks()[asked]}마리를 모으면 전령이 와요`, 30, 155, 18, { color: PAL.css.ink }); }
     if (phase === 'clear') P2K.stamp(g, 640, 300, P2K.stampK(clearT), ['매소성', '승리']);
   }
 
@@ -6752,7 +6780,7 @@ Stages[6] = function createStage6(ctx) {
 Stages[7] = function createStage7(ctx) {
   'use strict';
   const { scene, camera } = ctx;
-  const LANES = [-8, 0, 8], SPAWN_Z = -74, LINE_Z = -6;
+  const LANES = [-8, 0, 8], SPAWN_Z = -74, LINE_Z = -6; let beaconSmoke = [];
   const root = new THREE.Group(); scene.add(root);
   const oldBg = scene.background; scene.background = new THREE.Color(0xe6ebe4);
 
@@ -6778,6 +6806,18 @@ Stages[7] = function createStage7(ctx) {
       const tip = Ink.mesh(new THREE.ConeGeometry(0.1, 0.5, 5), 0xb48a5a, null, false); tip.position.set((k - 1.5) * 0.18 + (k - 1.5) * 0.08, 1.75, 0); rd.add(tip); }
     rd.position.set(x, 0, z); root.add(rd); reeds.push(rd); }
   for (let i = 0; i < (LowSpec.on ? 16 : 30); i++) { const s = i % 2 ? 1 : -1; const p = Ink.pine(740 + i); p.position.set(s * (22 + r() * 16), 0, 10 - r() * 90); p.scale.setScalar(1.2 + r() * 0.7); root.add(p); }
+  // 강어귀 채우기: 구불구불한 갯벌 자락 · 갯바위 · 뭍에 올린 고깃배 · 신라 목책 · 봉수대 · 먼 섬
+  { const rr = Ink.rnd(7171);
+    const mudTex = Ink.tex(Ink.canvas(256, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(184,160,118,.9)'; g.beginPath(); g.moveTo(0, h); for (let i = 0; i <= 32; i++) { const x = i / 32 * w; g.lineTo(x, 40 + Math.sin(i * 0.9) * 18 + Math.sin(i * 2.3) * 8); } g.lineTo(w, h); g.fill();
+      for (let i = 0; i < 9; i++) Ink.brush(g, Ink.curve(10 + i * 27, 80 + (i % 3) * 12, 34 + i * 27, 84 + (i % 3) * 12, 4, 4), 1.6, 'rgba(95,80,60,.45)'); Ink.brush(g, Array.from({ length: 33 }, (_, i) => [i / 32 * w, 40 + Math.sin(i * 0.9) * 18 + Math.sin(i * 2.3) * 8]), 2.4, 'rgba(47,93,138,.55)'); }));
+    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const z = 14 - i * 16 - rr() * 4, wd = 5 + rr() * 3; const m = new THREE.Mesh(new THREE.PlaneGeometry(16, wd), new THREE.MeshBasicMaterial({ map: mudTex, transparent: true, depthWrite: false })); m.rotation.set(-Math.PI / 2, 0, s > 0 ? Math.PI / 2 : -Math.PI / 2); m.position.set(s * (15.2 - wd * 0.25 + rr()), 0.06, z); root.add(m); }
+    for (let i = 0; i < 14; i++) { const s = i % 2 ? 1 : -1, z = 10 - rr() * 80; const rk = Ink.mesh(new THREE.DodecahedronGeometry(0.6 + rr() * 0.9, 0), i % 3 ? 0x8f877a : 0x6e675c, null, 0.05); rk.scale.y = 0.55; rk.position.set(s * (14.4 + rr() * 2.4), 0.15, z); rk.rotation.y = rr() * 3; root.add(rk); const gm = Ink.groundMark(1.0 + rr() * 0.4); gm.position.set(rk.position.x, 0.07, z); root.add(gm); }
+    for (let i = 0; i < 4; i++) { const s = i % 2 ? 1 : -1, z = -4 - i * 15; const bt = new THREE.Group(); bt.position.set(s * (19 + rr() * 3), 0, z); bt.rotation.set(0, rr() * 0.6 - 0.3 + (s > 0 ? 0.3 : -0.3), s * 0.12); root.add(bt);
+      const hull = Ink.mesh(new THREE.CylinderGeometry(0.6, 0.6, 3.6, 8, 1, false, 0, Math.PI), 0x8a5a32, null, 0.05); hull.rotation.set(Math.PI / 2, 0, Math.PI); hull.position.y = 0.55; bt.add(hull); for (let k = -1; k <= 1; k++) { const pl = Ink.mesh(new THREE.BoxGeometry(1.15, 0.05, 0.08), 0x5a3a22, null, false); pl.position.set(0, 0.5, k * 1); bt.add(pl); } const gm = Ink.groundMark(1.6); bt.add(gm); }
+    for (const s of [-1, 1]) for (let z = 4; z > -50; z -= 2.2) { if (rr() < 0.12) continue; const post = Ink.mesh(new THREE.CylinderGeometry(0.13, 0.17, 1.8 + rr() * 0.5, 5), 0x7a5a32, null, 0.05); post.position.set(s * 27, 0.9, z); post.rotation.z = s * 0.12; root.add(post); }
+    const beacon = new THREE.Group(); beacon.position.set(30, 0, -34); root.add(beacon); const bb = Ink.mesh(new THREE.CylinderGeometry(1.4, 1.9, 2.6, 9), 0xd8cdb2, null, 0.05); bb.position.y = 1.3; beacon.add(bb); const bt2 = Ink.mesh(new THREE.CylinderGeometry(0.7, 1.0, 1.0, 8), 0xc9bfa6, null, 0.05); bt2.position.y = 3.1; beacon.add(bt2);
+    beaconSmoke = []; for (let i = 0; i < 3; i++) { const sm = Ink.smoke(); sm.position.set(0, 4 + i * 1.6, 0); sm.scale.setScalar(1.8 + i * 0.5); beacon.add(sm); beaconSmoke.push(sm); }
+    for (const [x, z, sc] of [[-12, -64, 1.6], [13, -58, 1.2], [-4, -86, 2.2]]) { const is = Ink.mesh(new THREE.SphereGeometry(3, 10, 6), 0x9fb89a, null, 0.04); is.scale.set(sc, sc * 0.35, sc * 0.8); is.position.set(x, -0.2, z); root.add(is); const p = Ink.pine(7900 + Math.round(sc * 10)); p.position.set(x, sc * 0.9, z); p.scale.setScalar(sc * 0.7); root.add(p); } }
   // 먼 바다 섬들(안개 속) + 해
   const bd = P2K.backdrop(root, { mountains: [['#dfe4e0', 9, -150, 300, 18, 0], ['#cbd6d3', 11, -125, 220, 12, 0]], sunX: 34, sunY: 22, clouds: 4 });
   // 기벌포 포구: 아래쪽 나무 부두 · 망루 · 신라 깃발 · 지켜보는 백성
@@ -6835,15 +6875,15 @@ Stages[7] = function createStage7(ctx) {
   // 첫 싸움: 세 물길로 한꺼번에(막을 수 없다)
   function firstBattle() { step = 2; firstT = 0; [0, 1, 2].forEach(l => spawn(l, SPAWN_Z + 20, 9)); UI.toast('당나라 배가 세 물길로 한꺼번에 몰려와요!'); }
   function win(s) {
-    s.state = 'back'; s.t = 0; wins++; Sfx.play('ok'); spray(LANES[s.l], LINE_Z - 1.5, 1.4); captain.userData.setExpr('happy', 1);
-    cheer = 1.1;
+    s.state = 'back'; s.t = 0; wins++; Sfx.play('march', 1 + wins * 0.02); Sfx.play('wave'); spray(LANES[s.l], LINE_Z - 1.5, 1.4); winPop = 0.15;
     if (step === 3 && !asked24 && wins >= Math.ceil(need / 2)) { step = 4; asked24 = true; cpWins = wins; askNow(24, () => { UI.toast(`${need - wins}번 더 이기면 당나라 수군이 물러가요`); }); }
-    else if (wins >= need) { step = 6; clearShips(); askNow(25, () => { phase = 'clear'; clearT = 0; Sfx.play('gong'); captain.userData.setExpr('happy', 99); cheer = 99; }); }
-    else if (wins % 5 === 0) UI.toast(`${wins}번 이겼어요!`);
+    // 마지막 승리: 함대를 지우지 않고 모두 돌려 달아나게, 카메라를 빼 포구까지 담은 뒤 문항
+    else if (wins >= need) { step = 6; finaleT = 1.3; UI.toast('당나라 배들이 뱃머리를 돌려요!'); ships.forEach(o => { if (o.state !== 'back') { o.state = 'back'; o.t = 0; } }); captain.userData.setExpr('happy', 99); cheer = 99; }
   }
-  let cheer = 0;
+  let cheer = 0, finaleT = 0, winPop = 0;
   function slip(s) {
     s.state = 'pass'; s.t = 0;
+    if (sinkT > 0) return;
     if (step === 2) return; // 첫 싸움은 따로 셈
     hp--; Sfx.play('hit'); captain.userData.setExpr('surprise', 1);
     if (hp === 1) UI.toast('포구 방비가 1칸 남았어요! 들어오는 물길을 잘 보세요');
@@ -6854,6 +6894,7 @@ Stages[7] = function createStage7(ctx) {
   /* ---------- 갱신 ---------- */
   function update(dt) {
     const t = GAME.T; bd.tick(dt);
+    beaconSmoke.forEach((s, i) => { const u = (t * 0.3 + i * 0.33) % 1; s.position.y = 4 + u * 4.5; s.material.opacity = 0.7 * (1 - u); });
     seaTex.offset.y = (t * 0.02) % 1; laneTex.offset.y = (-t * 0.5) % 1;
     buoys.forEach((b, i) => { b.position.y = 0.15 + Math.sin(t * 2 + i) * 0.08; });
     reeds.forEach((rd, i) => { rd.rotation.z = Math.sin(t * 1.6 + i * 0.7) * 0.08; });
@@ -6900,30 +6941,40 @@ Stages[7] = function createStage7(ctx) {
         if (s.state === 'come') {
           s.z += s.sp * dt;
           if (s.z >= LINE_Z - 3.4) { const guard = Math.abs(flag.position.x - LANES[s.l]) < 2.4 && step !== 2; if (guard) win(s); else slip(s); }
-        } else if (s.state === 'back') { s.z -= 7 * dt; g.rotation.y = Math.PI + Math.min(Math.PI, s.t * 4); g.rotation.z = Math.sin(s.t * 6) * 0.1 * Math.max(0, 1 - s.t); if (s.t > 2.5) { s.p.on = false; g.visible = false; ships.splice(i, 1); continue; } }
-        else if (s.state === 'pass') { s.z += s.sp * 0.9 * dt; if (s.t > 1.5) { s.p.on = false; g.visible = false; ships.splice(i, 1); continue; } }
-      }
+        } else if (s.state === 'back') { s.z -= 7 * dt; g.rotation.y = Math.PI + Math.min(Math.PI, s.t * 4); g.rotation.z = Math.sin(s.t * 6) * 0.1 * Math.max(0, 1 - s.t); if (s.t > 2.5 && step !== 6) { s.p.on = false; g.visible = false; ships.splice(i, 1); continue; } }
+        else if (s.state === 'pass') { s.z += s.sp * 0.9 * dt; g.scale.setScalar(Math.max(0.05, Math.min(1, (1.5 - s.t) / 0.4))); if (s.t > 1.1 && !s.splashed) { s.splashed = true; spray(LANES[s.l], s.z, 1.2); } if (s.t > 1.5) { s.p.on = false; g.visible = false; ships.splice(i, 1); continue; } }
+      } else if (phase === 'clear' && s.state === 'back') { s.t += dt; s.z -= 7 * dt; g.rotation.y = Math.PI * 2; }
       g.position.set(LANES[s.l], Math.sin(t * 2 + i) * 0.1, s.z); g.userData.anim(dt, t, s.state === 'come');
     }
     if (phase === 'clear') clearT += dt;
-    camera.position.lerp(v3.set(fx * 0.25, 30, 20), Math.min(1, dt * 2)); camera.lookAt(fx * 0.25, 0, -17);
+    if (finaleT > 0 && !asking) { finaleT -= dt; if (finaleT <= 0) askNow(25, () => { phase = 'clear'; clearT = 0; UI.toast(''); Sfx.play('gong'); }); }
+    if (winPop > 0) winPop -= dt;
+    if (step === 6) { camera.position.lerp(v3.set(0, 36, 34), Math.min(1, dt * 1.6)); camera.lookAt(0, 0, -12); }
+    else { camera.position.lerp(v3.set(fx * 0.25, 30, 20), Math.min(1, dt * 2)); camera.lookAt(fx * 0.25, 0, -17); }
   }
 
   /* ---------- 화면 위: 이긴 수 · 포구 방비 · 물길 경고 ---------- */
   function hud() {
     const g = UI.g, x0 = P2K.titlePanel(STORY[7].title) + 16;
-    const W = 28 + need * 19; UI.panel(x0, 12, W, 58, { knot: false });
-    for (let i = 0; i < need; i++) { const x = x0 + 22 + i * 19, on = i < wins; g.save(); g.strokeStyle = PAL.css.ink; g.lineWidth = 2.2; g.fillStyle = on ? PAL.css.red : 'rgba(243,234,214,.9)';
-      g.beginPath(); g.arc(x, 42, 7.5, 0, 7); g.fill(); g.stroke(); if (on) { g.fillStyle = '#f3ead6'; g.beginPath(); g.arc(x, 42, 2.4, 0, 7); g.fill(); } g.restore(); }
-    UI.text(`${wins} / ${need}번 이김`, x0 + W + 12, 42, 22, { font: 'SongMyung', weight: 'normal', outline: 5 });
-    UI.panel(16, 80, 140 + hpMax * 30, 50, { knot: false }); UI.text('포구 방비', 30, 105, 22, { font: 'SongMyung', weight: 'normal' });
+    // 막은 배: 한지 판 안에 배 모양 눈금 막대 + 숫자(막을 때마다 살짝 튕김)
+    UI.panel(x0, 12, 380, 58, { knot: false }); UI.text('막은 배', x0 + 16, 41, 22, { font: 'SongMyung', weight: 'normal' });
+    { const bx = x0 + 100, bw = 180, k = Math.min(1, wins / need); g.save(); g.fillStyle = 'rgba(35,32,28,.12)'; g.strokeStyle = PAL.css.ink; g.lineWidth = 2.5;
+      g.beginPath(); g.moveTo(bx, 32); g.lineTo(bx + bw, 32); g.lineTo(bx + bw - 10, 52); g.lineTo(bx + 10, 52); g.closePath(); g.fill();
+      g.save(); g.clip(); g.fillStyle = PAL.css.red; g.fillRect(bx, 30, bw * k, 24); g.restore(); g.stroke();
+      g.strokeStyle = 'rgba(35,32,28,.35)'; g.lineWidth = 1.2; for (let i = 1; i < need; i++) { const x = bx + bw * i / need; g.beginPath(); g.moveTo(x, 34); g.lineTo(x, 50); g.stroke(); }
+      g.strokeStyle = PAL.css.ink; g.lineWidth = 2.5; g.beginPath(); g.moveTo(bx + bw * 0.5, 32); g.lineTo(bx + bw * 0.5, 18); g.stroke(); g.fillStyle = '#f3ead6'; g.beginPath(); g.moveTo(bx + bw * 0.5, 18); g.lineTo(bx + bw * 0.5 + 16, 26); g.lineTo(bx + bw * 0.5, 30); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+    UI.text(`${wins} / ${need}`, x0 + 366, 41, 24 * (winPop > 0 ? 1.15 : 1), { align: 'right', font: 'SongMyung', weight: 'normal', color: winPop > 0 ? PAL.css.red : PAL.css.ink });
+    // 포구 방비: 왼쪽 아래(알림 띠와 겹치지 않게)
+    const hy = 642; UI.panel(16, hy - 25, 140 + hpMax * 30, 50, { knot: false }); UI.text('포구 방비', 30, hy, 22, { font: 'SongMyung', weight: 'normal' });
     for (let i = 0; i < hpMax; i++) { const x = 140 + i * 30, on = i < hp; g.save(); g.globalAlpha = on ? 1 : 0.25; g.strokeStyle = PAL.css.ink; g.lineWidth = 2.2;
-      g.beginPath(); g.moveTo(x - 6, 120); g.lineTo(x - 6, 92); g.stroke(); g.fillStyle = PAL.css.red; g.beginPath(); g.moveTo(x - 6, 92); g.lineTo(x + 9, 97); g.lineTo(x - 6, 103); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+      g.beginPath(); g.moveTo(x - 6, hy + 15); g.lineTo(x - 6, hy - 13); g.stroke(); g.fillStyle = PAL.css.red; g.beginPath(); g.moveTo(x - 6, hy - 13); g.lineTo(x + 9, hy - 8); g.lineTo(x - 6, hy - 2); g.closePath(); g.fill(); g.stroke(); g.restore(); }
     // 막는 줄 아래: 물길 세 칸(누르면 그 물길로). 다가오는 배가 있는 물길은 붉게 깜빡
-    if (phase === 'play' && step >= 2) {
+    if (phase === 'play' && step >= 2 && step !== 6) {
+      // 막는 줄에 가장 먼저 닿을 배의 물길 하나만 붉은 테두리(깜빡이지 않음)
+      let nearL = -1, nz = -1e9; ships.forEach(s => { if (s.state === 'come' && s.z > LINE_Z - 26 && s.z > nz) { nz = s.z; nearL = s.l; } });
       LANES.forEach((lx, i) => { v3.set(lx, 0, LINE_Z).project(camera); const px = (v3.x + 1) / 2 * 1280, py = 690;
-        const near = ships.some(s => s.state === 'come' && s.l === i && s.z > LINE_Z - 26);
-        g.save(); g.globalAlpha = 0.92; g.fillStyle = i === lane ? '#f3ead6' : 'rgba(243,234,214,.55)'; g.strokeStyle = near && Math.sin(GAME.T * 14) > 0 ? PAL.css.red : PAL.css.ink; g.lineWidth = near ? 5 : 3;
+        const near = nearL === i;
+        g.save(); g.globalAlpha = 0.92; g.fillStyle = i === lane ? '#f3ead6' : 'rgba(243,234,214,.55)'; g.strokeStyle = near ? PAL.css.red : PAL.css.ink; g.lineWidth = near ? 5 : 3;
         g.beginPath(); g.moveTo(px - 70, py - 24); g.lineTo(px + 70, py - 24); g.lineTo(px + 62, py + 24); g.lineTo(px - 62, py + 24); g.closePath(); g.fill(); g.stroke(); g.restore();
         UI.text(['왼 물길', '가운데 물길', '오른 물길'][i], px, py + 1, 20, { align: 'center', font: 'SongMyung', weight: 'normal', color: i === lane ? PAL.css.red : PAL.css.ink }); });
     }
@@ -7396,7 +7447,15 @@ const Flow = (() => {
   }
 
   /* ---------- 스테이지 ---------- */
+  let endSkip = false; document.addEventListener('pointerdown', () => { if (scr === 'stage' && stage && stage.state().phase === 'clear') endSkip = true; }, true);
+  let gotoHold = false; // 점검 창구로 띄운 문항 위에 스테이지가 다른 문항을 덮지 않게
   function askWrap(no, cb) {
+    if (gotoHold) return;
+    // 2편: 사건(말이 들어감·배를 막음·쉼터 도착)을 먼저 보여 주고 0.7초 뒤 전령 문서를 연다(스테이지는 그동안 asking으로 멈춰 있다)
+    if (scr === 'stage' && stageNo >= 4 && !FALLBACK) { after(0.7, () => { if (scr === 'stage') askNow2(no, cb); }); return; }
+    askNow2(no, cb);
+  }
+  function askNow2(no, cb) {
     const before = Quiz.record.wrong.length;
     Quiz.ask(no, () => {
       const add = Quiz.record.wrong.slice(before);
@@ -7406,7 +7465,7 @@ const Flow = (() => {
     });
   }
   function setupStage(n) {
-    closeAll(); timers = []; RD().hide(); disposeStage(); UI.toast('');
+    gotoHold = false; closeAll(); timers = []; RD().hide(); disposeStage(); UI.toast('');
     const w = FALLBACK ? null : world(); stageNo = n; stageT = 0; endT = 0;
     stage = FALLBACK ? Stages2D[n]({ ask: askWrap }) : Stages[n]({ scene: w.scene, camera: w.camera, renderer: w.renderer, ask: askWrap });
     runStage.cur = stage; window.__dev.stage = stage;
@@ -7417,9 +7476,10 @@ const Flow = (() => {
         if (scr === 'howto') { stage.update(0); return; }
         stage.update(dt); tick(dt);
         const p = stage.state().phase;
-        if (p === 'play') { stageT += dt; return; }
+        if (p === 'play') { stageT += dt; endSkip = false; return; }
         endT += dt;
-        if (scr === 'stage' && p === 'clear' && endT > 2.6) stageClear(n);
+        // 승리 도장 뒤 2.6초를 기다리지 않아도 0.8초부터 누르면 바로 넘어간다
+        if (scr === 'stage' && p === 'clear' && (endT > 2.6 || (endSkip && endT > 0.8))) { endSkip = false; stageClear(n); }
         if (scr === 'stage' && p === 'fail' && endT > 1.2) stageFail();
       },
       draw() { if (w) w.renderer.render(w.scene, w.camera); else stage.draw2d(); UI.clear(); stage.hud(); UI.drawToast(GAME.dt); },
@@ -7568,7 +7628,7 @@ const Flow = (() => {
       const placed = it.group === 'stele' ? it.standing.concat([it.eventId]) : order; RD().setPlaced(placed); RD().focus(Math.max(1, placed.length)); go(it.group);
       if (it.group === 'stele') { slotsOn(it); for (let i = 0; i < 40; i++) RD().update(1 / 30); }
       if (it.group === 'order') { if (PART === 2) { RD().focus(5); if (RD().view) RD().view(44, 28); } RD().scatter(order); for (let i = 0; i < 60; i++) RD().update(1 / 30); } }
-    timers = []; Quiz.ask(no, () => {}, step || 0);
+    timers = []; gotoHold = !!sn; Quiz.ask(no, () => { gotoHold = false; }, step || 0);
   }
   return {
     title, botStep, store, gotoItem,
