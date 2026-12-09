@@ -4975,16 +4975,20 @@ const MAPS = (() => {
   const BAEK = [[123.8, 37.0], [126.9, 37.0], [127.5, 36.8], [127.8, 36.2], [128.1, 35.7], [127.8, 35.2], [127.7, 34.0], [123.8, 33.9]];
   const SILLA_OLD = [[123.8, 37.9], ...NORTH_LINE, [131.6, 38.3], [131.6, 33], [127.7, 33], [127.7, 34.0], [127.8, 35.2], [128.1, 35.7], [127.8, 36.2], [127.5, 36.8], [126.9, 37.0], [123.8, 37.0]];
   const SILLA_NEW = [[123.8, 37.9], ...NORTH_LINE, [131.6, 38.3], [131.6, 33], [123.8, 33.9]];
+  // 676년 통일 뒤: 대동강 어귀 ~ 원산만
+  const NORTH_676 = [[124.9, 38.7], [125.2, 38.75], [126.3, 39.0], [127.0, 39.15], [127.55, 39.2], [129.5, 39.2]];
+  const GOG_676 = [[122.0, 44], [131.6, 44], [131.6, 39.2], ...NORTH_676.slice().reverse(), [123.8, 38.7], [120.6, 38.7], [120.6, 41.0], [122.0, 41.2]];
+  const SILLA_676 = [[123.8, 38.7], ...NORTH_676, [131.6, 39.2], [131.6, 33], [123.8, 33.9]];
   const TANG = [[119, 44], [122.0, 44], [122.0, 41.2], [120.6, 41.0], [119, 40.5]], TANG_S = [[119, 38.2], [123.2, 38.2], [123.2, 35], [119, 35]]; // 요서 · 산둥 반도
   const COL = { silla: 'rgba(200,64,45,.42)', baek: 'rgba(231,180,60,.5)', gog: 'rgba(95,138,74,.45)', tang: 'rgba(47,93,138,.32)', old: 'rgba(35,32,28,.16)' };
   const DATA = {
     1: { when: '642년 무렵', era: 'three', mark: [128.17, 35.57, '대야성'] },
     2: { when: '642년 무렵', era: 'three', mark: [125.75, 39.02, '평양성'], cap: '고구려의 서울' },
-    3: { when: '648년 무렵', era: 'three', mark: [121.3, 37.3, '당나라로'], route: [[126.75, 37.15], [125.2, 37.35], [123.4, 37.5], [121.9, 37.4]] },
+    3: { when: '648년 무렵', era: 'three', mark: [121.3, 37.3, '당나라로'], port: [126.82, 37.28, '당항성'], route: [[126.82, 37.28], [125.2, 37.35], [123.4, 37.5], [121.9, 37.4]] },
     4: { when: '660년', era: 'three', mark: [127.12, 36.2, '황산벌'], city: [126.91, 36.28, '사비성'] },
     5: { when: '668년', era: '668', mark: [125.75, 39.02, '평양성'] },
     6: { when: '675년', era: '675', mark: [127.05, 37.97, '매소성'] },
-    7: { when: '676년', era: '675', mark: [126.68, 36.0, '기벌포'], border: true },
+    7: { when: '676년', era: '676', mark: [126.68, 36.0, '기벌포'], border: true },
   };
   function draw(n, W, H) {
     const d = DATA[n]; if (!d) return null;
@@ -5007,11 +5011,12 @@ const MAPS = (() => {
       if (d.era === 'three') { wash(GOG, COL.gog); wash(BAEK, COL.baek); wash(SILLA_OLD, COL.silla); }
       if (d.era === '668') { wash(GOG, COL.gog); wash(BAEK, COL.old); hatch(BAEK); wash(SILLA_OLD, COL.silla); }
       if (d.era === '675') { wash(GOG, COL.old); hatch(GOG); wash(SILLA_NEW, COL.silla); }
+      if (d.era === '676') { wash(GOG_676, COL.old); hatch(GOG_676); wash(SILLA_676, COL.silla); }
       // 나라 경계: 먹 점선
       g.setLineDash([6, 5]); g.strokeStyle = 'rgba(35,32,28,.7)'; g.lineWidth = 2;
       const line = (pts) => { g.beginPath(); pts.forEach(([lo, la], i) => { const [x, y] = P(lo, la); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); };
-      line(NORTH_LINE.concat([[129.5, 38.3]]).map(p => p).slice()); line([[123.8, 37.9], [126.2, 37.9]]);
-      if (d.era !== '675') line([[126.0, 37.0], [126.9, 37.0], [127.5, 36.8], [127.8, 36.2], [128.1, 35.7], [127.8, 35.2], [127.7, 34.3]]);
+      if (d.era !== '676') { line(NORTH_LINE.concat([[129.5, 38.3]])); line([[123.8, 37.9], [126.2, 37.9]]); }
+      if (d.era !== '675' && d.era !== '676') line([[126.0, 37.0], [126.9, 37.0], [127.5, 36.8], [127.8, 36.2], [128.1, 35.7], [127.8, 35.2], [127.7, 34.3]]);
       line([[122.0, 41.2], [122.0, 44]]);
       g.setLineDash([]); g.restore();
       // 해안선
@@ -5024,11 +5029,12 @@ const MAPS = (() => {
       T('당', 121.6, 42.2, 26);
       if (d.era === 'three') { T('고구려', 127.3, 40.7, 26); T('백제', 126.95, 35.5, 24); T('신라', 128.8, 37.45, 26); }
       if (d.era === '668') { T('고구려', 127.3, 40.7, 26); T('옛 백제 땅', 126.95, 35.5, 17, null, '700'); T('신라', 128.8, 37.45, 26); }
-      if (d.era === '675') { T('옛 고구려 땅', 127.3, 40.7, 18, null, '700'); T('신라', 128.75, 37.35, 28); }
+      if (d.era === '675' || d.era === '676') { T('옛 고구려 땅', 127.3, 40.7, 18, null, '700'); T('신라', 128.75, 37.35, 28); }
       if (d.border) T('통일 뒤 경계', 126.3, 39.75, 16, PAL.css.red, '700');
       // 서라벌(신라 서울)
       { const [x, y] = P(129.22, 35.84); g.fillStyle = PAL.css.ink; g.beginPath(); g.arc(x, y, 4.5, 0, 7); g.fill(); T('서라벌', 129.25, 35.5, 14, null, '700'); }
       if (d.city) { const [x, y] = P(d.city[0], d.city[1]); g.fillStyle = PAL.css.ink; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); T(d.city[2], d.city[0] - 0.85, d.city[1] - 0.05, 14, null, '700'); }
+      if (d.port) { const [x, y] = P(d.port[0], d.port[1]); g.fillStyle = PAL.css.ink; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); T(d.port[2], d.port[0] + 0.15, d.port[1] + 0.45, 14); }
       // 뱃길(648)
       if (d.route) { const pts = d.route.map(([lo, la]) => P(lo, la)); g.save(); g.setLineDash([7, 6]); g.strokeStyle = PAL.css.red; g.lineWidth = 3.5; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); g.restore();
         const [ax, ay] = pts[pts.length - 1], [bx, by] = pts[pts.length - 2], a = Math.atan2(ay - by, ax - bx); g.fillStyle = PAL.css.red; g.beginPath(); g.moveTo(ax + Math.cos(a) * 8, ay + Math.sin(a) * 8); g.lineTo(ax + Math.cos(a + 2.5) * 12, ay + Math.sin(a + 2.5) * 12); g.lineTo(ax + Math.cos(a - 2.5) * 12, ay + Math.sin(a - 2.5) * 12); g.closePath(); g.fill(); }
@@ -7615,7 +7621,7 @@ const Flow = (() => {
     if (mapC) { // 그 무렵 지도(왼쪽) + 하는 법(오른쪽)
       const wrap = UI.el('div', 'display:flex;gap:28px;align-items:flex-start'); box.appendChild(wrap);
       const fig = UI.el('div', 'flex:0 0 330px'); mapC.id = 'howMap'; mapC.style.cssText = 'position:relative;display:block;width:330px;height:400px'; fig.appendChild(mapC);
-      fig.appendChild(UI.el('div', 'font:400 17px SongMyung;color:#5a4a3a;margin-top:6px;text-align:center', '그 무렵 세 나라 (대략 그린 지도)')); wrap.appendChild(fig);
+      fig.appendChild(UI.el('div', 'font:400 17px SongMyung;color:#5a4a3a;margin-top:6px;text-align:center', '그 무렵 지도 (대략 그린 지도)')); wrap.appendChild(fig);
       col = UI.el('div', 'flex:1 1 auto;min-width:0'); wrap.appendChild(col);
     }
     col.appendChild(head(intro.title, 36));
