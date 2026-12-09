@@ -6409,7 +6409,7 @@ Stages[5] = function createStage5(ctx) {
     cp = 0; asking = false; restIdx = 0; arrived = false; arriveT = 0; clearT = 0; restarts = 0; drops = 0; botAxis = null; balanceT = 0;
     sacks.forEach((s, i) => { s.visible = i < sacksMax; }); fallen.forEach(f => root.remove(f.m)); fallen.length = 0;
     rests.forEach(rr => { rr.done = false; });
-    place(); camera.position.set(roadX(z) + 3, 6, z + 11); camera.lookAt(roadX(z - 12), 1, z - 12);
+    place(); camera.position.set(roadX(z) + 2.6, 5.0, z + 8.0); camera.lookAt(roadX(z - 12), 1, z - 12);
   }
   function place() { cart.position.set(roadX(z), 0, z); cart.rotation.y = -Math.atan(roadX(z - 0.5) - roadX(z + 0.5)); }
   function dropSack(dir) {
@@ -6480,10 +6480,10 @@ Stages[5] = function createStage5(ctx) {
     const wind = gust * gustDir, cx = cart.position.x, cz = cart.position.z;
     flakes.forEach(f => { const k = f.userData.k, u = (t * (0.18 + (k % 5) * 0.02) + k * 0.137) % 1; f.position.set(cx - 16 + ((k * 7.3 + wind * u * 30 + 400) % 32), 9 - u * 9, cz + 6 - (k * 3.1) % 30); });
     streaks.forEach((s, i) => { const on = warnT > 0 || gust > 0; s.visible = on; if (!on) return; const d = gust > 0 ? gustDir : warnDir, u = (t * 1.6 + i * 0.17) % 1;
-      s.position.set(cx - d * (9 - u * 14), 1.2 + (i % 3) * 1.1, cz - 2 + (i - 3) * 1.4); s.material.opacity = (warnT > 0 ? 0.55 : 0.95) * Math.sin(u * Math.PI); });
+      s.position.set(cx - d * (9 - u * 14), 0.5 + (i % 3) * 0.8, cz - 6 - i * 1.5); s.material.opacity = (warnT > 0 ? 0.55 : 0.95) * Math.sin(u * Math.PI); });
     // 카메라: 수레 뒤 비스듬히 위, 평양성 앞에서는 성과 진영이 함께
     if (arrived) { const want = new THREE.Vector3(px + 9, 9, PZ + 30); camera.position.lerp(want, Math.min(1, dt * 1.5)); camera.lookAt(px, 3, PZ); }
-    else { const want = new THREE.Vector3(cx + 3.2, 6.2, cz + 10.5); camera.position.lerp(want, Math.min(1, dt * 4)); camera.lookAt(roadX(cz - 12), 1, cz - 12); }
+    else { const want = new THREE.Vector3(cx + 2.6, 5.0, cz + 8.0); camera.position.lerp(want, Math.min(1, dt * 4)); camera.lookAt(roadX(cz - 12), 1.6, cz - 12); }
   }
 
   /* ---------- 화면 위 표시: 저울(기울기) · 군량 자루 · 길 띠 ---------- */
@@ -6859,7 +6859,7 @@ Stages[7] = function createStage7(ctx) {
     beaconSmoke = []; for (let i = 0; i < 3; i++) { const sm = Ink.smoke(); sm.position.set(0, 4 + i * 1.6, 0); sm.scale.setScalar(1.8 + i * 0.5); beacon.add(sm); beaconSmoke.push(sm); }
     for (const [x, z, sc] of [[-12, -64, 1.6], [13, -58, 1.2], [-4, -86, 2.2]]) { const is = Ink.mesh(new THREE.SphereGeometry(3, 10, 6), 0x9fb89a, null, 0.04); is.scale.set(sc, sc * 0.35, sc * 0.8); is.position.set(x, -0.2, z); root.add(is); const p = Ink.pine(7900 + Math.round(sc * 10)); p.position.set(x, sc * 0.9, z); p.scale.setScalar(sc * 0.7); root.add(p); } }
   // 먼 바다 섬들(안개 속) + 해
-  const bd = P2K.backdrop(root, { mountains: [['#e1e6e2', 9, -150, 320, 24, 0], ['#c6d4d0', 11, -132, 190, 15, 0], ['#a6beb4', 4, -114, 110, 9, 0]], sunX: 34, sunY: 26, clouds: 4 });
+  const bd = P2K.backdrop(root, { mountains: [['#e1e6e2', 9, -150, 320, 24, 0], ['#c6d4d0', 11, -132, 190, 15, 0], ['#a6beb4', 4, -114, 110, 9, 0]], sunX: -46, sunY: 16, clouds: 4 });
   // 기벌포 포구: 아래쪽 나무 부두 · 망루 · 신라 깃발 · 지켜보는 백성
   const port = new THREE.Group(); port.position.set(0, 0, 10); root.add(port);
   const pier = Ink.mesh(new THREE.BoxGeometry(30, 0.5, 3.4), 0x9a6a3a, null, 0.04); pier.position.set(0, 0.35, 2); port.add(pier);
@@ -7156,7 +7156,7 @@ const Road = (() => {
     // 타이틀: 땅에 붓으로 새겨지는 '통일의 길'
     const drawLogo = () => Ink.canvas(1024, 360, (g) => {
       g.fillStyle = 'rgba(35,32,28,.95)'; g.strokeStyle = 'rgba(35,32,28,.95)'; g.lineWidth = 7; g.lineJoin = 'round'; g.font = '400 230px SongMyung'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.strokeText('통일의 길', 470, 190); g.fillText('통일의 길', 470, 190);
-      g.fillStyle = PAL.css.red; g.fillRect(888, 120, 104, 130); g.fillStyle = '#f3ead6'; g.font = '400 54px SongMyung'; g.fillText(`${part}편`, 940, 188); });
+      g.fillStyle = PAL.css.red; g.fillRect(906, 112, 92, 116); g.fillStyle = '#f3ead6'; g.font = '400 48px SongMyung'; g.fillText(`${part}편`, 952, 172); });
     redrawLogo = () => { logoFull = drawLogo(); logoU = -1; };
     logoFull = drawLogo(); afterFont(() => { logoFull = drawLogo(); logoU = -1; });
     logoCv = Ink.canvas(1024, 360, () => {}); logoTex = Ink.tex(logoCv);
@@ -7180,12 +7180,12 @@ const Road = (() => {
   let p2deco = null;
   function makeP2deco() {
     const g = new THREE.Group(), z0 = PED_Z(0) + 1;
-    const cr = P2K.crowd({ n: LowSpec.on ? 6 : 12, robe: PAL.red, helmet: 0x7a6a4a, belt: PAL.yellow, spear: true, yaw: Math.PI });
-    for (let i = 0; i < cr.n; i++) { const z = z0 - 16 - (i >> 1) * 2.3; cr.base[i].set(roadX(z) + (i % 2 ? 0.85 : -0.85), 0, z); }
+    const cr = P2K.crowd({ n: LowSpec.on ? 10 : 24, robe: PAL.red, helmet: 0x7a6a4a, belt: PAL.yellow, spear: true, yaw: Math.PI });
+    g.userData.z0 = z0; for (let i = 0; i < cr.n; i++) { const z = z0 - 16 - (i >> 1) * 2.3; cr.base[i].set(roadX(z) + (i % 2 ? 0.85 : -0.85), 0, z); }
     cr.sync(); g.add(cr.g); g.userData.cr = cr;
     const lead = Ink.person({ robe: PAL.red, belt: PAL.yellow, hat: 'helmet', helmet: 0x7a6a4a, plume: PAL.yellow, scale: 1.3 });
     lead.position.set(roadX(z0 - 13.5), 0, z0 - 13.5); lead.rotation.y = Math.PI; g.add(lead); g.userData.lead = lead;
-    for (const [dz, dx, col, sc] of [[-1, 8.8, PAL.red, 1.25], [-5, 10.6, PAL.yellow, 1.15], [-9, 9.4, PAL.red, 1.05]]) { const f = P2K.flag(col, sc); f.position.set(roadX(z0 + dz) + dx, 0, z0 + dz); g.add(f); }
+    for (const [dz, dx, col, sc] of [[-12, 11, PAL.red, 1.3], [-16, 13.5, PAL.yellow, 1.2], [-21, 12, PAL.red, 1.1]]) { const f = P2K.flag(col, sc); f.position.set(roadX(z0 + dz) + dx, 0, z0 + dz); g.add(f); }
     return g;
   }
   function setPart(p) { part = p; if (built) { applyPart(); if (redrawLogo) redrawLogo(); } }
@@ -7300,7 +7300,8 @@ const Road = (() => {
     // 카메라
     if (mode === 'title') { wantZ = PED_Z(0) + 1; logo((modeT - 1.2) / 1.4); }
     if (p2deco) { p2deco.visible = part === 2 && mode === 'title';
-      if (p2deco.visible) { const cr = p2deco.userData.cr; for (let i = 0; i < cr.n; i++) cr.bob[i] = Math.abs(Math.sin(modeT * 5 + i * 0.9)) * 0.12; cr.sync(); p2deco.userData.lead.userData.anim(dt, 0); } }
+      if (p2deco.visible) { const cr = p2deco.userData.cr, z0 = p2deco.userData.z0, off = (modeT * 1.1) % 2.3; // 행렬이 서라벌 쪽으로 걸어간다
+        for (let i = 0; i < cr.n; i++) { const z = z0 - 16 - (i >> 1) * 2.3 - off; cr.base[i].set(roadX(z) + (i % 2 ? 0.85 : -0.85), 0, z); cr.bob[i] = Math.abs(Math.sin(modeT * 6 + (i >> 1) * 1.3)) * 0.14; } cr.sync(); p2deco.userData.lead.userData.anim(dt, 0); } }
     if (mode === 'result') {
       if (!fromCam) fromCam = { p: new THREE.Vector3(roadX(FZ + 27) + 2.5, 9.5, FZ + 27) };
       const u = Math.min(1, modeT / 2.2), e = u * u * (3 - 2 * u), to = new THREE.Vector3(roadX(FZ + 16) + 0.5, 4.4, FZ + 16);
