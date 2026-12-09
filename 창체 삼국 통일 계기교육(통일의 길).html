@@ -4380,7 +4380,7 @@ const Ink = (() => {
   const TX = {};
   TX.ground = () => tex(canvas(256, 256, (g, w, h) => {
     g.fillStyle = '#d9b56e'; g.fillRect(0, 0, w, h); const r = rnd(3);
-    for (let i = 0; i < 26; i++) { const x = r() * w, y = r() * h; brush(g, curve(x, y, x + 26 + r() * 20, y + 2, 8, 6), 2.2, 'rgba(120,84,40,.55)'); }
+    for (let i = 0; i < 26; i++) { const x = r() * w, y = r() * h; brush(g, curve(x, y, x + 16 + r() * 12, y + 1, 6, 6), 1.4, 'rgba(120,84,40,.28)'); }
     for (let i = 0; i < 10; i++) { const x = r() * w, y = r() * h; g.fillStyle = 'rgba(143,174,106,.9)'; for (let k = 0; k < 3; k++) brush(g, [[x + k * 4, y], [x + k * 4 - 2, y - 9]], 2, '#5f8a4a'); }
   }), [10, 10]);
   TX.road = () => tex(canvas(128, 128, (g, w, h) => {
@@ -4410,7 +4410,10 @@ const Ink = (() => {
   }), [3, 1]);
   TX.robe = (base, pattern) => tex(canvas(128, 128, (g, w, h) => {
     g.fillStyle = base; g.fillRect(0, 0, w, h);
-    for (let x = 10; x < w; x += 18) brush(g, curve(x, 4, x + 8, h - 26, 6, 8), 3.4, pattern);
+    for (let x = 10; x < w; x += 18) brush(g, curve(x, 4, x + 8, h - 26, 6, 8), 4.4, pattern);
+    // 깃(V자 옷깃)과 소매 주름: 먹선 무늬로 옷감을 읽히게
+    brush(g, [[w * 0.36, 0], [w * 0.5, 22], [w * 0.64, 0]], 4, 'rgba(35,32,28,.85)');
+    for (let x = 18; x < w; x += 36) brush(g, curve(x, h - 44, x + 14, h - 40, 4, 6), 2.6, 'rgba(35,32,28,.6)');
     // 색동 옷단(오방색 띠)
     [PAL.css.red, PAL.css.yellow, PAL.css.blue, PAL.css.green, PAL.css.white].forEach((c, i) => { g.fillStyle = c; g.fillRect(0, h - 24 + i * 4.8, w, 4.8); });
     g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, h - 25); g.lineTo(w, h - 25); g.stroke();
@@ -4461,17 +4464,17 @@ const Ink = (() => {
       // 표정 4종: 멀리서도 구별되게 눈 크기와 입 모양을 크게 바꾼다
       const eye = (x) => {
         if (expr === 'blink') brush(g, curve(x - 11, 60, x + 11, 60, 2, 6), 4.5);
-        else if (expr === 'happy') brush(g, curve(x - 12, 64, x + 12, 64, 26, 8), 5);
-        else { const rx = expr === 'surprise' ? 9 : 6.5, ry = expr === 'surprise' ? 12 : 8;
+        else if (expr === 'happy') brush(g, curve(x - 14, 66, x + 14, 66, 30, 8), 6.5);
+        else { const rx = expr === 'surprise' ? 11 : 8.5, ry = expr === 'surprise' ? 14 : 11;
           g.fillStyle = INK; g.beginPath(); g.ellipse(x, 60, rx, ry, 0, 0, 7); g.fill();
           g.fillStyle = '#fff'; g.beginPath(); g.arc(x + rx * 0.35, 60 - ry * 0.4, rx * 0.35, 0, 7); g.fill(); }
       };
       eye(42); eye(86);
       const by = expr === 'worry' ? [[26, 36], [54, 48]] : expr === 'surprise' ? [[28, 34], [54, 32]] : [[28, 44], [54, 41]];
-      brush(g, by, 4.5); brush(g, by.map(p => [128 - p[0], p[1]]).reverse(), 4.5);
+      brush(g, by, 6); brush(g, by.map(p => [128 - p[0], p[1]]).reverse(), 6);
       g.lineJoin = 'round';
-      if (expr === 'happy') { g.fillStyle = '#8c2a20'; g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.moveTo(48, 86); g.quadraticCurveTo(64, 112, 80, 86); g.closePath(); g.fill(); g.stroke(); }
-      else if (expr === 'surprise') { g.fillStyle = '#8c2a20'; g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.ellipse(64, 96, 8, 11, 0, 0, 7); g.fill(); g.stroke(); }
+      if (expr === 'happy') { g.fillStyle = '#8c2a20'; g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.moveTo(42, 84); g.quadraticCurveTo(64, 122, 86, 84); g.closePath(); g.fill(); g.stroke(); }
+      else if (expr === 'surprise') { g.fillStyle = '#8c2a20'; g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.ellipse(64, 98, 10, 14, 0, 0, 7); g.fill(); g.stroke(); }
       else if (expr === 'worry') { const pts = []; for (let i = 0; i <= 8; i++) pts.push([50 + i * 3.5, 96 + Math.sin(i * 1.6) * 3]); brush(g, pts, 3.5); }
       else brush(g, curve(55, 90, 73, 90, 8, 6), 3.5);
       g.fillStyle = 'rgba(217,140,140,.55)'; g.beginPath(); g.ellipse(32, 76, 9, 5, 0, 0, 7); g.ellipse(96, 76, 9, 5, 0, 0, 7); g.fill();
@@ -4481,7 +4484,7 @@ const Ink = (() => {
   /* ---------- 인물 ---------- */
   // opts: robe(색 hex), pattern(css), belt, hat: 'topknot'|'gat'|'helmet'|'kerchief', scale
   function person(opts) {
-    const o = Object.assign({ robe: PAL.red, pattern: 'rgba(35,32,28,.35)', belt: PAL.yellow, hat: 'topknot', scale: 1, skin: 0xf2d7b0 }, opts);
+    const o = Object.assign({ robe: PAL.red, pattern: 'rgba(35,32,28,.62)', belt: PAL.yellow, hat: 'topknot', scale: 1, skin: 0xf2d7b0 }, opts);
     const g = new THREE.Group(); const body = new THREE.Group(); g.add(body);
     const robeHex = '#' + new THREE.Color(o.robe).getHexString();
     const robe = mesh(new THREE.CylinderGeometry(0.34, 0.6, 1.15, 10), 0xffffff, cached('robe' + robeHex + o.pattern, () => TX.robe(robeHex, o.pattern)), 0.05);
@@ -5963,9 +5966,14 @@ const P2K = (() => {
   // o: { n, robe, helmet, belt, spear, scale, yaw } · 각 사람은 g.children[i], 자리는 base[i]
   const GEO = {};
   const geo = (k, f) => GEO[k] || (GEO[k] = f());
+  let FOLD = null; // 군사 옷 주름: 흰 바탕 먹선(옷 색과 곱해진다)
+  function foldTex() { return FOLD || (FOLD = Ink.tex(Ink.canvas(64, 64, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+    for (let x = 6; x < w; x += 12) Ink.brush(g, Ink.curve(x, 2, x + 4, h - 2, 4, 6), 2.6, 'rgba(35,32,28,.55)');
+    Ink.brush(g, [[w * 0.34, 0], [w * 0.5, 14], [w * 0.66, 0]], 3, 'rgba(35,32,28,.8)'); }))); }
   function soldier(o) {
     const s = new THREE.Group();
-    const body = Ink.mesh(geo('cb', () => new THREE.CylinderGeometry(0.3, 0.52, 1.1, 8)), o.robe, null, 0.06); body.position.y = 0.55; s.add(body);
+    const body = Ink.mesh(geo('cb', () => new THREE.CylinderGeometry(0.3, 0.52, 1.1, 8)), o.robe, foldTex(), 0.06); body.position.y = 0.55; s.add(body);
+    if (!LowSpec.on) s.add(Ink.groundMark(0.6));
     const belt = Ink.mesh(geo('cbt', () => new THREE.CylinderGeometry(0.37, 0.39, 0.12, 8)), o.belt || PAL.yellow, null, false); belt.position.y = 0.74; s.add(belt);
     const head = Ink.mesh(geo('ch', () => new THREE.SphereGeometry(0.33, 10, 8)), o.skin || 0xf2d7b0, null, 0.06); head.position.y = 1.38; s.add(head);
     const hm = Ink.mesh(geo('chm', () => new THREE.ConeGeometry(0.4, 0.52, 8)), o.helmet, null, 0.06); hm.position.y = 1.82; s.add(hm);
@@ -6105,7 +6113,18 @@ Stages[4] = function createStage4(ctx) {
   for (let i = 0; i < 6; i++) { const f = P2K.flag(i % 3 === 1 ? PAL.yellow : PAL.red, 1.1); f.position.set([-17, 2.5, 6, 10, 14, 19][i], 0, 5 + (i % 2) * 1.5); camp.add(f); ourFlags.push(f); }
   // 북 망루는 왼쪽 앞: 북 치는 군사를 옆모습(3/4)으로 크게 보이게 하고, 북은 대열 쪽(+x)을 향한다
   const tower = new THREE.Group(); tower.position.set(-6.2, 0, 7); tower.rotation.y = -Math.PI / 2 + 0.42; camp.add(tower);
-  const deck = Ink.mesh(new THREE.BoxGeometry(4.4, 0.4, 3.4), 0x8a4b2f, null, 0.04); deck.position.y = 1.6; tower.add(deck);
+  // 망루 나뭇결: 널빤지 틈 먹선 + 옹이
+  const woodT = Ink.tex(Ink.canvas(128, 64, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+    for (let y = 10; y < h; y += 16) Ink.brush(g, Ink.curve(0, y, w, y, 2, 10), 2.6, 'rgba(35,32,28,.7)');
+    for (let i = 0; i < 6; i++) Ink.brush(g, Ink.curve(i * 22, 4 + (i % 3) * 16, i * 22 + 16, 6 + (i % 3) * 16, 2, 4), 1.4, 'rgba(35,32,28,.4)');
+    for (let x = 30; x < w; x += 44) Ink.brush(g, [[x, 0], [x, h]], 2, 'rgba(35,32,28,.55)'); }));
+  const deck = Ink.mesh(new THREE.BoxGeometry(4.4, 0.4, 3.4), 0x9a5a36, woodT, 0.04); deck.position.y = 1.6; tower.add(deck);
+  // 난간: 기둥 + 가로대(앞쪽은 비워 장수가 보이게)
+  for (const [x, z] of [[-2.1, -1.6], [2.1, -1.6], [-2.1, 1.6], [2.1, 1.6], [0, -1.6], [-2.1, 0], [2.1, 0]]) { const rp = Ink.mesh(new THREE.BoxGeometry(0.16, 0.9, 0.16), 0x6b3a22, woodT, 0.05); rp.position.set(x, 2.25, z); tower.add(rp); }
+  for (const [x, z, w, d] of [[0, -1.6, 4.4, 0.12], [-2.1, 0, 0.12, 3.3], [2.1, 0, 0.12, 3.3]]) for (const y of [2.15, 2.6]) { const rr = Ink.mesh(new THREE.BoxGeometry(w, 0.1, d), 0x7a4228, null, 0.06); rr.position.set(x, y, z); tower.add(rr); }
+  // 사다리
+  for (const s of [-1, 1]) { const lr = Ink.mesh(new THREE.BoxGeometry(0.1, 2.0, 0.1), 0x6b3a22, null, false); lr.position.set(1.2 + s * 0.3, 0.9, 1.95); lr.rotation.x = -0.25; tower.add(lr); }
+  for (let i = 0; i < 4; i++) { const rg = Ink.mesh(new THREE.BoxGeometry(0.7, 0.07, 0.07), 0x6b3a22, null, false); rg.position.set(1.2, 0.25 + i * 0.45, 2.1 - i * 0.11); tower.add(rg); }
   for (const [x, z] of [[-1.9, -1.4], [1.9, -1.4], [-1.9, 1.4], [1.9, 1.4]]) { const p = Ink.mesh(new THREE.BoxGeometry(0.28, 1.6, 0.28), 0x6b3a22, null, false); p.position.set(x, 0.8, z); tower.add(p); }
   const drum = new THREE.Group(); drum.position.set(0, 3.1, -0.4); tower.add(drum);
   const drumBody = Ink.mesh(new THREE.CylinderGeometry(1.15, 1.15, 1.25, 20), PAL.red, null, 0.04); drumBody.rotation.x = Math.PI / 2; drum.add(drumBody);
@@ -6119,7 +6138,7 @@ Stages[4] = function createStage4(ctx) {
   for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; for (const s of [-1, 1]) { const st = Ink.mesh(new THREE.SphereGeometry(0.06, 5, 4), PAL.yellow, null, false); st.position.set(Math.cos(a) * 1.14, Math.sin(a) * 1.14, s * 0.55); drum.add(st); } }
   for (const s of [-1, 1]) { const leg = Ink.mesh(new THREE.BoxGeometry(0.16, 1.4, 0.16), 0x6b3a22, null, false); leg.position.set(s * 1.0, 2.4, -0.4); leg.rotation.z = s * 0.35; tower.add(leg); }
   const hero = Ink.person({ robe: PAL.red, belt: PAL.yellow, hat: 'helmet', helmet: 0x7a6a4a, plume: PAL.yellow, scale: 1.75 });
-  hero.position.set(0, 1.8, 1.0); hero.rotation.y = Math.PI; tower.add(hero);
+  hero.position.set(-0.9, 1.8, 0.9); hero.rotation.y = 2.15; tower.add(hero); // 4분의 3 앞모습: 얼굴이 화면을 본다
   const sticks = hero.userData.arms.map(a => { const st = Ink.mesh(new THREE.BoxGeometry(0.08, 0.9, 0.08), 0x6b3a22, null, false); st.position.y = -0.85; st.rotation.x = 0.5; a.add(st); return st; });
   // 신라군 대열(붉은 옷 · 누런 투구)
   const rows = LowSpec.on ? 3 : 4, cols = LowSpec.on ? 7 : 9;
@@ -6482,11 +6501,17 @@ Stages[5] = function createStage5(ctx) {
     if (!arrived && phase === 'play') {
       const W = 420, X = 640 - W / 2, Y = 640;
       UI.panel(X - 20, Y - 42, W + 40, 84, { knot: false });
-      g.save(); g.fillStyle = 'rgba(200,64,45,.25)'; g.fillRect(X, Y - 10, W, 20); g.fillStyle = 'rgba(143,174,106,.8)'; g.fillRect(640 - W * 0.15, Y - 10, W * 0.3, 20);
-      g.strokeStyle = PAL.css.ink; g.lineWidth = 2.5; g.strokeRect(X, Y - 10, W, 20);
-      const nx = 640 + Math.max(-1, Math.min(1, lean)) * W / 2; g.fillStyle = Math.abs(lean) > 0.7 ? PAL.css.red : PAL.css.ink; g.beginPath(); g.moveTo(nx, Y + 14); g.lineTo(nx - 10, Y + 30); g.lineTo(nx + 10, Y + 30); g.closePath(); g.fill();
-      g.fillRect(nx - 2, Y - 16, 4, 32); g.restore();
-      UI.text('짐 기울기', 640, Y - 26, 18, { align: 'center' });
+      // 한지 위 붓 눈금: 가운데 먹물 번짐(안전) · 양끝 붉은 빗금(위험) · 군량 자루 바늘
+      g.save(); g.fillStyle = 'rgba(47,93,138,.13)'; g.beginPath(); g.ellipse(640, Y, W * 0.17, 13, 0, 0, 7); g.fill();
+      Ink.brush(g, Ink.curve(X, Y, X + W, Y, 1, 14), 3.2);
+      for (let i = 0; i <= 10; i++) { const x = X + i * W / 10, big = i === 5 || i === 0 || i === 10; Ink.brush(g, [[x, Y - (big ? 12 : 7)], [x + 1, Y + (big ? 12 : 7)]], big ? 3 : 2); }
+      for (const sx of [-1, 1]) { Ink.brush(g, [[640 + sx * W * 0.15, Y - 16], [640 + sx * W * 0.15 + sx * 4, Y + 16]], 4);
+        for (let k = 0; k < 3; k++) { const x = 640 + sx * (W * 0.38 + k * 14); Ink.brush(g, [[x - 5, Y + 10], [x + 5, Y - 10]], 3, 'rgba(200,64,45,.85)'); } }
+      const nx = 640 + Math.max(-1, Math.min(1, lean)) * W / 2, hot = Math.abs(lean) > 0.7;
+      Ink.brush(g, [[nx, Y - 4], [nx, Y + 16]], 2.5);
+      g.fillStyle = '#e8d9b0'; g.beginPath(); g.ellipse(nx, Y + 24, 11, 9, 0, 0, 7); g.fill(); g.strokeStyle = PAL.css.ink; g.lineWidth = 2.5; g.stroke();
+      g.fillStyle = hot ? PAL.css.red : PAL.css.ink; g.beginPath(); g.arc(nx, Y + 15, 3.5, 0, 7); g.fill(); g.restore();
+      UI.text('짐 기울기', 640, Y - 26, 21, { align: 'center' });
       if (warnT > 0 || gust > 0) { const d = gust > 0 ? gustDir : warnDir; UI.panel(640 + d * 400 - 150, Y - 24, 300, 48, { knot: false }); UI.text(d < 0 ? '← 바람이 이쪽으로 밀어요' : '바람이 이쪽으로 밀어요 →', 640 + d * 400, Y, 22, { align: 'center', color: PAL.css.blue }); }
     }
     if (phase === 'clear') P2K.stamp(g, 640, 300, P2K.stampK(clearT), ['군량', '전달']);
@@ -6795,9 +6820,12 @@ Stages[7] = function createStage7(ctx) {
   const oldBg = scene.background; scene.background = new THREE.Color(0xe6ebe4);
 
   /* ---------- 세계: 금강 어귀 · 양쪽 갯벌과 갈대 · 아래쪽 기벌포 포구 ---------- */
+  // 민화 비늘 물결: 반원을 엇갈려 쌓은 물결무늬
   const seaTex = Ink.tex(Ink.canvas(256, 256, (g, w, h) => { g.fillStyle = '#a9c8c8'; g.fillRect(0, 0, w, h);
-    const r = Ink.rnd(77); for (let i = 0; i < 26; i++) { const x = r() * w, y = r() * h; Ink.brush(g, Ink.curve(x, y, x + 34 + r() * 20, y + 2, 7, 6), 2, 'rgba(47,93,138,.5)'); } }), [10, 14]);
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(160, 200), Ink.mat(0xffffff, seaTex)); sea.rotation.x = -Math.PI / 2; sea.position.z = -40; root.add(sea);
+    for (let row = 0; row < 9; row++) for (let i = -1; i < 9; i++) { const cx = i * 32 + (row % 2) * 16, cy = row * 32 + 30;
+      Ink.brush(g, Array.from({ length: 9 }, (_, k) => [cx + Math.cos(Math.PI + k / 8 * Math.PI) * 15, cy + Math.sin(Math.PI + k / 8 * Math.PI) * 13]), 2.2, 'rgba(47,93,138,.55)');
+      Ink.brush(g, Array.from({ length: 7 }, (_, k) => [cx + Math.cos(Math.PI + (k + 1) / 8 * Math.PI) * 8, cy + Math.sin(Math.PI + (k + 1) / 8 * Math.PI) * 7]), 1.6, 'rgba(47,93,138,.35)'); } }), [12, 16]);
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(400, 330), Ink.mat(0xffffff, seaTex)); sea.rotation.x = -Math.PI / 2; sea.position.z = -100; root.add(sea);
   // 물길 세 갈래: 옅은 줄(점선) — 앞뒤 흐름이 보이게 무늬가 흐른다
   const laneTex = Ink.tex(Ink.canvas(64, 256, (g, w, h) => { for (let y = 0; y < h; y += 64) Ink.brush(g, [[w / 2, y + 6], [w / 2, y + 40]], 5, 'rgba(243,234,214,.75)'); }), [1, 8]);
   LANES.forEach(x => { const l = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 70), new THREE.MeshBasicMaterial({ map: laneTex, transparent: true })); l.rotation.x = -Math.PI / 2; l.position.set(x, 0.03, -40); root.add(l); });
@@ -6807,8 +6835,10 @@ Stages[7] = function createStage7(ctx) {
   // 양쪽 갯벌·땅(물길을 좁히는 강어귀)
   const landTex = Ink.tex(Ink.canvas(256, 256, (g, w, h) => { g.fillStyle = '#d8cfae'; g.fillRect(0, 0, w, h); const r = Ink.rnd(78);
     for (let i = 0; i < 30; i++) { const x = r() * w, y = r() * h; for (let k = 0; k < 3; k++) Ink.brush(g, [[x + k * 3, y], [x + k * 3 + 1, y - 10]], 1.6, 'rgba(95,138,74,.55)'); } }), [6, 18]);
-  for (const s of [-1, 1]) { const land = new THREE.Mesh(new THREE.PlaneGeometry(60, 200), Ink.mat(0xffffff, landTex)); land.rotation.x = -Math.PI / 2; land.position.set(s * 45, 0.05, -40); root.add(land);
-    const rim = Ink.mesh(new THREE.BoxGeometry(0.4, 0.3, 200), 0xb8a77e, null, false); rim.position.set(s * 15.2, 0.1, -40); root.add(rim); }
+  for (const s of [-1, 1]) { const land = new THREE.Mesh(new THREE.PlaneGeometry(60, 150), Ink.mat(0xffffff, landTex)); land.rotation.x = -Math.PI / 2; land.position.set(s * 45, 0.05, -20); root.add(land);
+    const rim = Ink.mesh(new THREE.BoxGeometry(0.4, 0.3, 150), 0xb8a77e, null, false); rim.position.set(s * 15.2, 0.1, -20); root.add(rim);
+    // 어귀 끝 곶: 바다로 열리는 자리
+    const cape = Ink.mesh(new THREE.ConeGeometry(9, 5, 7), 0x9fb09a, null, 0.03); cape.scale.set(1.4, 1, 1); cape.position.set(s * 22, 0, -96); root.add(cape); }
   const r = Ink.rnd(707);
   const reeds = [];
   for (let i = 0; i < (LowSpec.on ? 30 : 70); i++) { const s = i % 2 ? 1 : -1, z = 12 - r() * 90, x = s * (16 + r() * 4);
@@ -6829,7 +6859,7 @@ Stages[7] = function createStage7(ctx) {
     beaconSmoke = []; for (let i = 0; i < 3; i++) { const sm = Ink.smoke(); sm.position.set(0, 4 + i * 1.6, 0); sm.scale.setScalar(1.8 + i * 0.5); beacon.add(sm); beaconSmoke.push(sm); }
     for (const [x, z, sc] of [[-12, -64, 1.6], [13, -58, 1.2], [-4, -86, 2.2]]) { const is = Ink.mesh(new THREE.SphereGeometry(3, 10, 6), 0x9fb89a, null, 0.04); is.scale.set(sc, sc * 0.35, sc * 0.8); is.position.set(x, -0.2, z); root.add(is); const p = Ink.pine(7900 + Math.round(sc * 10)); p.position.set(x, sc * 0.9, z); p.scale.setScalar(sc * 0.7); root.add(p); } }
   // 먼 바다 섬들(안개 속) + 해
-  const bd = P2K.backdrop(root, { mountains: [['#dfe4e0', 9, -150, 300, 18, 0], ['#cbd6d3', 11, -125, 220, 12, 0]], sunX: 34, sunY: 22, clouds: 4 });
+  const bd = P2K.backdrop(root, { mountains: [['#e1e6e2', 9, -150, 320, 24, 0], ['#c6d4d0', 11, -132, 190, 15, 0], ['#a6beb4', 4, -114, 110, 9, 0]], sunX: 34, sunY: 26, clouds: 4 });
   // 기벌포 포구: 아래쪽 나무 부두 · 망루 · 신라 깃발 · 지켜보는 백성
   const port = new THREE.Group(); port.position.set(0, 0, 10); root.add(port);
   const pier = Ink.mesh(new THREE.BoxGeometry(30, 0.5, 3.4), 0x9a6a3a, null, 0.04); pier.position.set(0, 0.35, 2); port.add(pier);
@@ -6875,7 +6905,7 @@ Stages[7] = function createStage7(ctx) {
     if (!keep) { wins = 0; cpWins = 0; step = 0; restarts = 0; asked24 = false; } else { wins = cpWins; step = 3; }
     phase = 'play'; asking = false; clearT = 0; lane = 1; fx = 0; sT = 0; nextSpawn = keep ? 2.2 : 1.2; lastArrive = 0; firstT = 0; sinkT = 0; botLane = null; prevAx = 0;
     clearShips(); flag.position.set(0, 0, LINE_Z + 1.6);
-    camera.position.set(0, 30, 20); camera.lookAt(0, 0, -17);
+    camera.position.set(0, 19, 26); camera.lookAt(0, 2.6, -26);
     P2K.hideJoy(true);
     if (untap) untap(); untap = P2K.onTap((x) => { if (botLane != null) return; pickLaneAt(x); });
   }
@@ -6890,7 +6920,25 @@ Stages[7] = function createStage7(ctx) {
     // 마지막 승리: 함대를 지우지 않고 모두 돌려 달아나게, 카메라를 빼 포구까지 담은 뒤 문항
     else if (wins >= need) { step = 6; finaleT = 1.3; UI.toast('당나라 배들이 뱃머리를 돌려요!'); ships.forEach(o => { if (o.state !== 'back') { o.state = 'back'; o.t = 0; } }); captain.userData.setExpr('happy', 99); cheer = 99; }
   }
-  let cheer = 0, finaleT = 0, winPop = 0;
+  let cheer = 0, finaleT = 0, winPop = 0, vicT = 0;
+  // 승리 클로즈업: 배 위 장수가 두 팔을 번쩍 들고 활짝 웃는 둥근 한지 창(왼쪽 아래)
+  function victoryCloseup(g) {
+    if (vicT <= 0 || asking) return;
+    const u = Math.min(1, vicT / 0.35), k = 1 - Math.pow(1 - u, 3), R = 128, cx = 20 + R, cy = 560 + (1 - k) * 260, bob = Math.sin(vicT * 7) * 4;
+    g.save(); g.translate(cx, cy); g.rotate(-0.05);
+    g.beginPath(); g.arc(0, 0, R, 0, 7); g.fillStyle = '#f1e6cc'; g.fill(); g.save(); g.clip();
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + vicT * 0.3; Ink.brush(g, [[Math.cos(a) * 40, Math.sin(a) * 40], [Math.cos(a) * 140, Math.sin(a) * 140]], 6, 'rgba(231,180,60,.45)'); }
+    for (const sx of [-1, 1]) { g.save(); g.translate(sx * 46, 40 + bob); g.rotate(sx * (0.55 + Math.sin(vicT * 7) * 0.08));
+      g.fillStyle = PAL.css.red; g.strokeStyle = PAL.css.ink; g.lineWidth = 5; g.beginPath(); g.rect(-14, -96, 28, 96); g.fill(); g.stroke();
+      g.fillStyle = '#f3dcc0'; g.beginPath(); g.arc(0, -100, 14, 0, 7); g.fill(); g.stroke(); g.restore(); }
+    g.fillStyle = PAL.css.red; g.strokeStyle = PAL.css.ink; g.lineWidth = 5; g.beginPath(); g.ellipse(0, R * 0.95 + bob, R * 0.8, R * 0.62, 0, 0, 7); g.fill(); g.stroke();
+    const hy = 8 + bob; g.fillStyle = '#f3dcc0'; g.beginPath(); g.arc(0, hy, 62, 0, 7); g.fill(); g.stroke();
+    g.drawImage(Ink.faceCanvas('happy'), -64, hy - 62, 128, 128);
+    g.fillStyle = '#7a6a4a'; g.beginPath(); g.arc(0, hy - 22, 68, Math.PI, 0); g.fill(); g.stroke(); g.fillStyle = PAL.css.yellow; g.fillRect(-7, hy - 104, 14, 20);
+    g.restore();
+    g.lineWidth = 7; g.strokeStyle = PAL.css.ink; g.beginPath(); g.arc(0, 0, R, 0, 7); g.stroke(); g.restore();
+    if (u >= 1) UI.text('이겼다!', cx + R + 58, cy - R + 30, 38, { align: 'center', font: 'SongMyung', weight: 'normal', color: PAL.css.red });
+  }
   function slip(s) {
     s.state = 'pass'; s.t = 0;
     if (sinkT > 0) return;
@@ -6957,10 +7005,11 @@ Stages[7] = function createStage7(ctx) {
       g.position.set(LANES[s.l], Math.sin(t * 2 + i) * 0.1, s.z); g.userData.anim(dt, t, s.state === 'come');
     }
     if (phase === 'clear') clearT += dt;
+    if (step === 6 || phase === 'clear') vicT += dt;
     if (finaleT > 0 && !asking) { finaleT -= dt; if (finaleT <= 0) askNow(25, () => { phase = 'clear'; clearT = 0; UI.toast(''); Sfx.play('gong'); }); }
     if (winPop > 0) winPop -= dt;
     if (step === 6) { camera.position.lerp(v3.set(0, 36, 34), Math.min(1, dt * 1.6)); camera.lookAt(0, 0, -12); }
-    else { camera.position.lerp(v3.set(fx * 0.25, 30, 20), Math.min(1, dt * 2)); camera.lookAt(fx * 0.25, 0, -17); }
+    else { camera.position.lerp(v3.set(fx * 0.25, 19, 26), Math.min(1, dt * 2)); camera.lookAt(fx * 0.25, 2.6, -26); }
   }
 
   /* ---------- 화면 위: 이긴 수 · 포구 방비 · 물길 경고 ---------- */
@@ -6975,9 +7024,9 @@ Stages[7] = function createStage7(ctx) {
       g.strokeStyle = PAL.css.ink; g.lineWidth = 2.5; g.beginPath(); g.moveTo(bx + bw * 0.5, 32); g.lineTo(bx + bw * 0.5, 18); g.stroke(); g.fillStyle = '#f3ead6'; g.beginPath(); g.moveTo(bx + bw * 0.5, 18); g.lineTo(bx + bw * 0.5 + 16, 26); g.lineTo(bx + bw * 0.5, 30); g.closePath(); g.fill(); g.stroke(); g.restore(); }
     UI.text(`${wins} / ${need}`, x0 + 366, 41, 24 * (winPop > 0 ? 1.15 : 1), { align: 'right', font: 'SongMyung', weight: 'normal', color: winPop > 0 ? PAL.css.red : PAL.css.ink });
     // 포구 방비: 왼쪽 아래(알림 띠와 겹치지 않게)
-    const hy = asking ? 105 : 642; UI.panel(16, hy - 25, 140 + hpMax * 30, 50, { knot: false }); UI.text('포구 방비', 30, hy, 22, { font: 'SongMyung', weight: 'normal' });
+    const hy = asking ? 105 : 642; if (vicT <= 0 || asking) { UI.panel(16, hy - 25, 140 + hpMax * 30, 50, { knot: false }); UI.text('포구 방비', 30, hy, 22, { font: 'SongMyung', weight: 'normal' });
     for (let i = 0; i < hpMax; i++) { const x = 140 + i * 30, on = i < hp; g.save(); g.globalAlpha = on ? 1 : 0.25; g.strokeStyle = PAL.css.ink; g.lineWidth = 2.2;
-      g.beginPath(); g.moveTo(x - 6, hy + 15); g.lineTo(x - 6, hy - 13); g.stroke(); g.fillStyle = PAL.css.red; g.beginPath(); g.moveTo(x - 6, hy - 13); g.lineTo(x + 9, hy - 8); g.lineTo(x - 6, hy - 2); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+      g.beginPath(); g.moveTo(x - 6, hy + 15); g.lineTo(x - 6, hy - 13); g.stroke(); g.fillStyle = PAL.css.red; g.beginPath(); g.moveTo(x - 6, hy - 13); g.lineTo(x + 9, hy - 8); g.lineTo(x - 6, hy - 2); g.closePath(); g.fill(); g.stroke(); g.restore(); } }
     // 막는 줄 아래: 물길 세 칸(누르면 그 물길로). 다가오는 배가 있는 물길은 붉게 깜빡
     if (phase === 'play' && step >= 2 && step !== 6) {
       // 막는 줄에 가장 먼저 닿을 배의 물길 하나만 붉은 테두리(깜빡이지 않음)
@@ -6988,6 +7037,7 @@ Stages[7] = function createStage7(ctx) {
         g.beginPath(); g.moveTo(px - 70, py - 24); g.lineTo(px + 70, py - 24); g.lineTo(px + 62, py + 24); g.lineTo(px - 62, py + 24); g.closePath(); g.fill(); g.stroke(); g.restore();
         UI.text(['왼 물길', '가운데 물길', '오른 물길'][i], px, py + 1, 20, { align: 'center', font: 'SongMyung', weight: 'normal', color: i === lane ? PAL.css.red : PAL.css.ink }); });
     }
+    victoryCloseup(g);
     if (phase === 'clear') P2K.stamp(g, 640, 300, P2K.stampK(clearT), ['기벌포', '승리']);
   }
 
@@ -7124,7 +7174,20 @@ const Road = (() => {
   }
   let redrawLogo = null;
   // 1편: 뒤 받침돌 4개는 구름에 덮이고 깃발은 1~3. 2편: 구름이 걷히고 깃발은 4~7
-  function applyPart() { mists.forEach(m => { m.visible = part === 1; }); stageFlags.forEach(f => { f.obj.visible = part === 1 ? f.n <= 3 : f.n >= 4; }); }
+  function applyPart() { mists.forEach(m => { m.visible = part === 1; }); stageFlags.forEach(f => { f.obj.visible = part === 1 ? f.n <= 3 : f.n >= 4; });
+    if (part === 2 && !p2deco && window.P2K) { p2deco = makeP2deco(); root.add(p2deco); } }
+  // 2편 타이틀 장면: 서라벌로 나아가는 신라군 행렬과 앞쪽 큰 깃발
+  let p2deco = null;
+  function makeP2deco() {
+    const g = new THREE.Group(), z0 = PED_Z(0) + 1;
+    const cr = P2K.crowd({ n: LowSpec.on ? 6 : 12, robe: PAL.red, helmet: 0x7a6a4a, belt: PAL.yellow, spear: true, yaw: Math.PI });
+    for (let i = 0; i < cr.n; i++) { const z = z0 - 16 - (i >> 1) * 2.3; cr.base[i].set(roadX(z) + (i % 2 ? 0.85 : -0.85), 0, z); }
+    cr.sync(); g.add(cr.g); g.userData.cr = cr;
+    const lead = Ink.person({ robe: PAL.red, belt: PAL.yellow, hat: 'helmet', helmet: 0x7a6a4a, plume: PAL.yellow, scale: 1.3 });
+    lead.position.set(roadX(z0 - 13.5), 0, z0 - 13.5); lead.rotation.y = Math.PI; g.add(lead); g.userData.lead = lead;
+    for (const [dz, dx, col, sc] of [[-1, 8.8, PAL.red, 1.25], [-5, 10.6, PAL.yellow, 1.15], [-9, 9.4, PAL.red, 1.05]]) { const f = P2K.flag(col, sc); f.position.set(roadX(z0 + dz) + dx, 0, z0 + dz); g.add(f); }
+    return g;
+  }
   function setPart(p) { part = p; if (built) { applyPart(); if (redrawLogo) redrawLogo(); } }
   function show() { if (!built) build(); if (!root.parent) W.scene.add(root); }
   function hide() { if (root && root.parent) root.parent.remove(root); }
@@ -7236,6 +7299,8 @@ const Road = (() => {
     }
     // 카메라
     if (mode === 'title') { wantZ = PED_Z(0) + 1; logo((modeT - 1.2) / 1.4); }
+    if (p2deco) { p2deco.visible = part === 2 && mode === 'title';
+      if (p2deco.visible) { const cr = p2deco.userData.cr; for (let i = 0; i < cr.n; i++) cr.bob[i] = Math.abs(Math.sin(modeT * 5 + i * 0.9)) * 0.12; cr.sync(); p2deco.userData.lead.userData.anim(dt, 0); } }
     if (mode === 'result') {
       if (!fromCam) fromCam = { p: new THREE.Vector3(roadX(FZ + 27) + 2.5, 9.5, FZ + 27) };
       const u = Math.min(1, modeT / 2.2), e = u * u * (3 - 2 * u), to = new THREE.Vector3(roadX(FZ + 16) + 0.5, 4.4, FZ + 16);
