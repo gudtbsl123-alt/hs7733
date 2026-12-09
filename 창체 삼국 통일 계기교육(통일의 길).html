@@ -4048,7 +4048,18 @@ const GAME = { T: 0, dt: 0, paused: false, scene: null, test: QS.has('test'), ro
 window.GAME = GAME;
 const $ = s => document.querySelector(s);
 const STAGE_EL = $('#game');
-let STORE; try { STORE = window.localStorage; } catch (e) { STORE = { getItem: () => null, setItem() {}, removeItem() {} }; }
+/* 진행 기록(이름·스테이지·비석)은 브라우저에 남기지 않는다: 공용 PC에서 다음 학생에게 앞사람 기록이 보이지 않게.
+   페이지를 새로 열면 늘 처음부터. 소리·저사양 같은 기기 설정만 브라우저에 남긴다. 예전에 남은 기록은 열 때 지운다. */
+let STORE; {
+  let LS = null; try { LS = window.localStorage; LS.removeItem('tongil-road-v1'); } catch (e) { LS = null; }
+  const MEM = {};
+  const keep = k => k === 'tongil-road-v1-device';
+  STORE = {
+    getItem: k => (keep(k) && LS) ? LS.getItem(k) : (k in MEM ? MEM[k] : null),
+    setItem(k, v) { if (keep(k) && LS) LS.setItem(k, v); else MEM[k] = String(v); },
+    removeItem(k) { if (keep(k) && LS) LS.removeItem(k); else delete MEM[k]; },
+  };
+}
 const DEVICE = Logic.save.loadDevice(STORE);
 
 /* ---------- 무대 맞추기 + 세로 안내 ---------- */
