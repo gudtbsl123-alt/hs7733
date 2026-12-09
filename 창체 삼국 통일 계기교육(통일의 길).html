@@ -4748,13 +4748,13 @@ const Quiz = (() => {
   function openStep() {
     const it = cur.item, st = it.steps[cur.step];
     cur.opts = Logic.shuffledOpts(it, cur.step); cur.judge = Logic.createJudge(st.ans); cur.phase = 'ask'; cur.hintShown = false;
-    const slotMode = !!(st.slots && slotUI); cur.slotMode = slotMode;
+    const slotMode = !!(st.slots && slotUI); cur.slotMode = slotMode; if (slotMode) UI.toast('');
     const scr = UI.screen('quizScr'); scr.classList.add('on'); scr.style.pointerEvents = slotMode ? 'none' : 'auto';
     scr.style.background = slotMode ? 'transparent' : 'linear-gradient(180deg, rgba(35,32,28,0) 45%, rgba(35,32,28,.42) 100%), linear-gradient(90deg, rgba(35,32,28,0) 40%, rgba(35,32,28,.3) 100%)';
     scr.onpointerdown = () => skip();
     const hj = Ink.hanjiURL();
     // 전령 문서: 오른쪽에 핀으로 꽂힌 한지 편지(두루마리 막대 없음). 비석 다시 세우기는 위쪽 띠 + 길 위 빈 받침돌
-    const box = UI.el('div', (slotMode ? 'position:absolute;left:330px;top:14px;width:780px;padding:16px 30px 12px 34px;' : 'position:absolute;left:740px;top:84px;width:510px;padding:22px 30px 18px 34px;') +
+    const box = UI.el('div', (slotMode ? 'position:absolute;left:452px;top:12px;width:668px;padding:14px 26px 10px 30px;word-break:keep-all;text-wrap:balance;' : 'position:absolute;left:740px;top:84px;width:510px;padding:22px 30px 18px 34px;') +
       'box-sizing:border-box;pointer-events:auto;' + `background:#f1e6cc ${hj ? `url(${hj})` : ''};background-size:420px;transform:rotate(-0.6deg)`);
     const frame = document.createElement('canvas'); frame.style.cssText = 'position:absolute;left:-10px;top:-10px;pointer-events:none';
     box.appendChild(frame);
@@ -7230,7 +7230,8 @@ const Road = (() => {
       if (!fromCam) fromCam = { p: new THREE.Vector3(roadX(FZ + 27) + 2.5, 9.5, FZ + 27) };
       const u = Math.min(1, modeT / 2.2), e = u * u * (3 - 2 * u), to = new THREE.Vector3(roadX(FZ + 16) + 0.5, 4.4, FZ + 16);
       W.camera.position.lerpVectors(fromCam.p, to, e); W.camera.lookAt(roadX(FZ - 14), 3.4, FZ - 14);
-      walker.position.set(roadX(FZ + 9), 0, FZ + 9); walker.rotation.y = 0.15; walker.userData.anim(dt, 0); return;
+      // 주인공은 결과 띠에 가리지 않게 길 왼쪽 비석 앞에서 우리를 돌아본다
+      walker.position.set(roadX(FZ) - 1.3, 0, FZ); walker.rotation.y = 0.35; walker.userData.anim(dt, 0); return;
     }
     camZ += (wantZ - camZ) * Math.min(1, dt * (mode === 'title' ? 0.8 : 2.2)); if (Math.abs(wantZ - camZ) < 0.02) camZ = wantZ;
     const cam = W.camera, hz = camZ;
@@ -7450,7 +7451,7 @@ const Flow = (() => {
   let endSkip = false; document.addEventListener('pointerdown', () => { if (scr === 'stage' && stage && stage.state().phase === 'clear') endSkip = true; }, true);
   let gotoHold = false; // 점검 창구로 띄운 문항 위에 스테이지가 다른 문항을 덮지 않게
   function askWrap(no, cb) {
-    if (gotoHold) return;
+    if (gotoHold && Quiz.open) return; gotoHold = false;
     // 2편: 사건(말이 들어감·배를 막음·쉼터 도착)을 먼저 보여 주고 0.7초 뒤 전령 문서를 연다(스테이지는 그동안 asking으로 멈춰 있다)
     if (scr === 'stage' && stageNo >= 4 && !FALLBACK) { after(0.7, () => { if (scr === 'stage') askNow2(no, cb); }); return; }
     askNow2(no, cb);
