@@ -4957,6 +4957,99 @@ const STORY = {
 };
 window.STORY = STORY;
 
+/* ---------- 그 무렵 지도: 스테이지마다 세 나라 땅과 사건 장소(대략 그린 그림 지도) ----------
+   경도·위도로 대략 그린 한지 먹그림. 땅 나눔은 초등 역사 지도 수준의 대강이다(사료_출처.md 지도 항목).
+   642·648·660: 고구려(북) · 백제(서남) · 신라(동남, 한강 유역 포함)
+   668: 백제 땅은 '옛 백제 땅'(당이 관청을 둠), 고구려는 아직 있음(평양성 함락 직전)
+   675·676: 신라가 옛 백제 땅까지, 북쪽은 '옛 고구려 땅'(당이 관청을 둠). 676년 그림에는 통일 뒤 경계(대동강~원산만)를 점선으로 */
+const MAPS = (() => {
+  const VIEW = { lo0: 121, lo1: 131, la0: 33, la1: 42.6 };
+  const COAST = [[124.3, 39.9], [124.8, 39.6], [125.4, 39.4], [125.6, 38.9], [125.1, 38.6], [124.7, 38.1], [125.3, 37.8], [126.1, 37.7], [126.6, 37.4], [126.7, 37.0], [126.3, 36.8], [126.5, 36.4],
+    [126.6, 36.0], [126.7, 35.6], [126.4, 35.1], [126.3, 34.6], [126.6, 34.3], [127.2, 34.5], [127.6, 34.7], [128.1, 34.9], [128.6, 34.9], [129.0, 35.1], [129.3, 35.4], [129.5, 36.0],
+    [129.4, 36.6], [129.4, 37.1], [129.1, 37.6], [128.7, 38.1], [128.4, 38.6], [127.9, 39.1], [127.5, 39.3], [127.6, 39.8], [128.3, 40.0], [129.0, 40.5], [129.7, 41.0], [129.8, 41.7], [130.4, 42.3], [130.8, 42.6],
+    [131.5, 43.0], [131.5, 44], [120, 44], [120, 40.2], [121.0, 40.9], [121.9, 40.9], [122.2, 40.3], [121.6, 39.4], [121.2, 38.8], [122.3, 39.3], [123.2, 39.6]];
+  const SHANDONG = [[120, 37.2], [120.3, 37.6], [121.5, 37.5], [122.5, 37.3], [122.2, 36.9], [121, 36.6], [120.3, 36.1], [120, 35.6]];
+  // 나라 땅(바다로 넘쳐도 땅 모양으로 잘린다)
+  const NORTH_LINE = [[126.2, 37.9], [127.2, 38.0], [128.0, 38.2], [128.6, 38.3]];
+  const GOG = [[122.0, 44], [131.6, 44], [131.6, 38.3], ...NORTH_LINE.slice().reverse(), [123.8, 37.9], [123.8, 38.4], [120.6, 38.4], [120.6, 41.0], [122.0, 41.2]]; // 요동 반도까지
+  const BAEK = [[123.8, 37.0], [126.9, 37.0], [127.5, 36.8], [127.8, 36.2], [128.1, 35.7], [127.8, 35.2], [127.7, 34.0], [123.8, 33.9]];
+  const SILLA_OLD = [[123.8, 37.9], ...NORTH_LINE, [131.6, 38.3], [131.6, 33], [127.7, 33], [127.7, 34.0], [127.8, 35.2], [128.1, 35.7], [127.8, 36.2], [127.5, 36.8], [126.9, 37.0], [123.8, 37.0]];
+  const SILLA_NEW = [[123.8, 37.9], ...NORTH_LINE, [131.6, 38.3], [131.6, 33], [123.8, 33.9]];
+  const TANG = [[119, 44], [122.0, 44], [122.0, 41.2], [120.6, 41.0], [119, 40.5]], TANG_S = [[119, 38.2], [123.2, 38.2], [123.2, 35], [119, 35]]; // 요서 · 산둥 반도
+  const COL = { silla: 'rgba(200,64,45,.42)', baek: 'rgba(231,180,60,.5)', gog: 'rgba(95,138,74,.45)', tang: 'rgba(47,93,138,.32)', old: 'rgba(35,32,28,.16)' };
+  const DATA = {
+    1: { when: '642년 무렵', era: 'three', mark: [128.17, 35.57, '대야성'] },
+    2: { when: '642년 무렵', era: 'three', mark: [125.75, 39.02, '평양성'], cap: '고구려의 서울' },
+    3: { when: '648년 무렵', era: 'three', mark: [121.3, 37.3, '당나라로'], route: [[126.75, 37.15], [125.2, 37.35], [123.4, 37.5], [121.9, 37.4]] },
+    4: { when: '660년', era: 'three', mark: [127.12, 36.2, '황산벌'], city: [126.91, 36.28, '사비성'] },
+    5: { when: '668년', era: '668', mark: [125.75, 39.02, '평양성'] },
+    6: { when: '675년', era: '675', mark: [127.05, 37.97, '매소성'] },
+    7: { when: '676년', era: '675', mark: [126.68, 36.0, '기벌포'], border: true },
+  };
+  function draw(n, W, H) {
+    const d = DATA[n]; if (!d) return null;
+    return Ink.canvas(W, H, (g) => {
+      const kx = W / ((VIEW.lo1 - VIEW.lo0) * 0.8), ky = H / (VIEW.la1 - VIEW.la0), k = Math.min(kx, ky);
+      const ox = (W - (VIEW.lo1 - VIEW.lo0) * 0.8 * k) / 2;
+      const P = (lo, la) => [ox + (lo - VIEW.lo0) * 0.8 * k, (VIEW.la1 - la) * k];
+      const path = (pts) => { g.beginPath(); pts.forEach(([lo, la], i) => { const [x, y] = P(lo, la); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); };
+      // 바다: 옅은 쪽빛 + 물결 먹선
+      g.fillStyle = '#dfe5dc'; g.fillRect(0, 0, W, H);
+      for (let y = 18; y < H; y += 26) for (let x = (y / 26 % 2) * 18; x < W; x += 36) Ink.brush(g, Ink.curve(x, y, x + 16, y, -4, 5), 1.2, 'rgba(47,93,138,.35)');
+      // 땅
+      const land = () => { path(COAST); };
+      g.fillStyle = '#efe2c0'; land(); g.fill(); path(SHANDONG); g.fill();
+      g.beginPath(); { const [x, y] = P(126.55, 33.38); g.ellipse(x, y, 0.38 * 0.8 * k, 0.16 * k, 0, 0, 7); } g.fill();
+      g.save(); g.beginPath(); [COAST, SHANDONG].forEach(poly => poly.forEach(([lo, la], i) => { const [x, y] = P(lo, la); i ? g.lineTo(x, y) : g.moveTo(x, y); })); g.clip();
+      const wash = (poly, c) => { g.fillStyle = c; path(poly); g.fill(); };
+      const hatch = (poly) => { g.save(); path(poly); g.clip(); for (let x = -H; x < W; x += 9) Ink.brush(g, [[x, H], [x + H, 0]], 1.3, 'rgba(35,32,28,.3)'); g.restore(); };
+      wash(TANG, COL.tang); wash(TANG_S, COL.tang);
+      if (d.era === 'three') { wash(GOG, COL.gog); wash(BAEK, COL.baek); wash(SILLA_OLD, COL.silla); }
+      if (d.era === '668') { wash(GOG, COL.gog); wash(BAEK, COL.old); hatch(BAEK); wash(SILLA_OLD, COL.silla); }
+      if (d.era === '675') { wash(GOG, COL.old); hatch(GOG); wash(SILLA_NEW, COL.silla); }
+      // 나라 경계: 먹 점선
+      g.setLineDash([6, 5]); g.strokeStyle = 'rgba(35,32,28,.7)'; g.lineWidth = 2;
+      const line = (pts) => { g.beginPath(); pts.forEach(([lo, la], i) => { const [x, y] = P(lo, la); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); };
+      line(NORTH_LINE.concat([[129.5, 38.3]]).map(p => p).slice()); line([[123.8, 37.9], [126.2, 37.9]]);
+      if (d.era !== '675') line([[126.0, 37.0], [126.9, 37.0], [127.5, 36.8], [127.8, 36.2], [128.1, 35.7], [127.8, 35.2], [127.7, 34.3]]);
+      line([[122.0, 41.2], [122.0, 44]]);
+      g.setLineDash([]); g.restore();
+      // 해안선
+      g.strokeStyle = PAL.css.ink; g.lineJoin = 'round'; g.lineWidth = 3; path(COAST); g.stroke(); path(SHANDONG); g.stroke();
+      // 통일 뒤 경계(대동강~원산만)
+      if (d.border) { g.save(); g.setLineDash([10, 6]); g.strokeStyle = PAL.css.red; g.lineWidth = 4; g.beginPath(); { const [x1, y1] = P(125.2, 38.75), [x2, y2] = P(127.55, 39.2); g.moveTo(x1, y1); g.quadraticCurveTo((x1 + x2) / 2, Math.min(y1, y2) - 10, x2, y2); } g.stroke(); g.restore(); }
+      // 글자
+      const T = (txt, lo, la, size, col, font) => { const [x, y] = P(lo, la); g.font = `400 ${size}px SongMyung`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.lineWidth = 5; g.strokeStyle = 'rgba(241,230,204,.9)'; g.strokeText(txt, x, y); g.fillStyle = col || PAL.css.ink; g.fillText(txt, x, y); };
+      T('당', 121.6, 42.2, 26);
+      if (d.era === 'three') { T('고구려', 127.3, 40.7, 26); T('백제', 126.95, 35.5, 24); T('신라', 128.8, 37.45, 26); }
+      if (d.era === '668') { T('고구려', 127.3, 40.7, 26); T('옛 백제 땅', 126.95, 35.5, 17, null, '700'); T('신라', 128.8, 37.45, 26); }
+      if (d.era === '675') { T('옛 고구려 땅', 127.3, 40.7, 18, null, '700'); T('신라', 128.75, 37.35, 28); }
+      if (d.border) T('통일 뒤 경계', 126.3, 39.75, 16, PAL.css.red, '700');
+      // 서라벌(신라 서울)
+      { const [x, y] = P(129.22, 35.84); g.fillStyle = PAL.css.ink; g.beginPath(); g.arc(x, y, 4.5, 0, 7); g.fill(); T('서라벌', 129.25, 35.5, 14, null, '700'); }
+      if (d.city) { const [x, y] = P(d.city[0], d.city[1]); g.fillStyle = PAL.css.ink; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); T(d.city[2], d.city[0] - 0.85, d.city[1] - 0.05, 14, null, '700'); }
+      // 뱃길(648)
+      if (d.route) { const pts = d.route.map(([lo, la]) => P(lo, la)); g.save(); g.setLineDash([7, 6]); g.strokeStyle = PAL.css.red; g.lineWidth = 3.5; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); g.restore();
+        const [ax, ay] = pts[pts.length - 1], [bx, by] = pts[pts.length - 2], a = Math.atan2(ay - by, ax - bx); g.fillStyle = PAL.css.red; g.beginPath(); g.moveTo(ax + Math.cos(a) * 8, ay + Math.sin(a) * 8); g.lineTo(ax + Math.cos(a + 2.5) * 12, ay + Math.sin(a + 2.5) * 12); g.lineTo(ax + Math.cos(a - 2.5) * 12, ay + Math.sin(a - 2.5) * 12); g.closePath(); g.fill(); }
+      // 사건 장소: 붉은 도장 고리 + 엇갈린 창(뱃길은 고리 없이 글자만)
+      { const [lo, la, name] = d.mark, [x, y] = P(lo, la);
+        if (!d.route) { g.strokeStyle = PAL.css.red; g.lineWidth = 4; g.beginPath(); g.arc(x, y, 13, 0, 7); g.stroke(); g.fillStyle = 'rgba(200,64,45,.25)'; g.fill();
+          Ink.brush(g, [[x - 8, y - 8], [x + 8, y + 8]], 3, PAL.css.red); Ink.brush(g, [[x + 8, y - 8], [x - 8, y + 8]], 3, PAL.css.red); }
+        const tx = Math.min(W - 52, Math.max(52, x + (lo > 127.6 ? -6 : 8))), ty = y - 26;
+        g.font = '400 22px SongMyung'; const tw = g.measureText(name).width + 18;
+        g.fillStyle = PAL.css.red; g.fillRect(tx - tw / 2, ty - 15, tw, 30); g.fillStyle = '#f3ead6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, tx, ty + 1);
+        if (d.cap) T(d.cap, lo, la - 0.62, 14, null, '700'); }
+      // 방위·제목
+      { g.fillStyle = PAL.css.ink; g.beginPath(); g.moveTo(W - 22, 14); g.lineTo(W - 29, 34); g.lineTo(W - 15, 34); g.closePath(); g.fill(); g.font = '400 15px SongMyung'; g.textAlign = 'center'; g.fillText('북', W - 22, 46); }
+      g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.font = '400 20px SongMyung'; g.lineWidth = 5; g.strokeStyle = 'rgba(241,230,204,.95)'; g.strokeText(d.when, 10, H - 12); g.fillStyle = PAL.css.ink; g.fillText(d.when, 10, H - 12);
+      Ink.brush(g, [[3, 3], [W - 3, 3], [W - 3, H - 3], [3, H - 3], [3, 3]], 4);
+    });
+  }
+  return { draw, DATA };
+})();
+window.MAPS = MAPS;
+
 /* ==== 40_stage1.js ==== */
 /* =====================================================================
    1스테이지 「대야성 피난」 (642년)
@@ -7516,12 +7609,20 @@ const Flow = (() => {
     setupStage(n);
     const intro = stage.intro, begin = () => { closeAll(); scr = 'stage'; bot = null; };
     go('howto', begin);
-    const box = card('howScr', { dim: true, x: 200, y: 110, w: 880 });
-    box.appendChild(head(intro.title, 38));
-    intro.lines.forEach(l => box.appendChild(para(l, 22)));
-    box.appendChild(UI.el('div', 'margin:14px 0 4px;padding:10px 16px;background:#f3ead6;border-left:5px solid #c8402d;font:700 21px GowunBatang;line-height:1.5',
+    const mapC = MAPS.draw(n, 330, 400);
+    const box = card('howScr', { dim: true, x: mapC ? 70 : 200, y: mapC ? 70 : 110, w: mapC ? 1140 : 880 });
+    let col = box;
+    if (mapC) { // 그 무렵 지도(왼쪽) + 하는 법(오른쪽)
+      const wrap = UI.el('div', 'display:flex;gap:28px;align-items:flex-start'); box.appendChild(wrap);
+      const fig = UI.el('div', 'flex:0 0 330px'); mapC.id = 'howMap'; mapC.style.cssText = 'position:relative;display:block;width:330px;height:400px'; fig.appendChild(mapC);
+      fig.appendChild(UI.el('div', 'font:400 17px SongMyung;color:#5a4a3a;margin-top:6px;text-align:center', '그 무렵 세 나라 (대략 그린 지도)')); wrap.appendChild(fig);
+      col = UI.el('div', 'flex:1 1 auto;min-width:0'); wrap.appendChild(col);
+    }
+    col.appendChild(head(intro.title, 36));
+    intro.lines.forEach(l => col.appendChild(para(l, 21)));
+    col.appendChild(UI.el('div', 'margin:12px 0 4px;padding:10px 16px;background:#f3ead6;border-left:5px solid #c8402d;font:700 20px GowunBatang;line-height:1.5',
       Input.touch ? intro.controls.touch : intro.controls.key));
-    const row = UI.el('div', 'display:flex;justify-content:flex-end'); row.appendChild(btn('시작', begin, 'background:#c8402d;color:#f3ead6;font-size:28px')); box.appendChild(row);
+    const row = UI.el('div', 'display:flex;justify-content:flex-end'); row.appendChild(btn('시작', begin, 'background:#c8402d;color:#f3ead6;font-size:28px')); col.appendChild(row);
   }
 
   /* ---------- 스테이지 ---------- */
@@ -7709,7 +7810,7 @@ const Flow = (() => {
     timers = []; gotoHold = !!sn; Quiz.ask(no, () => { gotoHold = false; }, step || 0);
   }
   return {
-    title, botStep, store, gotoItem,
+    title, botStep, store, gotoItem, howTo, // howTo: 점검용(그 무렵 지도 화면)
     get ready() { return scr !== 'title' || inkT >= 1.8; },
     get screen() { return scr; },
     state() { return { screen: scr, stage: stageNo, steles: S ? S.steles.slice() : [], cleared: S ? S.cleared.slice() : [], wrongs: S ? S.wrong.length : 0, nick: S ? S.nick : '', owner: S ? S.owner : '', quiz: Quiz.state(), done: !!(S && S.done) }; },
