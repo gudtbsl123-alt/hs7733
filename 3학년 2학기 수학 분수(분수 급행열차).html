@@ -56,6 +56,20 @@ button:disabled{ cursor:default; }
 #bubble b.t em{ font-style:normal; padding:0 7px; border-radius:6px; background:#e2453b; color:#fff; } #bubble b.t i{ font-style:normal; margin-left:auto; color:#2a7a4a; }
 #bubble.ok{ background:#eafff0; box-shadow:0 10px 24px rgba(0,40,10,.3), inset 0 0 0 3px #5fd38a; } #bubble.ok::after{ border-top-color:#eafff0; } #bubble.ok b.t{ color:#1a7a3a; }
 #bubble.hint{ background:#fff3d6; box-shadow:0 10px 24px rgba(60,30,0,.3), inset 0 0 0 3px #ffb020; } #bubble.hint::after{ border-top-color:#fff3d6; }
+/* 힌트 창: 문제 말풍선은 그대로 두고 오른쪽에 따로 뜬다 */
+#rotateHint{ position:fixed; inset:0; z-index:999; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; background:rgba(30,18,8,.94); color:#fff3d6; font:900 22px var(--font); text-align:center; padding:24px; }
+#rotateHint.hidden{ display:none; }
+#rotateHint .ph{ width:64px; height:104px; border:6px solid #ffd27a; border-radius:14px; animation:rotph 1.8s ease-in-out infinite; }
+@keyframes rotph{ 0%,30%{ transform:rotate(0); } 60%,100%{ transform:rotate(-90deg); } }
+#rotateHint button{ font:900 18px var(--font); padding:10px 26px; border:0; border-radius:14px; background:#ffd27a; color:#3a2010; }
+body{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+#hintbox{ position:absolute; left:596px; top:66px; width:500px; padding:12px 18px 14px; border-radius:20px; z-index:19; background:#fff3d6; color:var(--ink); font:800 17px/1.55 var(--font);
+  box-shadow:0 10px 24px rgba(60,30,0,.3), inset 0 0 0 3px #ffb020; animation:pop .3s cubic-bezier(.2,1.4,.4,1); word-break:keep-all; }
+#hintbox::before{ content:''; position:absolute; left:-18px; top:26px; border:10px solid transparent; border-right:18px solid #ffb020; border-left:0; }
+#hintbox b.t{ display:block; font:900 13px var(--font); color:#a85a1a; margin-bottom:4px; }
+#hintbox .why{ display:block; color:#be123c; margin-bottom:2px; }
+#hintbox .lock{ display:block; margin-top:5px; font:900 12.5px var(--font); color:#c2410c; }
+#hintbox .cbar{ display:block; height:6px; margin-top:4px; border-radius:3px; background:rgba(0,0,0,.12); overflow:hidden; } #hintbox .cbar i{ display:block; height:100%; width:100%; background:linear-gradient(90deg,#f59e0b,#fb7185); }
 #bubble .lock{ display:block; margin-top:5px; font:900 12.5px var(--font); color:#c2410c; }
 #bubble .cbar{ display:block; height:6px; margin-top:4px; border-radius:3px; background:rgba(0,0,0,.12); overflow:hidden; } #bubble .cbar i{ display:block; height:100%; width:100%; background:linear-gradient(90deg,#f59e0b,#fb7185); }
 
@@ -207,6 +221,7 @@ input:focus-visible + .tg{ outline:3px solid #7fd0ff; outline-offset:2px; }
 </style>
 </head>
 <body>
+<div id="rotateHint" class="hidden"><div class="ph"></div><div>기기를 가로로 돌리면 더 크게 보여요</div><button id="bRotOk">이대로 할래요</button></div>
 <div id="game">
   <canvas id="cv" width="1280" height="720"></canvas>
 
@@ -215,6 +230,7 @@ input:focus-visible + .tg{ outline:3px solid #7fd0ff; outline-offset:2px; }
     <div id="hLine"></div>
     <div id="hRight"><div id="hCoin"></div><button class="ibtn" id="bRead" title="읽어 주기 (R)">🔈</button><button class="ibtn" id="bSound" title="효과음 (M)">🔊</button><button class="ibtn" id="bPause" title="멈춤 (Esc)">⏸</button></div>
     <div id="bubble" class="hidden"></div>
+    <div id="hintbox" class="hidden"></div>
     <div id="tickets" class="hidden"></div>
     <div id="panel" class="hidden"></div>
     <button class="gbtn green hidden" id="bNext">다음 ▶</button>
@@ -308,6 +324,10 @@ function fit(){
   if(Math.abs(want-PR)>.01){ PR=want; CV.width=Math.round(VW*PR); CV.height=Math.round(VH*PR); onResize.forEach(f=>f()); }
 }
 window.addEventListener('resize', fit);
+/* 세로로 든 휴대폰·태블릿: 가로로 돌리기 안내(이대로 하기 가능) */
+let ROT_OK=false; function checkRotate(){ const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0; const on=touch&&innerHeight>innerWidth&&!ROT_OK; document.getElementById('rotateHint').classList.toggle('hidden',!on); }
+window.addEventListener('resize', checkRotate); document.addEventListener('DOMContentLoaded', checkRotate);
+document.addEventListener('contextmenu', e=>e.preventDefault());
 /* 화면 좌표(창) → 무대 좌표(1280×720) */
 function toStage(e){ const r=GAME.getBoundingClientRect(); return { x:(e.clientX-r.left)/SCALE, y:(e.clientY-r.top)/SCALE }; }
 
@@ -954,7 +974,7 @@ function nextOrder(){ LN.oi++; if(LN.oi>=LN.orders.length) return endLine();
   const q=LN.orders[LN.oi]; O={ q, si:-1, tries:0, log:{ q, wrong:[], first:true }, k:LN.oi };
   RUN.log.push(O.log); renderHUD(); sfx.bell(); nextStep(); }
 function staX(){ return O?O.k*STA_GAP:0; }
-function nextStep(){ showNext(null); O.si++; const st=O.q.steps[O.si]; O.st=st; O.kind=st.kind; O.stepTries=0; O.mode='plan'; O.cool=0; O.sig='wait'; O.focus=0; O.sel=new Set(); O.choice=null; O.reveal=0; O.shakeT=0;
+function nextStep(){ showNext(null); O.si++; const st=O.q.steps[O.si]; O.st=st; O.kind=st.kind; O.stepTries=0; O.mode='plan'; O.cool=0; O.fresh=performance.now()+350; O.sig='wait'; O.focus=0; O.sel=new Set(); O.choice=null; O.reveal=0; O.shakeT=0;
   PILES=[]; CROWD=[]; YARD=[]; TR.hidden=false; TR.plate=null; TR.tag=null;
   const k=O.kind;
   if(k==='split'){ O.f={ cars:1, send:0, amount:0 }; O.fields=['cars','send'].concat(st.amount!=null?['amount']:[]); O.items=makeItems(st); }
@@ -962,7 +982,7 @@ function nextStep(){ showNext(null); O.si++; const st=O.q.steps[O.si]; O.st=st; 
   if(k==='board'){ if(st.mode==='count'){ O.f={ n:0 }; O.fields=['n']; } if(st.mode==='mixed'){ O.f={ w:0, r:0 }; O.fields=['w','r']; makeCrowd(st.crowd); } if(st.mode==='free'){ O.f={ d:1, n:0 }; O.fields=['d','n']; } }
   if(k==='sort'||k==='nums'){ O.fields=[]; O.last=null; }
   if(k==='race'||k==='pick'){ O.fields=[]; setupRace(); }
-  buildTrain(); TR.cars.forEach((c,i)=>{ c.pop=.6+i*.04; }); if(TR.cars.length) sfx.clank(); renderPanel(); renderTickets(); say(st.ask); Otr.point=true; Otr.mood='calm'; renderHUD(); }
+  buildTrain(); TR.cars.forEach((c,i)=>{ c.pop=.6+i*.04; }); if(TR.cars.length) sfx.clank(); renderPanel(); renderTickets(); hideHint(); say(st.ask); Otr.point=true; Otr.mood='calm'; renderHUD(); }
 function makeItems(st){ const out=[]; for(let i=0;i<st.N;i++){ if(st.item==='star') out.push({ t:'star', on:i<st.on }); else if(st.item==='marble') out.push({ t:'marble', i }); else out.push({ t:st.item }); } return out; }
 function makeCrowd(n){ CROWD=[]; const R=seeded(n*7+O.q.no); for(let i=0;i<n;i++){ const row=i%3, colI=Math.floor(i/3); CROWD.push({ x:staX()+300+colI*44+row*14+R()*6, y:512+row*20, col:BEAN_COLS[Math.floor(R()*8)], ph:R()*6, hat:R()<.25?['#e2453b','#2f86ff','#2fae63'][Math.floor(R()*3)]:null, gone:false }); } }
 
@@ -1056,7 +1076,7 @@ function setField(key,v){ const F=FIELD[key]; const nv=clamp(v,fv(F,'min'),fv(F,
   updPanel(); return true; }
 
 /* 조작 하나 */
-function act(a){ if(!O||paused) return; Sound.ensure();
+function act(a){ if(!O||paused) return; Sound.ensure(); if(a!=='hint'&&performance.now()<(O.fresh||0)) return;
   if(a==='hint') return useTimeout();
   if(O.mode==='done'&&a==='go'){ return advance(); }
   if(O.mode!=='plan') return;
@@ -1075,7 +1095,7 @@ function renderTickets(){ const box=$('tickets'), k=O.kind, st=O.st; box.innerHT
     b.style.animationDelay=(i*.05)+'s'; b.addEventListener('click',()=>toggleTicket(lab)); box.appendChild(b); });
   showScr('tickets',true); }
 function ticketList(){ return O.kind==='sort'?RUN.order[O.q.no+'-'+O.si]:Array.from({ length:O.st.to-O.st.from+1 },(_,i)=>O.st.from+i); }
-function toggleTicket(lab){ if(!O||O.mode!=='plan'||paused) return; Sound.ensure(); if(O.cool>0){ nudgeBubble(); return; }
+function toggleTicket(lab){ if(!O||O.mode!=='plan'||paused||performance.now()<(O.fresh||0)) return; Sound.ensure(); if(O.cool>0){ nudgeBubble(); return; }
   if(O.sel.has(lab)) O.sel.delete(lab); else O.sel.add(lab); const el=$('tickets').children[ticketList().indexOf(lab)];
   if(el) el.classList.toggle('on',O.sel.has(lab)); sfx.tick();
   if(O.kind==='nums'){ O.last=O.sel.has(lab)?lab:null; buildTrain(); }
@@ -1118,7 +1138,7 @@ function correct(){ const first=O.stepTries===0, st=O.st, last=O.si===O.q.steps.
     const pick=O.kind==='race'?'c'+st.ans:'p'+O.rt.findIndex(r=>r.tag===st.ans), b=$('panel').querySelector(`.sig[data-a="${pick}"]`); if(b) b.classList.add('pickd'); }
   if(O.kind==='split'){ const per=TR.cars[0].items.length, sent=per*st.send; O.sentTxt=st.amount!=null?`${sent}${st.unit}`:`${st.send}/${st.cars}`; }
   const msg=last?richText(O.q.exp):'좋아요! 같은 역에서 다음 일도 처리해요.';
-  say(msg,first?'🦦 정시 출발!':'🦦 다시 생각해서 성공!','ok');
+  hideHint(); say(msg,first?'🦦 정시 출발!':'🦦 다시 생각해서 성공!','ok');
   setPanelEnabled(true); $('panel').classList.add('done');
   O.last=last; if(last){ if(O.tries===0){ LN.first++; RUN.firstOrders++; } setGoLabel('다음 역'); showNext(LN.oi===LN.orders.length-1?'🏁 종착역으로 ▶':'🚂 다음 역으로 ▶'); }
   else { showNext('다음 일 ▶'); }
@@ -1126,10 +1146,10 @@ function correct(){ const first=O.stepTries===0, st=O.st, last=O.si===O.q.steps.
 function wrong(desc,why){ O.stepTries++; O.tries++; RUN.wrongN++; RUN.combo=0; O.log.first=false; O.log.wrong.push(desc);
   O.sig='stop'; O.shakeT=.6; FX.shake=.4; sfx.buzz(); Otr.mood='worry'; Otr.moodT=2.4;
   O.cool=O.stepTries===1?1.2:2.2; O.coolMax=O.cool; setPanelEnabled(false);
-  say(`${esc(why)}${richText(O.q.hint)}<span class="lock">⏳ 잠깐 생각하고 다시 해요 <i class="cbar"><i></i></i></span>`,'🦦 달수 차장의 힌트','hint');
+  showHint(`${why ? `<span class="why">${esc(why)}</span>` : ''}${richText(O.q.hint)}<span class="lock">잠깐 생각하고 다시 해요 <i class="cbar"><i></i></i></span>`, '달수 차장의 힌트');
   renderHUD(); }
 function useTimeout(){ if(!O||O.mode!=='plan'){ return; } if(LN.timeouts<=0){ toast('이 노선의 힌트를 모두 썼어요.'); return; }
-  LN.timeouts--; RUN.hints++; sfx.whistle(); say(richText(O.q.hint),'🦦 달수 차장에게 물었어요','hint'); renderPanel(); }
+  LN.timeouts--; RUN.hints++; sfx.whistle(); showHint(richText(O.q.hint), '달수 차장에게 물었어요'); renderPanel(); }
 /* 손님이 승강장에서 객차로 뛰어 탄다 */
 function boardPassengers(){ const xs=trainLayout(TR); let k=0;
   TR.cars.forEach((car,ci)=>{ const tot=car.res; car.res=0; const { rows, cols }=seatLayout(car), W=car.len-14, H=CAR_SIDE-CAR_TOP-4, cw=W/cols, ch=H/rows;
@@ -1159,8 +1179,10 @@ function endLine(){ const li=LN.li, first=LN.first, stars=first>=6?3:first>=4?2:
 /* ════════════════ 화면 글 (말풍선 · HUD) ════════════════ */
 function say(html,title,kind){ const b=$('bubble'); b.className=kind||''; b.innerHTML=(title?`<b class="t">${title}</b>`:`<b class="t">🦦 ${esc(LN.L.name)} · ${esc(O.q.sta)} <em>${O.q.diff}</em>${O.q.steps.length>1?` <i>일 ${O.si+1}/${O.q.steps.length}</i>`:''}</b>`)+(kind?html:richText(html));
   b.classList.remove('hidden'); b.style.animation='none'; void b.offsetWidth; b.style.animation=''; Otr.talkT=Math.min(3,1+String(html).length/40); }
-function hideBubble(){ showScr('bubble',false); }
-function nudgeBubble(){ const b=$('bubble'); b.style.animation='none'; void b.offsetWidth; b.style.animation='rise .25s'; }
+function hideBubble(){ showScr('bubble',false); hideHint(); }
+function showHint(html,title){ const h=$('hintbox'); h.innerHTML=`<b class="t">${title}</b>${html}`; h.style.animation='none'; void h.offsetWidth; h.style.animation=''; showScr('hintbox',true); }
+function hideHint(){ showScr('hintbox',false); }
+function nudgeBubble(){ const b=vis('hintbox')?$('hintbox'):$('bubble'); b.style.animation='none'; void b.offsetWidth; b.style.animation='rise .25s'; }
 function renderHUD(){ if(!LN){ return; } const L=LN.L;
   let dots=''; for(let i=0;i<6;i++){ dots+=`<i class="${i<LN.oi||(i===LN.oi&&O&&O.mode==='go')?'p':''}${i===LN.oi?' now':''}"></i>`; }
   $('hLine').innerHTML=`<span class="badge" style="--c:${L.col}">${L.no}</span><div><b>${esc(L.name)}</b><small>${O?esc(O.q.sta):'출발 준비'}</small></div><div class="route" style="--c:${L.col}">${dots}</div>`;
@@ -1236,7 +1258,7 @@ function closePause(){ paused=false; showScr('scrPause',false); sfx.click(); }
 function syncOpts(){ ['optSfx','optSfx2'].forEach(id=>$(id).checked=save.sfx); ['optLite','optLite2'].forEach(id=>$(id).checked=save.lite); $('bSound').textContent=save.sfx?'🔊':'🔇'; }
 function setSfx(v){ save.sfx=v; writeSave(); syncOpts(); if(v){ Sound.ensure(); sfx.click(); } }
 function setLite(v){ save.lite=v; writeSave(); PR=0; fit(); World.cache={}; Motes.init(); Birds.init(); syncOpts(); }
-function readAloud(){ const b=$('bubble'); if(!vis('bubble')) return; Speech.say(b.innerText.replace(/(\d+)\s*\n?\s*(\d+)/g,'$2분의 $1'),1); }
+function readAloud(){ const b=$('bubble'); if(!vis('bubble')) return; Speech.say((b.innerText+(vis('hintbox')?'\n'+$('hintbox').innerText:'')).replace(/(\d+)\s*\n?\s*(\d+)/g,'$2분의 $1'),1); }
 
 /* ════════════════ 그리기 ════════════════ */
 /* 캐시한 그림층을 기기 픽셀에 딱 맞춰 붙인다 (늘이거나 흐리게 하지 않아 구형 PC에서도 빠르다) */
@@ -1358,7 +1380,7 @@ function update(dt){ if(RUN&&scene!=='final'&&scene!=='title') RUN.time+=dt;
     const sk=LOCOS[TR.skin]; chugT-=dt*(0.6+Math.abs(speed)/260);
     if(chugT<=0){ chugT=.5; if(sk.shape==='steam'||sk.shape==='box') FX.puff(yardX(TR.x-camX-(sk.shape==='steam'?34:110),TRS),RAIL-130*TRS,Math.abs(speed)>60); if(Math.abs(speed)>20) sfx.chug(Math.min(1,Math.abs(speed)/600)); }
     if(O){ if(O.shakeT>0) O.shakeT-=dt;
-      if(O.cool>0){ O.cool-=dt; const bar=document.querySelector('#bubble .cbar i'); if(bar) bar.style.width=(100*O.cool/O.coolMax)+'%';
+      if(O.cool>0){ O.cool-=dt; const bar=document.querySelector('#hintbox .cbar i'); if(bar) bar.style.width=(100*O.cool/O.coolMax)+'%';
         if(O.cool<=0){ O.cool=0; O.mode='plan'; O.sig='wait'; setPanelEnabled(true); const lk=document.querySelector('#bubble .lock'); if(lk) lk.textContent='✋ 이제 다시 해 봐요!'; } } }
     [TR].concat(YARD).forEach(tr=>tr.cars.forEach(c=>{ if(c.pop>0) c.pop=Math.max(0,c.pop-dt*3); }));
     FLY.forEach(f=>{ f.t+=dt; if(f.t>=.55&&!f.done){ f.done=true; f.car.pax=Math.min(f.car.d,f.car.pax+1); sfx.hop(); } }); FLY=FLY.filter(f=>!f.done); }
@@ -1444,6 +1466,71 @@ document.addEventListener('keydown',e=>{
 /* ════════════════ 시작 ════════════════ */
 fit(); Motes.init(); showTitle(); requestAnimationFrame(frame);
 
+
+/* 세로 안내 '이대로 할래요' */
+document.getElementById('bRotOk').addEventListener('click',()=>{ ROT_OK=true; checkRotate(); }); checkRotate();
+/* 자동 점검 창구 (.claude/skills/game-verify) — 게임 진행에는 쓰지 않는다 */
+window.__test = { version: 1, stageSize: [1280, 720],
+  ui: { stage: '#game', name: '#nick', start: '#bStart', pause: '#bPause', resume: '#bResume', mute: '#bSound', rotate: '#rotateHint', rotateOk: '#bRotOk', next: '#bNext' },
+  isReady() { return scene === 'title'; },
+  quiet() {},
+  items() { return ORDERS.map((q) => ({ no: q.no, group: LINES[q.line].name, hint: q.hint, exp: q.exp, src: q.src,
+    steps: q.steps.map((st) => st.kind === 'race' ? { kind: 'pick', ask: st.ask + ` (${st.a} ○ ${st.b})`, opts: ['<', '=', '>'], ans: st.ans }
+      : st.kind === 'pick' ? { kind: 'pick', ask: st.ask, opts: st.trains.map((t) => t[0]), ans: st.ans }
+      : { kind: st.kind, ask: st.ask, ans: st.kind === 'split' ? `${st.send}/${st.cars}` + (st.amount != null ? ` ${st.amount}${st.unit}` : '') : st.kind === 'sort' ? st.hit : st.ans }) })); },
+  goto(no, step = 0) {
+    const q = ORDERS.find((o) => o.no === no); if (!q) return false;
+    ['scrTitle', 'scrHow', 'scrMap', 'scrLineEnd', 'scrGarage', 'scrPause', 'scrFinal', 'settings'].forEach((id) => showScr(id, false)); paused = false;
+    if (!RUN) newRun(); save.seenHow = true; startLine(q.line); LN.travel = null;
+    const idx = LN.orders.indexOf(q); LN.oi = idx - 1; TR.x = idx * STA_GAP + STOP_X; camX = TR.x - STOP_X; O = null; nextOrder();
+    if (step > 0) { O.si = step - 1; nextStep(); }
+    O.fresh = performance.now() + 350; return true;
+  },
+  state() {
+    const sc = scene === 'title' ? 'title' : scene === 'final' ? 'result' : 'play';
+    const ph = !O ? 'ask' : O.mode === 'done' || O.mode === 'go' ? 'ok' : O.stepTries > 0 ? 'hint' : 'ask';
+    return { scene: sc, no: O ? O.q.no : 0, step: O ? O.si : 0, phase: ph, tries: O ? O.tries : 0, cool: O ? Math.max(0, O.cool) : 0, paused, muted: !save.sfx, sub: scene };
+  },
+  targets() {
+    if (!O || (O.kind !== 'race' && O.kind !== 'pick')) return [];
+    const g = $('game').getBoundingClientRect();
+    return [...$('panel').querySelectorAll('.sig[data-a]')].map((b) => { const a = b.dataset.a; const lab = O.kind === 'race' ? a.slice(1) : O.rt[+a.slice(1)].tag; const r = b.getBoundingClientRect();
+      return { label: lab, correct: lab === O.st.ans, x: (r.left + r.width / 2 - g.left) / SCALE, y: (r.top + r.height / 2 - g.top) / SCALE }; });
+  },
+  start(nick) { $('nick').value = nick || '봇'; save.seenHow = true; startGame(); showScr('scrHow', false); },
+  /* 봇: 문항 종류마다 정답(또는 일부러 오답)을 레버·승차권·신호등으로 넣는다 */
+  answer(right) {
+    const st = O.st, k = O.kind;
+    if (k === 'race' || k === 'pick') { const opts = k === 'race' ? ['<', '=', '>'] : O.rt.map((r) => r.tag); return judgeChoice(right ? st.ans : opts.find((x) => x !== st.ans)); }
+    if (k === 'sort' || k === 'nums') { const A = k === 'sort' ? st.hit : st.ans; if (right) O.sel = new Set(A); else { const w = ticketList().find((x) => !A.includes(x)); O.sel = new Set([w != null ? w : A[0]].concat(w != null ? [] : ['?'])); } return judge(); }
+    if (right) {
+      if (k === 'split') { setField('cars', st.cars); setField('send', st.send); if (st.amount != null) setField('amount', st.amount); }
+      if (k === 'num') setField('v', st.ans);
+      if (k === 'board') { if (st.mode === 'count') setField('n', st.ans); else { const A = parseF(st.ans); if (st.mode === 'mixed') { setField('w', A.w); setField('r', A.n); } else { setField('d', A.d); setField('n', A.n); } } }
+    } else {
+      if (k === 'split') setField('cars', st.cars === 1 ? 2 : 1); if (k === 'num') setField('v', st.ans === 0 ? 1 : 0);
+      if (k === 'board') { if (st.mode === 'count') setField('n', st.ans === 0 ? 1 : 0); else if (st.mode === 'mixed') { setField('w', 0); setField('r', 0); } else { setField('d', 1); setField('n', 0); } }
+    }
+    return judge();
+  },
+  botStep(mode) {
+    showScr('scrHow', false);
+    if (scene === 'title') { this.start('봇'); return; }
+    if (scene === 'map') { startLine(RUN.res.length); return; }
+    if (scene === 'lineEnd') { const b = $('bLeOk'); if (b) b.click(); return; }
+    if (scene !== 'line') return;
+    if (paused) closePause();
+    if (LN && LN.travel) { const tv = LN.travel; LN.travel = null; TR.x = tv.to; if (tv.cam) camX = TR.x - STOP_X; tv.then && tv.then(); return; }
+    if (!O) return;
+    if (O.mode === 'done') { advance(); return; }
+    if (O.mode !== 'plan') return;
+    O.cool = 0; O.fresh = 0;
+    const seed = (O.q.no * 7 + O.si * 3 + O.tries) % 10;
+    const wrongFirst = O.stepTries === 0 && (mode === 'weak' || (mode === 'mixed' && seed < 3));
+    this.answer(!wrongFirst);
+  },
+  result() { return RUN ? { score: RUN.score, firstTry: RUN.firstOrders, wrongNote: RUN.log.filter((l) => !l.first).map((l) => l.q.no), steps: RUN.steps, wrong: RUN.wrongN } : null; }
+};
 </script>
 </body>
 </html>
