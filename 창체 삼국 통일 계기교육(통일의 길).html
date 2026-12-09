@@ -4754,7 +4754,7 @@ const Quiz = (() => {
     scr.onpointerdown = () => skip();
     const hj = Ink.hanjiURL();
     // 전령 문서: 오른쪽에 핀으로 꽂힌 한지 편지(두루마리 막대 없음). 비석 다시 세우기는 위쪽 띠 + 길 위 빈 받침돌
-    const box = UI.el('div', (slotMode ? 'position:absolute;left:452px;top:12px;width:668px;padding:14px 26px 10px 30px;word-break:keep-all;text-wrap:balance;' : 'position:absolute;left:740px;top:84px;width:510px;padding:22px 30px 18px 34px;') +
+    const box = UI.el('div', (slotMode ? 'position:absolute;left:452px;top:12px;width:668px;padding:14px 26px 10px 30px;word-break:keep-all;text-wrap:balance;' : 'position:absolute;left:740px;top:84px;width:510px;padding:22px 30px 18px 34px;word-break:keep-all;') +
       'box-sizing:border-box;pointer-events:auto;' + `background:#f1e6cc ${hj ? `url(${hj})` : ''};background-size:420px;transform:rotate(-0.6deg)`);
     const frame = document.createElement('canvas'); frame.style.cssText = 'position:absolute;left:-10px;top:-10px;pointer-events:none';
     box.appendChild(frame);
