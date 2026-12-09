@@ -4348,7 +4348,7 @@ const Ink = (() => {
   function tex(c, repeat) {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
-    t.anisotropy = 2; return t;
+    t.anisotropy = 8; return t; // 비스듬한 땅에서 붓 무늬가 흐린 얼룩으로 뭉개지지 않게
   }
   // 정해진 씨앗의 난수(그림이 판마다 같게)
   function rnd(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
@@ -6101,9 +6101,9 @@ Stages[4] = function createStage4(ctx) {
   for (const s of [-1, 1]) { const tent = Ink.mesh(new THREE.ConeGeometry(2.4, 2.8, 8), PAL.white, null, 0.04); tent.position.set(s * 16, 1.4, -3); camp.add(tent);
     const band = Ink.mesh(new THREE.CylinderGeometry(1.75, 1.95, 0.3, 8), PAL.red, null, false); band.position.set(s * 16, 0.9, -3); camp.add(band); }
   const ourFlags = [];
-  for (let i = 0; i < 6; i++) { const f = P2K.flag(i % 3 === 1 ? PAL.yellow : PAL.red, 1.1); f.position.set([-17, -1, 4.5, 9.5, 14, 19][i], 0, 5 + (i % 2) * 1.5); camp.add(f); ourFlags.push(f); }
+  for (let i = 0; i < 6; i++) { const f = P2K.flag(i % 3 === 1 ? PAL.yellow : PAL.red, 1.1); f.position.set([-17, 2.5, 6, 10, 14, 19][i], 0, 5 + (i % 2) * 1.5); camp.add(f); ourFlags.push(f); }
   // 북 망루는 왼쪽 앞: 북 치는 군사를 옆모습(3/4)으로 크게 보이게 하고, 북은 대열 쪽(+x)을 향한다
-  const tower = new THREE.Group(); tower.position.set(-6.2, 0, 7); tower.rotation.y = -Math.PI / 2; camp.add(tower);
+  const tower = new THREE.Group(); tower.position.set(-6.2, 0, 7); tower.rotation.y = -Math.PI / 2 + 0.42; camp.add(tower);
   const deck = Ink.mesh(new THREE.BoxGeometry(4.4, 0.4, 3.4), 0x8a4b2f, null, 0.04); deck.position.y = 1.6; tower.add(deck);
   for (const [x, z] of [[-1.9, -1.4], [1.9, -1.4], [-1.9, 1.4], [1.9, 1.4]]) { const p = Ink.mesh(new THREE.BoxGeometry(0.28, 1.6, 0.28), 0x6b3a22, null, false); p.position.set(x, 0.8, z); tower.add(p); }
   const drum = new THREE.Group(); drum.position.set(0, 3.1, -0.4); tower.add(drum);
@@ -6260,8 +6260,9 @@ Stages[4] = function createStage4(ctx) {
       });
       g.restore();
       if (penT > 0) penT -= 1 / 60;
-      UI.text(`${score()} / ${notes.length}`, 1240, STRIP_Y - 54, 24 * (penT > 0 ? 0.88 : 1), { align: 'right', font: 'SongMyung', weight: 'normal', color: penT > 0 ? PAL.css.blue : PAL.css.ink });
-      UI.text(`${need()}번 맞히면 나아가요`, 1240 - 90, STRIP_Y - 54, 18, { align: 'right', outline: 4 });
+      UI.panel(930, STRIP_Y - 82, 340, 40, { knot: false });
+      UI.text(`${score()} / ${notes.length}`, 1250, STRIP_Y - 62, 24 * (penT > 0 ? 0.88 : 1), { align: 'right', font: 'SongMyung', weight: 'normal', color: penT > 0 ? PAL.css.blue : PAL.css.ink });
+      UI.text(`${need()}번 맞히면 나아가요`, 1250 - 86, STRIP_Y - 62, 18, { align: 'right' });
       if (step === 'count') UI.text(now < 0.9 ? '하나' : '둘', HIT_X, STRIP_Y - 74, 40, { align: 'center', font: 'SongMyung', weight: 'normal', outline: 6 });
     }
     if (flash) UI.text(flash.txt, HIT_X, STRIP_Y - 74 - (0.5 - flash.t) * 40, 40, { align: 'center', font: 'SongMyung', weight: 'normal', color: flash.col, outline: 6 });
@@ -6321,7 +6322,7 @@ Stages[5] = function createStage5(ctx) {
     for (const x of [34, 94]) Ink.brush(g, [[x, 0], [x + 2, h]], 6, 'rgba(120,98,70,.45)');
     const r = Ink.rnd(7); for (let i = 0; i < 10; i++) { g.strokeStyle = 'rgba(120,98,70,.35)'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(r() * w, r() * h, 4, 2, 0, 0, 7); g.stroke(); } }));
   for (let z = 14; z > -DIST - 30; z -= 3) { const t = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 3.3), Ink.mat(0xffffff, rutTex)); t.rotation.x = -Math.PI / 2; t.rotation.z = -Math.atan((roadX(z - 0.5) - roadX(z + 0.5))); t.position.set(roadX(z), 0.012, z); root.add(t); }
-  const bd = P2K.backdrop(root, { mountains: [['#e1e4e6', 5, -150, 360, 56, 14], ['#c8d2d8', 3, -120, 280, 40, 6], ['#adbfc8', 7, -92, 220, 26, 1]], sun: '#e9d9b0', sunX: 20, sunY: 28 });
+  const bd = P2K.backdrop(root, { mountains: [['#e1e4e6', 5, -150, 380, 92, 8], ['#c8d2d8', 3, -125, 300, 66, 3], ['#adbfc8', 7, -98, 240, 42, 0]], sun: '#e9d9b0', sunX: 20, sunY: 40, clouds: 6 });
   // 눈 쌓인 소나무
   const r = Ink.rnd(505);
   function snowPine(seed) { const p = Ink.pine(seed); p.children.forEach((c, i) => { if (i > 0) { const cap = Ink.mesh(new THREE.ConeGeometry(0.75 - i * 0.12, 0.3, 9), 0xf6f3ea, null, false); cap.position.set(c.position.x, c.position.y + 0.22, c.position.z); p.add(cap); } }); return p; }
@@ -6452,6 +6453,7 @@ Stages[5] = function createStage5(ctx) {
     ['w-1', 'w1'].forEach(k => { cart.userData[k].rotation.x -= speed * SPEED * dt / 0.55; });
     hero.userData.anim(dt, speed); helper.userData.anim(dt, speed);
     hero.rotation.z = lean * 0.15; helper.rotation.z = lean * 0.1;
+    bd.back.position.z = cart.position.z; // 먼 산·해·구름은 수레와 함께 늘 앞쪽에
     fallen.forEach(f => { if (f.t < 1.2) { f.t += dt; f.m.position.x += f.vx * dt; f.vy -= 12 * dt; f.m.position.y = Math.max(0.3, f.m.position.y + f.vy * dt); } });
     // 눈발: 바람 쪽에서 비스듬히
     const wind = gust * gustDir, cx = cart.position.x, cz = cart.position.z;
@@ -6580,6 +6582,12 @@ Stages[6] = function createStage6(ctx) {
     for (let i = 0; i < 4; i++) { const x = (i % 2 ? 1 : -1) * (12 + rr() * 8), z = 4 + rr() * 10; const bundle = new THREE.Group(); bundle.position.set(x, 0, z); root.add(bundle);
       for (let k = 0; k < 5; k++) { const sp = Ink.mesh(new THREE.CylinderGeometry(0.05, 0.05, 3, 4), 0x7a4a2a, null, false); const a = k / 5 * 6.283; sp.position.set(Math.cos(a) * 0.3, 1.4, Math.sin(a) * 0.3); sp.rotation.set(Math.sin(a) * 0.2, 0, -Math.cos(a) * 0.2); bundle.add(sp); const tip = Ink.mesh(new THREE.ConeGeometry(0.1, 0.35, 4), 0xd8d2c0, null, false); tip.position.set(Math.cos(a) * 0.6, 2.95, Math.sin(a) * 0.6); bundle.add(tip); }
       const gm = Ink.groundMark(1.1); bundle.add(gm); } }
+  // 큰·중간 소품: 당군이 버린 막사 두 동, 짐수레, 쓰러진 깃대 더미, 소나무 무리(들판 가운데 빈 면을 나눈다)
+  { const rr = Ink.rnd(6262);
+    for (const [x, z] of [[-17, -6], [16, 2]]) { const tn = Ink.mesh(new THREE.ConeGeometry(2.6, 3.0, 8), 0xe7dcc2, null, 0.05); tn.position.set(x, 1.5, z); tn.rotation.z = 0.12; root.add(tn); const bnd = Ink.mesh(new THREE.CylinderGeometry(1.75, 2.0, 0.3, 8), PAL.blue, null, false); bnd.position.set(x, 0.9, z); root.add(bnd); const gm = Ink.groundMark(3.0); gm.position.set(x, 0.03, z); root.add(gm); }
+    for (const [x, z, ry] of [[-9, 6, 0.6], [12, -10, -0.8]]) { const ct = Ink.prop('cart'); ct.position.set(x, 0, z); ct.rotation.y = ry; ct.scale.setScalar(1.4); root.add(ct); const gm = Ink.groundMark(1.8); gm.position.set(x, 0.03, z); root.add(gm); }
+    for (const [x, z] of [[-23, -26], [23, -24]]) { for (let k = 0; k < 3; k++) { const p = Ink.pine(8100 + k + Math.round(x)); p.position.set(x + (k - 1) * 2.2, 0, z + (k % 2) * 1.8); p.scale.setScalar(1.1 + rr() * 0.4); root.add(p); } }
+    { const pile = new THREE.Group(); pile.position.set(7, 0, 9); root.add(pile); for (let k = 0; k < 5; k++) { const pl = Ink.mesh(new THREE.CylinderGeometry(0.08, 0.08, 4, 5), 0x7a4a2a, null, false); pl.rotation.set(Math.PI / 2, 0, k * 0.35 - 0.7); pl.position.y = 0.12 + k * 0.06; pile.add(pl); } const fl = P2K.flag(PAL.blue, 0.8); fl.rotation.set(0, 0.6, Math.PI / 2 - 0.1); fl.position.set(0.6, 0.3, 0.4); pile.add(fl); const gm = Ink.groundMark(1.6); pile.add(gm); } }
   // 입구 양쪽 큰 기둥 + 신라 깃발, 바닥에 흙길(입구를 가리키는 띠)
   const gatePosts = [];
   for (const s of [-1, 1]) { const a = s * OPEN; const p = Ink.mesh(new THREE.CylinderGeometry(0.24, 0.28, 2.6, 6), 0x5a3a22, null, 0.05); p.position.set(Math.sin(a) * R_FENCE, 1.3, Math.cos(a) * R_FENCE); pen.add(p);
@@ -6630,7 +6638,7 @@ Stages[6] = function createStage6(ctx) {
     if (!keepAsked) { asked = 0; restarts = 0; }
     placeHorses(asked > 0 ? marks()[asked - 1] : 0);
     pos.set(0, 0, 14); hero.position.copy(pos); hero.rotation.y = Math.PI;
-    camera.position.set(0, 22, 19); camera.lookAt(0, 0, -1);
+    camera.position.set(1.5, 16, 16); camera.lookAt(0, 0, 0);
   }
   const ang = (x, z) => Math.atan2(x - C.x, z - C.z); // 0 = 입구 쪽(+z)
   const inOpen = a => Math.abs(a) < OPEN;
@@ -6706,8 +6714,8 @@ Stages[6] = function createStage6(ctx) {
     if (phase === 'clear') clearT += dt;
     hero.userData.anim(dt, speed);
     // 카메라: 높이 비스듬히, 나와 우리가 함께 보이게
-    const fx = pos.x * 0.6, fz = pos.z * 0.6 + C.z * 0.4 + 3;
-    const want = new THREE.Vector3(fx, 22, fz + 19);
+    const fx = pos.x * 0.7, fz = pos.z * 0.68 + C.z * 0.32 + 2;
+    const want = new THREE.Vector3(fx + 1.5, 16, fz + 15);
     camera.position.lerp(want, Math.min(1, dt * 3)); camera.lookAt(fx, 0, fz - 1);
   }
 
@@ -6716,7 +6724,7 @@ Stages[6] = function createStage6(ctx) {
     const g = UI.g, x0 = P2K.titlePanel(STORY[6].title) + 16;
     P2K.incense(x0, timeLeft, total);
     const k = penned();
-    UI.panel(16, 80, 120 + n * 40, 54, { knot: false }); UI.text('거둔 말', 30, 107, 22, { font: 'SongMyung', weight: 'normal' });
+    UI.panel(16, 80, Math.max(290, 120 + n * 40), phase === 'play' && asked < 3 ? 84 : 54, { knot: false }); UI.text('거둔 말', 30, 107, 22, { font: 'SongMyung', weight: 'normal' });
     for (let i = 0; i < n; i++) { const x = 130 + i * 40, on = i < k; g.save(); g.translate(x, 108); g.globalAlpha = on ? 1 : 0.28;
       g.fillStyle = '#8a5a32'; g.strokeStyle = PAL.css.ink; g.lineWidth = 2.5;
       g.beginPath(); g.ellipse(0, 0, 13, 7, 0, 0, 7); g.fill(); g.stroke(); // 몸
@@ -6724,7 +6732,7 @@ Stages[6] = function createStage6(ctx) {
       g.lineWidth = 2.5; for (const lx of [-8, -3, 4, 9]) { g.beginPath(); g.moveTo(lx, 5); g.lineTo(lx, 14); g.stroke(); }
       g.fillStyle = PAL.css.blue; g.fillRect(-5, -8, 10, 5); g.restore(); }
     // 다음 문항까지
-    if (phase === 'play' && asked < 3) { UI.panel(16, 136, 290, 38, { knot: false }); UI.text(`${marks()[asked]}마리를 모으면 전령이 와요`, 30, 155, 18, { color: PAL.css.ink }); }
+    if (phase === 'play' && asked < 3) UI.text(`${marks()[asked]}마리를 모으면 전령이 와요`, 30, 144, 18, { color: PAL.css.red });
     if (phase === 'clear') P2K.stamp(g, 640, 300, P2K.stampK(clearT), ['매소성', '승리']);
   }
 
@@ -6837,7 +6845,7 @@ Stages[7] = function createStage7(ctx) {
   // 내 배(신라 장수의 배)
   const flag = P2K.ship({ side: 'silla', crew: 3 }); root.add(flag);
   const flagMark = Ink.groundMark(2.6); flagMark.scale.set(1, 1.8, 1); flag.add(flagMark);
-  const captain = flag.userData.crew[0]; captain.scale.setScalar(0.78);
+  const captain = flag.userData.crew[0]; captain.scale.setScalar(1.5); // 배 위 장수는 크게(투구 깃으로 구분)
   // 당나라 배(돌려 쓰기)
   const pool = [];
   for (let i = 0; i < 8; i++) { const s = P2K.ship({ side: 'tang', crew: 2 }); s.visible = false; root.add(s); pool.push({ g: s, on: false }); }
@@ -7231,8 +7239,9 @@ const Road = (() => {
       const u = Math.min(1, modeT / 2.2), e = u * u * (3 - 2 * u), to = new THREE.Vector3(roadX(FZ + 16) + 0.5, 4.4, FZ + 16);
       W.camera.position.lerpVectors(fromCam.p, to, e); W.camera.lookAt(roadX(FZ - 14), 3.4, FZ - 14);
       // 주인공은 결과 띠에 가리지 않게 길 왼쪽 비석 앞에서 우리를 돌아본다
-      walker.position.set(roadX(FZ) - 1.3, 0, FZ); walker.rotation.y = 0.35; walker.userData.anim(dt, 0); return;
+      walker.position.set(roadX(FZ + 2) - 1.5, 0, FZ + 2); walker.rotation.y = 0.35; walker.scale.setScalar(1.45); walker.userData.anim(dt, 0); return;
     }
+    walker.scale.setScalar(1);
     camZ += (wantZ - camZ) * Math.min(1, dt * (mode === 'title' ? 0.8 : 2.2)); if (Math.abs(wantZ - camZ) < 0.02) camZ = wantZ;
     const cam = W.camera, hz = camZ;
     slots.forEach((sl, i) => { sl.ring.scale.setScalar(1 + Math.sin(t * 4 + i) * 0.08); });
