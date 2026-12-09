@@ -603,6 +603,12 @@ body:has(#quiz:not(.hidden)) #btnLab { visibility: hidden; }   /* 표가 열리�
 #tHint::after { content: ""; position: absolute; left: calc(var(--b) * -1); right: calc(var(--b) * -1); bottom: calc(var(--u) * -3px); height: calc(var(--u) * 3px);
   background: repeating-linear-gradient(90deg, #f4ecd4 0 calc(var(--u) * 3px), transparent calc(var(--u) * 3px) calc(var(--u) * 6px)); }
 #tHint .ic { width: calc(var(--u) * 16px); height: calc(var(--u) * 16px); flex: 0 0 auto; color: #c19c22; }
+/* 문의 반영(2026-12): 실마리는 문제 옆 '떼는 쪽' 칸 안에 — 문제 판 위로 솟아 위쪽 표시를 가리지 않게 */
+#tStub > #tHint { position: static; width: auto; max-width: none; flex: 0 0 auto; border-bottom: var(--b) solid #101018; filter: none; box-shadow: inset 0 calc(var(--u) * -2px) 0 rgba(0,0,0,.12); animation: fadeUp .22s; }
+#tStub > #tHint::after { display: none; }
+#tStub > #tHint { padding: calc(var(--u) * 3px) calc(var(--u) * 4px) calc(var(--u) * 4px); gap: calc(var(--u) * 2px); margin: 0 calc(var(--u) * -4px); }
+#tStub > #tHint .ic { width: calc(var(--u) * 10px); height: calc(var(--u) * 10px); }
+@media (max-width: 760px), (max-height: 470px) { #tStub > #tHint { flex: 1 1 100%; } }
 @keyframes slipUp { from { transform: translateY(calc(var(--u) * 16px)); opacity: .2; } to { transform: none; opacity: 1; } }
 /* 해금 카드: 티켓보다 위 층, 화면 위쪽 가운데(누르기는 통과) */
 #unlockBox { position: absolute; left: 50%; top: calc(var(--u) * 70px); transform: translateX(-50%); pointer-events: none; display: flex; flex-direction: column; align-items: center; }
@@ -1013,10 +1019,10 @@ body.cmp:has(#drawer:not(.hidden)) .toast { max-width: max(31rem, min(70rem, cal
         <div class="lbl" id="tStubLbl"><svg class="ic"><use href="#i-bulb"/></svg>떼는 쪽</div>
         <div id="tStubIdle">틀리면 실마리 쪽지가 솟아요. 공책에 그림을 그려 묶어 보세요.</div>
         <div id="tTimer" class="hidden"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="#fff" stroke="#2a2047" stroke-width="3"/><circle id="tRing" cx="18" cy="18" r="11" fill="none" stroke="#ff9a3c" stroke-width="6" stroke-dasharray="69.1" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><span>생각하는 시간</span></div>
+        <div id="tHint" class="hidden"><svg class="ic"><use href="#i-bulb"/></svg><span id="tHintTxt"></span></div>
         <div id="tExp" class="hidden"></div>
         <button id="btnNext" class="candy c-mint hidden">연구비 받기</button>
       </div>
-      <div id="tHint" class="hidden"><svg class="ic"><use href="#i-bulb"/></svg><span id="tHintTxt"></span></div>
     </div>
   </div>
 
@@ -1105,7 +1111,7 @@ body.cmp:has(#drawer:not(.hidden)) .toast { max-width: max(31rem, min(70rem, cal
    문제 제시:  (v4.1) 공원 안 가게·기구 위에 '운영 의뢰' 쪽지(재료·페인트·운행 시간·나누어 담기) → 눌러 같은 표로 / 틀린 문제는 연구소 옆 '다시 도전'
                연구소 단추 → 아래에서 올라오는 철판 창의 '연구 과제' 점 종이 표(찍힌 머리띠·종이 결·구멍 줄·반원 홈, 몸통 = 문제, 떼는 쪽 = 결과), 한 문제 동안 표 크기 고정
    답 입력:    철판 색 단추 4개(짧은 보기는 한 줄) → 맞히면 별 16개와 '정답!'(한 번에 맞히면 '한 번에') 큰 점 글자, 보기 자리에 해설, '연구비 받기'로 표에 구멍 → 동전이 공원 위를
-               날아가는 동안 손님들이 환호 / 틀리면 그 단추에 × + 떼는 쪽 위로 실마리 쪽지가 솟고(표는 그대로) 생각 시간 고리
+               날아가는 동안 손님들이 환호 / 틀리면 그 단추에 × + 문제 옆 떼는 쪽 칸 안에 실마리 쪽지(표는 그대로) + 생각 시간 고리
    결과:       30문제를 마치면 노을에서 밤으로 + 섬 위 불꽃(공원 전경) → 카메라가 섬 앞 끝의 축제 무대(물 위 기둥 무대·깃발·전구 줄)로 다가가 세계 안 시상식
                → 3단 시상대가 차례로 솟음(가운데 '이번', 옆 '지난 최고'·'지난 기록', 단 높이 = 한 번에 맞힌 수, 앞면 홈에 점수·이름 새김) → 새 기록이면 우승컵 +
                날개 돋는 등급 배지 → 무대 둘레 손님 26명 환호 → 아래 심사위원석 세 사람(128px 점 초상)이 점수판(별 + 자기 숫자 하나)을 듦 → 붉은 마키 간판

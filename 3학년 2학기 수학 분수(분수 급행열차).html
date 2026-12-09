@@ -1489,7 +1489,7 @@ window.__test = { version: 1, stageSize: [1280, 720],
   state() {
     const sc = scene === 'title' ? 'title' : scene === 'final' ? 'result' : 'play';
     const ph = !O ? 'ask' : O.mode === 'done' || O.mode === 'go' ? 'ok' : O.stepTries > 0 ? 'hint' : 'ask';
-    return { scene: sc, no: O ? O.q.no : 0, step: O ? O.si : 0, phase: ph, tries: O ? O.tries : 0, cool: O ? Math.max(0, O.cool) : 0, paused, muted: !save.sfx, sub: scene };
+    return { scene: sc, no: O ? O.q.no : 0, step: O ? O.si : 0, phase: ph, tries: O ? O.stepTries : 0, cool: O ? Math.max(0, O.cool) : 0, paused, muted: !save.sfx, sub: scene };
   },
   targets() {
     if (!O || (O.kind !== 'race' && O.kind !== 'pick')) return [];
