@@ -133,6 +133,7 @@ button{font-family:inherit;cursor:pointer}
 @keyframes pop{0%{transform:translate(-34px,-100%) scale(.2) rotate(-8deg);opacity:0}70%{opacity:1}100%{transform:translate(-34px,-100%) scale(1) rotate(0);opacity:1}}
 .bub .ch{position:relative;flex:0 0 auto;width:64px;height:64px;filter:drop-shadow(0 5px 6px rgba(0,0,0,.35))}
 .bub .ch svg{width:100%;height:100%}
+.bub .ch.face{width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff,var(--t));border:4px solid var(--c);overflow:hidden}
 .bub.pop .ch{animation:hopIn .6s .1s cubic-bezier(.3,1.8,.5,1) both}
 @keyframes hopIn{0%{transform:translateY(14px) scale(.8)}100%{transform:translateY(0) scale(1)}}
 .bub .ch.bounce{animation:hop 1s ease-in-out infinite}
@@ -182,6 +183,7 @@ button{font-family:inherit;cursor:pointer}
   .tools{width:100%;justify-content:space-between}
   .rbtn .ic{width:40px;height:40px;font-size:18px}
   .bub .ch{width:50px;height:50px}
+  .bub .ch.face{width:60px;height:60px}
   .bub .say{font-size:15px}
   .modalCard{grid-template-columns:1fr;padding:22px}
   .floater{width:60px;height:60px}
@@ -193,7 +195,8 @@ button{font-family:inherit;cursor:pointer}
 .faceCard{background:#fffdf7;color:#2a201c;border:6px solid var(--wood);border-radius:30px;padding:20px 22px;max-width:760px;width:100%;max-height:96vh;overflow:auto;display:grid;grid-template-columns:220px 1fr;gap:20px;box-shadow:0 30px 80px rgba(0,0,0,.3);animation:pop2 .4s cubic-bezier(.25,1.6,.5,1)}
 .faceCard h2{font-size:24px;font-weight:900;margin-bottom:4px}
 .faceCard .fsub{font-size:14px;font-weight:600;color:#5f4f48;margin-bottom:12px}
-.fPrev{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.fPrev{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;position:sticky;top:0;align-self:start}
+.fPrev .bigBtn{width:100%}
 .fPrev .big{width:190px;height:190px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff,#e9f3ec);border:5px solid #2f5d4b;box-shadow:inset 0 -8px 0 rgba(0,0,0,.06)}
 .fPrev .big svg{width:100%;height:100%}
 .fPrev .bigBtn{margin-bottom:0;font-size:16px;padding:12px}
@@ -209,7 +212,7 @@ button{font-family:inherit;cursor:pointer}
 .fBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .fBtns .bigBtn{flex:1 1 140px;margin-bottom:0;font-size:16px;padding:13px}
 .bigBtn.light{background:#fff;color:#2a201c;border:2px solid #e4d8ce;box-shadow:none}
-@media (max-width:720px){.faceCard{grid-template-columns:1fr;padding:16px}.fPrev .big{width:130px;height:130px}}
+@media (max-width:720px){.faceCard{grid-template-columns:1fr;padding:16px}.fPrev{position:static}.fPrev .big{width:130px;height:130px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -268,16 +271,14 @@ button{font-family:inherit;cursor:pointer}
   <div class="faceCard">
     <div class="fPrev">
       <div class="big" id="facePrev"></div>
+      <button class="bigBtn" id="faceOk">완성! →</button>
       <button class="bigBtn light" id="faceRand">🎲 무작위로 꾸미기</button>
+      <button class="bigBtn light" id="faceChar">캐릭터 친구로 할래요</button>
     </div>
     <div>
       <h2>나만의 얼굴 만들기</h2>
       <div class="fsub">고른 얼굴이 내 말풍선에 나와요. 이 기기에 저장돼요.</div>
       <div class="fOpts" id="faceOpts"></div>
-      <div class="fBtns">
-        <button class="bigBtn light" id="faceChar">캐릭터 친구로 할래요</button>
-        <button class="bigBtn" id="faceOk">완성! →</button>
-      </div>
     </div>
   </div>
 </div>
@@ -373,7 +374,7 @@ function avatarSVG(a0){
   const blush = a.b ? BLUSH(32,68,64) : "";
   return `<svg viewBox="0 0 100 100">${back}<path d="M16 100 Q18 80 50 78 Q82 80 84 100z" fill="${cl.c}" stroke="${cl.d}" stroke-width="2"/><path d="M42 80 L50 88 L58 80" fill="${cl.t}" stroke="${cl.d}" stroke-width="1.5"/><rect x="44" y="72" width="12" height="9" rx="3" fill="${shade(sk,.92)}"/><circle cx="24" cy="56" r="5.5" fill="${sk}" stroke="${shade(sk,.85)}" stroke-width="1.5"/><circle cx="76" cy="56" r="5.5" fill="${sk}" stroke="${shade(sk,.85)}" stroke-width="1.5"/><ellipse cx="50" cy="53" rx="26" ry="27" fill="${sk}" stroke="${shade(sk,.85)}" stroke-width="2"/>${front}${blush}${eyes}${mouth}${glass}${acc}</svg>`;
 }
-function avChar(a){ const c=CLOTH[cleanAv(a).c]; return {name:"나", c:c.c, t:c.t, d:c.d, svg:avatarSVG(a)}; }
+function avChar(a){ const c=CLOTH[cleanAv(a).c]; return {name:"나", face:true, c:c.c, t:c.t, d:c.d, svg:avatarSVG(a)}; }
 function randomAv(){ const o={}; for(const k in AVK) o[k]=Math.floor(Math.random()*AVK[k]); o.b=1; return o; }
 
 /* ---------- 데이터 연결 (Firebase 또는 미리보기) ---------- */
@@ -595,7 +596,7 @@ function renderBubble(id,b,anim){
   el.className = "bub" + (anim ? " pop" : "");
   el.style.left = b.x+"%"; el.style.top = b.y+"%";
   colorize(el,c);
-  const ch = document.createElement("div"); ch.className="ch"; ch.innerHTML = c.svg;
+  const ch = document.createElement("div"); ch.className="ch"+(c.face?" face":""); ch.innerHTML = c.svg;
   const say = document.createElement("div"); say.className="say";
   const txt = document.createElement("span"); txt.className="txt"; txt.textContent = b.text;
   const nm = document.createElement("span"); nm.className="nm"; nm.textContent = b.name || "";
@@ -673,7 +674,7 @@ $("board").addEventListener("click", e=>{
   const ci = pickChar(), c = mineFace ? avChar(myAv) : CHARS[ci];
   const el = document.createElement("div");
   el.className="bub pop"; el.style.left=x+"%"; el.style.top=y+"%"; colorize(el,c); el.style.zIndex=10;
-  el.innerHTML = `<div class="ch bounce">${c.svg}</div>`;
+  el.innerHTML = `<div class="ch bounce${c.face?" face":""}">${c.svg}</div>`;
   const say = document.createElement("div"); say.className="say";
   const box = editor("", mineFace ? "내 생각을 써요" : c.name+"에게 내 생각을 말해 줘요", "붙이기");
   say.appendChild(box.wrap); el.appendChild(say);
