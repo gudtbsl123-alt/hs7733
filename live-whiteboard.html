@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>말풍선 라이브 보드</title>
+<!--
+  ==========================================================
+  ★ 선생님이 바꿀 곳은 아래 FIREBASE_CONFIG 한 곳뿐이에요 ★
+  Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹) 에 나오는 값을
+  그대로 붙여 넣으세요. databaseURL 줄이 꼭 있어야 해요.
+  비워 두면 '미리보기 모드'로 열려서, 같은 컴퓨터의
+  다른 탭끼리만 실시간으로 보여요(수업 전 연습용).
+  ==========================================================
+-->
+<script>
+const FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  databaseURL: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#fff8ef; --ink:#4a3b35; --soft:#8b7a72; --line:#eadccf; --card:#ffffff;
+  --pink:#ff9fb5; --mint:#8fdcc2; --sky:#9fd0ff; --lemon:#ffe28a; --lav:#cdb8ff;
+  --accent:#ff7f9e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer}
+.hidden{display:none!important}
+
+/* 시작 화면 */
+#home{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;
+  background:radial-gradient(circle at 20% 20%,#ffe3ea 0,transparent 40%),radial-gradient(circle at 80% 80%,#dff6ee 0,transparent 40%),var(--bg)}
+.homeCard{background:var(--card);border-radius:28px;padding:32px 28px;max-width:440px;width:100%;box-shadow:0 10px 40px rgba(120,80,60,.12);text-align:center}
+.homeCard h1{font-size:28px;margin:10px 0 6px}
+.homeCard p.sub{color:var(--soft);font-size:15px;margin-bottom:22px}
+.homeChars{display:flex;justify-content:center;gap:6px;margin-bottom:6px}
+.homeChars svg{width:52px;height:52px}
+.field{display:block;width:100%;font-size:18px;padding:14px 16px;border:2px solid var(--line);border-radius:16px;margin-bottom:10px;font-family:inherit;text-align:center;background:#fffdfb}
+.field:focus{outline:none;border-color:var(--accent)}
+.bigBtn{width:100%;font-size:18px;font-weight:700;padding:15px;border:none;border-radius:16px;background:var(--accent);color:#fff;margin-bottom:10px}
+.bigBtn.alt{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.divider{color:var(--soft);font-size:13px;margin:14px 0}
+.demoNote{margin-top:14px;font-size:13px;color:#b0662b;background:#fff3e0;border-radius:12px;padding:10px}
+.err{color:#d6455d;font-size:14px;min-height:20px;margin-bottom:6px}
+
+/* 보드 */
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#topbar{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--card);border-bottom:2px solid var(--line);z-index:5}
+#topicBox{flex:1;min-width:0}
+#topicLabel{font-size:12px;color:var(--soft);font-weight:700}
+#topicText{font-size:clamp(18px,2.6vw,30px);font-weight:800;line-height:1.25;word-break:keep-all}
+#topicInput{width:100%;font-size:clamp(18px,2.4vw,26px);font-weight:800;border:2px dashed var(--line);border-radius:12px;padding:6px 10px;font-family:inherit;color:var(--ink);background:#fffdfb}
+#topicInput:focus{outline:none;border-color:var(--accent)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;padding:8px 12px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);white-space:nowrap}
+.pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pill.danger{color:#d6455d}
+#roomCode{font-size:14px;font-weight:800;background:#fff0f4;color:var(--accent);padding:8px 12px;border-radius:12px;white-space:nowrap}
+#count{font-size:13px;color:var(--soft);white-space:nowrap}
+.tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+
+#board{position:relative;flex:1;overflow:hidden;cursor:crosshair;
+  background-image:radial-gradient(#ead9c9 1.4px,transparent 1.4px);background-size:28px 28px}
+#hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;color:var(--soft);pointer-events:none;font-size:18px}
+#hint b{display:block;font-size:24px;color:var(--ink);margin-bottom:6px}
+#lockBanner{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:999px;font-size:14px;z-index:4}
+
+/* 말풍선 */
+.bub{position:absolute;display:flex;align-items:flex-end;gap:2px;transform:translate(-30px,-100%);animation:pop .35s cubic-bezier(.3,1.6,.6,1);max-width:min(280px,70vw);z-index:2}
+.bub .ch{flex:0 0 auto;width:58px;height:58px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.08))}
+.bub .ch svg{width:100%;height:100%}
+.bub .say{position:relative;background:#fff;border:3px solid var(--c);border-radius:20px;padding:10px 13px;margin-bottom:30px;font-size:16px;line-height:1.4;font-weight:600;word-break:break-word;box-shadow:0 4px 12px rgba(120,80,60,.1);min-width:70px}
+.bub .say::before{content:"";position:absolute;left:-12px;bottom:10px;border:8px solid transparent;border-right:12px solid var(--c);border-left:0}
+.bub .say::after{content:"";position:absolute;left:-6px;bottom:12px;border:6px solid transparent;border-right:9px solid #fff;border-left:0}
+.bub .nm{display:block;font-size:11px;color:var(--soft);font-weight:700;margin-top:3px}
+.bub .x{position:absolute;top:-10px;right:-10px;width:24px;height:24px;border-radius:50%;border:none;background:#d6455d;color:#fff;font-size:14px;line-height:24px;display:none}
+.bub.canDel:hover .x,.bub.canDel.touch .x{display:block}
+.bub.mine .say{box-shadow:0 0 0 3px rgba(255,127,158,.25),0 4px 12px rgba(120,80,60,.1)}
+.bub textarea{width:180px;max-width:55vw;border:none;resize:none;font-family:inherit;font-size:16px;font-weight:600;color:var(--ink);background:transparent;line-height:1.4}
+.bub textarea:focus{outline:none}
+.bub .row{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
+.bub .row button{border:none;border-radius:10px;padding:6px 10px;font-size:14px;font-weight:700}
+.bub .ok{background:var(--c);color:var(--ink)}
+.bub .no{background:#f1ebe6;color:var(--soft)}
+.bub .left{font-size:11px;color:var(--soft);align-self:center;margin-right:auto}
+.bub .ch.bounce{animation:hop 1s ease-in-out infinite}
+@keyframes pop{0%{transform:translate(-30px,-100%) scale(.3);opacity:0}100%{transform:translate(-30px,-100%) scale(1);opacity:1}}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+
+/* QR 창 */
+#shareModal{position:fixed;inset:0;background:rgba(60,40,30,.45);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.modalCard{background:#fff;border-radius:24px;padding:26px;text-align:center;max-width:420px;width:100%}
+#qr{display:flex;justify-content:center;margin:14px 0}
+#qr img,#qr canvas{width:240px!important;height:240px!important}
+#shareLink{font-size:13px;word-break:break-all;color:var(--soft);background:#faf5f1;border-radius:10px;padding:8px;margin-bottom:10px}
+.bigCode{font-size:44px;font-weight:900;letter-spacing:6px;color:var(--accent)}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:30;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.show{opacity:1}
+
+@media (max-width:640px){
+  #topbar{flex-wrap:wrap;padding:10px}
+  .tools{width:100%;justify-content:flex-start}
+  .bub .ch{width:46px;height:46px}
+  .bub .say{font-size:15px}
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#2b2421;--ink:#f6ece6;--soft:#bfaea5;--line:#4a3f3a;--card:#352d29}
+  :root:not([data-theme="light"]) .bub .say,:root:not([data-theme="light"]) .modalCard,:root:not([data-theme="light"]) .homeCard{background:#3d3430}
+  :root:not([data-theme="light"]) .bub .say::after{border-right-color:#3d3430}
+  :root:not([data-theme="light"]) .field,:root:not([data-theme="light"]) #topicInput,:root:not([data-theme="light"]) .pill{background:#3d3430;color:var(--ink)}
+}
+</style>
+</head>
+<body>
+
+<!-- 시작 화면 -->
+<section id="home">
+  <div class="homeCard">
+    <div class="homeChars" id="homeChars"></div>
+    <h1>말풍선 라이브 보드</h1>
+    <p class="sub">화면을 누르면 친구가 나타나 내 생각을 말해 줘요</p>
+
+    <div id="studentJoin">
+      <input class="field" id="joinCode" inputmode="numeric" maxlength="4" placeholder="방 번호 4자리">
+      <input class="field" id="joinName" maxlength="10" placeholder="이름 (예: 3번 김민지)">
+      <div class="err" id="joinErr"></div>
+      <button class="bigBtn" id="joinBtn">입장하기</button>
+    </div>
+    <div class="divider">선생님이신가요?</div>
+    <button class="bigBtn alt" id="makeBtn">새 보드 만들기 (선생님)</button>
+    <div class="demoNote hidden" id="demoNote">지금은 <b>미리보기 모드</b>예요. 같은 컴퓨터의 다른 탭끼리만 실시간으로 보여요. 학생 기기와 연결하려면 파일 맨 위 FIREBASE_CONFIG에 값을 넣어 주세요.</div>
+  </div>
+</section>
+
+<!-- 보드 -->
+<section id="app" class="hidden">
+  <div id="topbar">
+    <div id="roomCode">방 <span id="roomNum"></span></div>
+    <div id="topicBox">
+      <div id="topicLabel">오늘의 주제</div>
+      <div id="topicText"></div>
+      <input id="topicInput" class="hidden" maxlength="60" placeholder="여기에 주제를 쓰세요 (예: 내가 생각하는 좋은 친구란?)">
+    </div>
+    <div class="tools">
+      <span id="count"></span>
+      <button class="pill hidden teacherOnly" id="shareBtn">📱 QR·링크</button>
+      <button class="pill hidden teacherOnly" id="nameBtn">이름 보이기</button>
+      <button class="pill hidden teacherOnly" id="lockBtn">🔓 쓰기 열림</button>
+      <button class="pill danger hidden teacherOnly" id="clearBtn">🧹 모두 지우기</button>
+    </div>
+  </div>
+  <div id="board">
+    <div id="hint"><b>빈 곳을 눌러 보세요!</b>귀여운 친구가 나타나 말풍선을 들고 있어요</div>
+    <div id="lockBanner" class="hidden">선생님이 잠시 쓰기를 멈췄어요</div>
+  </div>
+</section>
+
+<!-- QR 창 -->
+<div id="shareModal" class="hidden">
+  <div class="modalCard">
+    <div style="font-weight:800;font-size:18px">학생 입장 방법</div>
+    <div class="bigCode" id="modalCode"></div>
+    <div id="qr"></div>
+    <div id="shareLink"></div>
+    <button class="bigBtn" id="copyBtn">링크 복사</button>
+    <button class="bigBtn alt" id="closeShare">닫기</button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ---------- 오리지널 캐릭터 5종 (직접 그린 그림) ---------- */
+const CHARS = [
+  { name:"몽실 양", color:"#cdb8ff", svg:`<svg viewBox="0 0 100 100"><g fill="#fff" stroke="#b9a6e8" stroke-width="2.5"><circle cx="30" cy="40" r="16"/><circle cx="50" cy="32" r="18"/><circle cx="70" cy="40" r="16"/><circle cx="26" cy="60" r="15"/><circle cx="74" cy="60" r="15"/><circle cx="50" cy="66" r="24"/></g><ellipse cx="50" cy="58" rx="19" ry="17" fill="#f3e9ff"/><circle cx="43" cy="56" r="3" fill="#4a3b35"/><circle cx="57" cy="56" r="3" fill="#4a3b35"/><path d="M46 63 Q50 67 54 63" stroke="#4a3b35" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="37" cy="62" rx="4" ry="2.5" fill="#ffb8c9"/><ellipse cx="63" cy="62" rx="4" ry="2.5" fill="#ffb8c9"/></svg>` },
+  { name:"귤냥이", color:"#ffc37a", svg:`<svg viewBox="0 0 100 100"><path d="M50 14 q8 -8 16 -4 q-6 8 -16 8z" fill="#7cc576"/><path d="M50 18 v8" stroke="#6a9a4a" stroke-width="3"/><path d="M24 34 L30 16 L40 30z M76 34 L70 16 L60 30z" fill="#ffa94d"/><circle cx="50" cy="56" r="32" fill="#ffb25c"/><g stroke="#f39a3a" stroke-width="2" fill="none" opacity=".6"><path d="M28 50 q22 -10 44 0"/></g><circle cx="40" cy="56" r="3.4" fill="#4a3b35"/><circle cx="60" cy="56" r="3.4" fill="#4a3b35"/><path d="M45 64 q5 4 5 0 q0 4 5 0" stroke="#4a3b35" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="33" cy="64" rx="4.5" ry="2.8" fill="#ff8aa0" opacity=".7"/><ellipse cx="67" cy="64" rx="4.5" ry="2.8" fill="#ff8aa0" opacity=".7"/></svg>` },
+  { name:"콩콩이", color:"#8fdcc2", svg:`<svg viewBox="0 0 100 100"><path d="M50 22 q-4 -12 -14 -12 q2 10 14 12z M50 22 q4 -12 14 -12 q-2 10 -14 12z" fill="#7bd17d"/><ellipse cx="50" cy="58" rx="28" ry="32" fill="#a8e6a1"/><ellipse cx="50" cy="66" rx="17" ry="17" fill="#d4f5cf"/><circle cx="41" cy="52" r="3.2" fill="#4a3b35"/><circle cx="59" cy="52" r="3.2" fill="#4a3b35"/><ellipse cx="50" cy="60" rx="4" ry="3" fill="#4a3b35"/><ellipse cx="34" cy="60" rx="4" ry="2.5" fill="#ff9fb5" opacity=".7"/><ellipse cx="66" cy="60" rx="4" ry="2.5" fill="#ff9fb5" opacity=".7"/></svg>` },
+  { name:"펭동이", color:"#9fd0ff", svg:`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="56" rx="30" ry="33" fill="#5b7fb8"/><ellipse cx="50" cy="62" rx="21" ry="24" fill="#fff"/><path d="M22 58 q-8 10 -2 18 q6 -4 6 -12z M78 58 q8 10 2 18 q-6 -4 -6 -12z" fill="#4d6fa6"/><circle cx="42" cy="50" r="3.2" fill="#4a3b35"/><circle cx="58" cy="50" r="3.2" fill="#4a3b35"/><path d="M45 57 L55 57 L50 63z" fill="#ffb347"/><ellipse cx="36" cy="60" rx="4" ry="2.5" fill="#ff9fb5" opacity=".8"/><ellipse cx="64" cy="60" rx="4" ry="2.5" fill="#ff9fb5" opacity=".8"/><path d="M40 89 h8 M52 89 h8" stroke="#ffb347" stroke-width="5" stroke-linecap="round"/></svg>` },
+  { name:"도토링", color:"#ffe28a", svg:`<svg viewBox="0 0 100 100"><path d="M20 42 q30 -30 60 0 q-30 8 -60 0z" fill="#9a6a45"/><path d="M50 14 v8" stroke="#7a5236" stroke-width="4" stroke-linecap="round"/><g stroke="#7a5236" stroke-width="1.5" opacity=".5"><path d="M30 36 l6 -6 M42 32 l6 -6 M54 32 l6 -6 M66 36 l4 -4"/></g><path d="M24 44 q0 44 26 46 q26 -2 26 -46z" fill="#e8b17a"/><circle cx="41" cy="60" r="3.2" fill="#4a3b35"/><circle cx="59" cy="60" r="3.2" fill="#4a3b35"/><path d="M45 68 Q50 72 55 68" stroke="#4a3b35" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="67" rx="4" ry="2.5" fill="#ff8aa0" opacity=".7"/><ellipse cx="66" cy="67" rx="4" ry="2.5" fill="#ff8aa0" opacity=".7"/></svg>` }
+];
+
+/* ---------- 데이터 연결 (Firebase 또는 미리보기) ---------- */
+const DEMO = !FIREBASE_CONFIG.databaseURL;
+let store;
+if(!DEMO){
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const db = firebase.database();
+  store = {
+    exists: async code => (await db.ref("rooms/"+code+"/created").get()).exists(),
+    create: code => db.ref("rooms/"+code).set({created:Date.now(),topic:"",locked:false,showNames:false}),
+    setMeta: (code,k,v) => db.ref("rooms/"+code+"/"+k).set(v),
+    add: (code,b) => db.ref("rooms/"+code+"/bubbles").push(b),
+    remove: (code,id) => db.ref("rooms/"+code+"/bubbles/"+id).remove(),
+    clear: code => db.ref("rooms/"+code+"/bubbles").remove(),
+    watch(code, h){
+      const r = db.ref("rooms/"+code);
+      ["topic","locked","showNames"].forEach(k=> r.child(k).on("value",s=>h.meta(k,s.val())));
+      const b = r.child("bubbles");
+      b.on("child_added",s=>h.added(s.key,s.val()));
+      b.on("child_removed",s=>h.removed(s.key));
+    }
+  };
+} else {
+  // 미리보기: 같은 브라우저 탭끼리 localStorage로 공유
+  const K = c => "lwb_"+c;
+  const load = c => JSON.parse(localStorage.getItem(K(c))||"null");
+  const save = (c,v) => { localStorage.setItem(K(c),JSON.stringify(v)); bc.postMessage(c); };
+  const bc = new BroadcastChannel("lwb");
+  let watcher = null;
+  const emit = () => { if(!watcher) return; const d = load(watcher.code)||{bubbles:{}}; watcher.sync(d); };
+  bc.onmessage = emit; window.addEventListener("storage",emit);
+  store = {
+    exists: async c => !!load(c),
+    create: async c => save(c,{created:Date.now(),topic:"",locked:false,showNames:false,bubbles:{}}),
+    setMeta: async (c,k,v) => { const d=load(c); d[k]=v; save(c,d); emit(); },
+    add: async (c,b) => { const d=load(c); d.bubbles=d.bubbles||{}; d.bubbles["b"+Date.now()+Math.random().toString(36).slice(2,6)]=b; save(c,d); emit(); },
+    remove: async (c,id) => { const d=load(c); delete d.bubbles[id]; save(c,d); emit(); },
+    clear: async c => { const d=load(c); d.bubbles={}; save(c,d); emit(); },
+    watch(code,h){
+      const seen = new Set();
+      watcher = {code, sync(d){
+        ["topic","locked","showNames"].forEach(k=>h.meta(k,d[k]));
+        const now = new Set(Object.keys(d.bubbles||{}));
+        now.forEach(id=>{ if(!seen.has(id)){ seen.add(id); h.added(id,d.bubbles[id]); } });
+        [...seen].forEach(id=>{ if(!now.has(id)){ seen.delete(id); h.removed(id); } });
+      }};
+      emit();
+    }
+  };
+}
+
+/* ---------- 공통 ---------- */
+const $ = id => document.getElementById(id);
+const myId = localStorage.getItem("lwb_me") || (()=>{ const v="u"+Math.random().toString(36).slice(2,10); localStorage.setItem("lwb_me",v); return v; })();
+let role = null, room = null, myName = "", locked = false, showNames = false, total = 0;
+const bubbles = {};
+
+function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show"),1800); }
+function pickChar(){ return Math.floor(Math.random()*CHARS.length); }
+
+CHARS.forEach(c=>{ const s=document.createElement("span"); s.innerHTML=c.svg; $("homeChars").appendChild(s); });
+if(DEMO) $("demoNote").classList.remove("hidden");
+
+/* 링크로 들어온 학생: 방 번호 자동 입력 */
+const params = new URLSearchParams(location.search);
+if(params.get("room")){ $("joinCode").value = params.get("room").replace(/\D/g,"").slice(0,4); $("joinName").focus(); }
+
+/* 학생 입장 */
+$("joinBtn").onclick = async ()=>{
+  const code = $("joinCode").value.trim(), name = $("joinName").value.trim();
+  if(!/^\d{4}$/.test(code)) return $("joinErr").textContent="방 번호 4자리를 써 주세요";
+  if(!name) return $("joinErr").textContent="이름을 써 주세요";
+  $("joinErr").textContent="확인 중…";
+  try{
+    if(!(await store.exists(code))) return $("joinErr").textContent="그런 방이 없어요. 번호를 다시 확인해요";
+  }catch(e){ return $("joinErr").textContent="연결이 안 돼요. 인터넷을 확인해요"; }
+  myName = name; localStorage.setItem("lwb_name",name);
+  start("student", code);
+};
+$("joinName").value = localStorage.getItem("lwb_name")||"";
+$("joinName").addEventListener("keydown",e=>{ if(e.key==="Enter") $("joinBtn").click(); });
+
+/* 교사: 새 방 */
+$("makeBtn").onclick = async ()=>{
+  try{
+    let code;
+    for(let i=0;i<20;i++){ code = String(1000+Math.floor(Math.random()*9000)); if(!(await store.exists(code))) break; }
+    await store.create(code);
+    myName = "선생님";
+    localStorage.setItem("lwb_teacher_"+code,"1");
+    start("teacher", code);
+  }catch(e){ toast("연결이 안 돼요. Firebase 설정을 확인해 주세요"); }
+};
+
+function start(r, code){
+  role = r; room = code;
+  $("home").classList.add("hidden"); $("app").classList.remove("hidden");
+  $("roomNum").textContent = code;
+  if(role==="teacher"){
+    document.querySelectorAll(".teacherOnly").forEach(e=>e.classList.remove("hidden"));
+    $("topicText").classList.add("hidden"); $("topicInput").classList.remove("hidden");
+    history.replaceState(null,"",location.pathname+"?room="+code+"&t=1");
+    openShare();
+  }
+  store.watch(code,{
+    meta(k,v){
+      if(k==="topic"){ $("topicText").textContent = v || "선생님이 주제를 쓰는 중이에요…"; if(document.activeElement!==$("topicInput")) $("topicInput").value = v||""; }
+      if(k==="locked"){ locked=!!v; $("lockBanner").classList.toggle("hidden",!(locked&&role==="student")); $("lockBtn").textContent = locked?"🔒 쓰기 멈춤":"🔓 쓰기 열림"; $("lockBtn").classList.toggle("on",locked); }
+      if(k==="showNames"){ showNames=!!v; $("nameBtn").classList.toggle("on",showNames); $("nameBtn").textContent = showNames?"이름 숨기기":"이름 보이기"; document.querySelectorAll(".bub .nm").forEach(n=>n.classList.toggle("hidden",!showNames && role!=="teacher")); }
+    },
+    added(id,b){ renderBubble(id,b); },
+    removed(id){ if(bubbles[id]){ bubbles[id].remove(); delete bubbles[id]; total--; updCount(); } }
+  });
+}
+
+/* 교사가 링크(?room=&t=1)로 다시 열었을 때 바로 교사 화면 */
+if(params.get("room") && params.get("t")==="1" && localStorage.getItem("lwb_teacher_"+params.get("room"))){
+  store.exists(params.get("room")).then(ok=>{ if(ok){ myName="선생님"; start("teacher",params.get("room")); } });
+}
+
+function updCount(){ $("count").textContent = "말풍선 "+total+"개"; $("hint").classList.toggle("hidden", total>0); }
+
+/* 주제 입력 */
+let topicTimer;
+$("topicInput").addEventListener("input",()=>{ clearTimeout(topicTimer); topicTimer=setTimeout(()=>store.setMeta(room,"topic",$("topicInput").value.trim()),400); });
+
+/* 버튼들 */
+$("lockBtn").onclick = ()=> store.setMeta(room,"locked",!locked);
+$("nameBtn").onclick = ()=> store.setMeta(room,"showNames",!showNames);
+$("clearBtn").onclick = ()=>{ if(confirm("말풍선을 모두 지울까요? 되돌릴 수 없어요.")) store.clear(room); };
+$("shareBtn").onclick = openShare;
+$("closeShare").onclick = ()=> $("shareModal").classList.add("hidden");
+function studentLink(){ return location.origin + location.pathname + "?room=" + room; }
+function openShare(){
+  $("modalCode").textContent = room;
+  const link = studentLink();
+  $("shareLink").textContent = location.protocol==="file:" ? "파일을 바로 연 상태라 링크가 학생 기기에서 열리지 않아요. 깃허브 사이트에 올린 뒤 열면 링크와 QR이 생겨요." : link;
+  $("qr").innerHTML="";
+  if(location.protocol!=="file:" && window.QRCode) new QRCode($("qr"),{text:link,width:240,height:240});
+  $("shareModal").classList.remove("hidden");
+}
+$("copyBtn").onclick = ()=>{ navigator.clipboard.writeText(studentLink()).then(()=>toast("링크를 복사했어요")); };
+
+/* ---------- 말풍선 그리기 ---------- */
+function renderBubble(id,b){
+  if(!b || bubbles[id]) return;
+  const c = CHARS[b.char % CHARS.length];
+  const el = document.createElement("div");
+  el.className = "bub";
+  el.style.left = b.x+"%"; el.style.top = b.y+"%";
+  el.style.setProperty("--c", c.color);
+  const ch = document.createElement("div"); ch.className="ch"; ch.innerHTML = c.svg;
+  const say = document.createElement("div"); say.className="say";
+  const txt = document.createElement("span"); txt.textContent = b.text;
+  const nm = document.createElement("span"); nm.className="nm"; nm.textContent = b.name || "";
+  if(!showNames && role!=="teacher") nm.classList.add("hidden");
+  say.append(txt, nm);
+  const mine = b.owner === myId;
+  if(mine) el.classList.add("mine");
+  if(role==="teacher" || mine){
+    el.classList.add("canDel");
+    const x = document.createElement("button"); x.className="x"; x.textContent="×"; x.title="지우기";
+    x.onclick = e=>{ e.stopPropagation(); store.remove(room,id); };
+    say.appendChild(x);
+    el.addEventListener("click",e=>{ e.stopPropagation(); el.classList.toggle("touch"); });
+  } else el.addEventListener("click",e=>e.stopPropagation());
+  el.append(ch, say);
+  $("board").appendChild(el);
+  bubbles[id] = el; total++; updCount();
+}
+
+/* ---------- 빈 곳 누르면 새 말풍선 ---------- */
+let draft = null;
+$("board").addEventListener("click", e=>{
+  if(!room) return;
+  if(draft){ closeDraft(); return; }
+  if(locked && role!=="teacher"){ toast("선생님이 쓰기를 멈췄어요"); return; }
+  const r = $("board").getBoundingClientRect();
+  let x = (e.clientX - r.left)/r.width*100, y = (e.clientY - r.top)/r.height*100;
+  x = Math.min(Math.max(x,3),78); y = Math.min(Math.max(y,22),97);
+  const ci = pickChar(), c = CHARS[ci];
+  const el = document.createElement("div");
+  el.className="bub"; el.style.left=x+"%"; el.style.top=y+"%"; el.style.setProperty("--c",c.color); el.style.zIndex=10;
+  el.innerHTML = `<div class="ch bounce">${c.svg}</div>`;
+  const say = document.createElement("div"); say.className="say";
+  const ta = document.createElement("textarea"); ta.rows=3; ta.maxLength=80; ta.placeholder=c.name+"가 들고 있을 말을 써요";
+  const row = document.createElement("div"); row.className="row";
+  const left = document.createElement("span"); left.className="left"; left.textContent="0/80";
+  const no = document.createElement("button"); no.className="no"; no.textContent="취소";
+  const ok = document.createElement("button"); ok.className="ok"; ok.textContent="붙이기";
+  row.append(left,no,ok); say.append(ta,row); el.appendChild(say);
+  el.addEventListener("click",ev=>ev.stopPropagation());
+  $("board").appendChild(el);
+  draft = el; ta.focus();
+  ta.addEventListener("input",()=> left.textContent = ta.value.length+"/80");
+  ta.addEventListener("keydown",ev=>{ if(ev.key==="Enter" && !ev.shiftKey && !ev.isComposing){ ev.preventDefault(); ok.click(); } if(ev.key==="Escape") closeDraft(); });
+  no.onclick = closeDraft;
+  ok.onclick = async ()=>{
+    const text = ta.value.trim();
+    if(!text){ ta.focus(); return; }
+    ok.disabled = true;
+    try{
+      await store.add(room,{x:Math.round(x*10)/10,y:Math.round(y*10)/10,text,char:ci,name:myName,owner:myId,ts:Date.now()});
+      closeDraft();
+    }catch(err){ ok.disabled=false; toast("올리지 못했어요. 다시 눌러 주세요"); }
+  };
+});
+function closeDraft(){ if(draft){ draft.remove(); draft=null; } }
+</script>
+</body>
+</html>
