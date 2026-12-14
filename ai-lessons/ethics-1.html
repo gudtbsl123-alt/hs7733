@@ -519,10 +519,10 @@ canvas.cf{position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:60;p
 @keyframes lvp{0%{box-shadow:0 0 0 0 rgba(240,68,90,.6)}100%{box-shadow:0 0 0 22px rgba(240,68,90,0)}}
 .nw h2{font-size:76px;font-weight:700;letter-spacing:-.03em;line-height:1.2;margin-top:26px}
 .nw h2 u{color:var(--a1)}
-.nw .hd{margin-top:40px;background:var(--bg2);border:3px solid var(--ln);border-left:14px solid var(--a1);border-radius:20px;padding:26px 40px 30px;animation:nwin .8s .2s both}
+.nw .nhd{margin-top:40px;background:var(--bg2);border:3px solid var(--ln);border-left:14px solid var(--a1);border-radius:20px;padding:26px 40px 30px;animation:nwin .8s .2s both}
 @keyframes nwin{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
-.nw .src{font-size:34px;font-weight:700;color:var(--a1)}
-.nw .hl{font-size:44px;font-weight:600;line-height:1.38;letter-spacing:-.02em;margin-top:10px;color:var(--ink)}
+.nw .nsrc{font-size:34px;font-weight:700;color:var(--a1)}
+.nw .nhl{font-size:44px;font-weight:600;line-height:1.38;letter-spacing:-.02em;margin-top:10px;color:var(--ink)}
 .nw .pb{margin-top:auto;align-self:flex-start;display:flex;align-items:center;gap:28px;background:var(--a1);color:#fff;text-decoration:none;font-size:58px;font-weight:700;padding:30px 66px 30px 50px;border-radius:999px;box-shadow:0 14px 34px rgba(47,107,255,.35);animation:pbp 2.2s ease-in-out infinite}
 .nw .pb i{display:block;width:0;height:0;border-left:42px solid #fff;border-top:26px solid transparent;border-bottom:26px solid transparent}
 .nw .pb:hover{background:var(--a1d)}
@@ -580,7 +580,7 @@ function R(s){
   case 'tfly':return [`<div class="tf m-${s.mode||'send'}"><div class="l"><div class="chip">${esc(s.kick||'눈으로 봐요')}</div><h2>${rich(s.title)}</h2><div class="bx"><div class="wh">${esc(s.who||'나')}</div><div class="tx"></div></div><div${S('cap')}>${rich(s.cap)}</div></div><div class="r">${PH(s.img)}${s.stamp?`<div class="stp">${esc(s.stamp)}</div>`:''}</div></div>`,n];
   case 'scan':return [`<div class="sc"><div class="l"><div class="chip">${esc(s.kick||'살펴봐요')}</div><h2>${rich(s.title)}</h2><ol class="fl">${s.spots.map(p=>`<li${S()}>${esc(p.t)}</li>`).join('')}</ol>${s.cap?`<div${S('cap')}>${rich(s.cap)}</div>`:''}</div><div class="r" style="aspect-ratio:${s.ar||'1'}">${PH(s.img)}<i class="ln"></i>${s.spots.map((p,i)=>`<b class="sp" data-i="${i+1}" style="left:${p.x}%;top:${p.y}%"><em>${i+1}</em></b>`).join('')}</div></div>`,n];
   case 'fake':return [`<div class="fk"><div class="l"><div class="chip">${esc(s.kick||'진짜일까?')}</div><h2>${rich(s.title)}</h2>${s.q?`<div class="q">${rich(s.q)}</div>`:''}<div${S('cap')}>${rich(s.cap)}</div></div><div class="r"><figure class="ph gx"><img src="${IM[s.img]||''}" alt=""><img class="g1" src="${IM[s.img]||''}" alt=""><img class="g2" src="${IM[s.img]||''}" alt=""><i class="scl"></i></figure><div class="stp">${esc(s.stamp||'가짜')}</div></div></div>`,n];
-  case 'news':return [`<div class="nw"><div class="l"><div class="chip"><i class="lv"></i>${esc(s.kick||'뉴스로 만나요')}</div><h2>${rich(s.title)}</h2><div class="hd"><div class="src">${esc(s.src)}</div><div class="hl">${esc(s.hl)}</div></div><a class="pb ia nvl" href="${esc(s.url)}" data-vid="${esc(s.vid||'')}" target="_blank" rel="noopener"><i></i>${esc(s.btn||'영상 보기')}</a></div><a class="r ia nvl" href="${esc(s.url)}" data-vid="${esc(s.vid||'')}" target="_blank" rel="noopener">${PH(s.img)}<span class="pl"></span></a></div>`,0];
+  case 'news':return [`<div class="nw"><div class="l"><div class="chip"><i class="lv"></i>${esc(s.kick||'뉴스로 만나요')}</div><h2>${rich(s.title)}</h2><div class="nhd"><div class="nsrc">${esc(s.src)}</div><div class="nhl">${esc(s.hl)}</div></div><a class="pb ia nvl" href="${esc(s.url)}" data-vid="${esc(s.vid||'')}" target="_blank" rel="noopener"><i></i>${esc(s.btn||'영상 보기')}</a></div><a class="r ia nvl" href="${esc(s.url)}" data-vid="${esc(s.vid||'')}" target="_blank" rel="noopener">${PH(s.img)}<span class="pl"></span></a></div>`,0];
   case 'ox':return [`<div class="oxq"><div class="qn">OX 퀴즈 ${s.n}</div><div class="q">${rich(s.q)}</div><div class="btns"><div class="o">O</div><div class="x">X</div></div></div>`,0];
   case 'oxa':return [`<div class="ob"><div class="mk ${s.a}">${s.a}</div><div><div class="qq">OX 퀴즈 ${s.n} 정답</div><div class="q">${esc(s.q)}</div><div class="why">${rich(s.why)}</div></div></div>`,0];
   case 'sum':return [`<div class="in"><h2 class="t">${rich(s.title||'오늘 배운 내용')}</h2><div class="sum">${s.lines.map(l=>`<div${S()}>${rich(l)}</div>`).join('')}</div></div>`,n];
