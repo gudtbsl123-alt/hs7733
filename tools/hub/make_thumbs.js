@@ -67,7 +67,7 @@ const PREP = {
   ready: async page => { await page.waitForFunction(() => window.__test && __test.isReady(), null, { timeout: 120000 }); await page.waitForTimeout(8000); },   // 분수 서킷: GAME을 밖에 두지 않아 점검 창구로 준비를 확인하고 타이틀 연출을 기다린다
   skipop: async page => { await page.waitForFunction(() => window.__test && __test.isReady(), null, { timeout: 60000 }); await page.mouse.click(640, 360); },   // 모두의 백화점: 영화식 오프닝을 건너뛰고 셔터 내린 타이틀을 찍는다
   cubeshow: async page => { await page.waitForFunction(() => window.__test && __test.isReady(), null, { timeout: 120000 }); await page.evaluate(() => { for (let i = 0; i < 140; i++) stepTitle(0.05); }); await page.waitForTimeout(2000); },   // 굴려라 큐브 쇼: 큐브가 여섯 글자를 다 찍을 때까지 타이틀을 감아 둔다
-  /* 쑥쑥 행복시: 점검 봇으로 큰 도시(3단계)까지 키운 지도 장면 */
+  /* 쑥쑥 행복 도시 키우기: 점검 봇으로 큰 도시(3단계)까지 키운 지도 장면 */
   happycity: async page => { await page.waitForFunction(() => window.__test && __test.isReady(), null, { timeout: 120000 }); await page.evaluate(() => { __test.quiet(); let g = 0; while (!(__test.gs.stage >= 3 && !__test.state().meeting) && g++ < 2000) __test.botStep('perfect'); }); await page.waitForTimeout(9000); },
   gametime: async page => { await page.waitForFunction(() => window.GAME && GAME.T > 4, null, { timeout: 120000 }); },
 };
