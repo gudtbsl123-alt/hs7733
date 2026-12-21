@@ -212,6 +212,7 @@ h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--mutagen
   .fresh-row .card:nth-child(4){display:flex}
 }
 .badge.new{background:var(--magenta)}
+.card-teach{margin:2px 0 6px;align-self:flex-start;padding:3px 10px;border-radius:8px;background:var(--yellow);box-shadow:inset 0 0 0 2px var(--ink);font-size:12.5px;font-weight:800;line-height:1.35}
 
 /* ── 인기 게임 TOP 5: 게임을 연 횟수(바깥 카운터) 순위. 숫자를 못 받았거나 너무 적으면 칸째 숨긴다 ── */
 .top{position:relative;z-index:1;background:var(--yellow);padding:34px 24px 40px;box-shadow:inset 0 -2px 0 0 var(--ink)}
@@ -1013,7 +1014,7 @@ footer{background:var(--paper);padding:48px 24px 40px;box-shadow:inset 0 2px 0 0
 
 <script>
 /* 게임 목록: 한 줄에 게임 하나. 새 게임은 학년 → 학기 → 과목 → 제목 순서 자리에 넣고 version을 1 올린다(docs/게임제작_참고.md 4장). */
-const FALLBACK = { version: 101, games: [
+const FALLBACK = { version: 103, games: [
   {"id":1,"icon":"🎢","title":"3학년 1학기 수학 길이와 시간(수학 코스터 타이쿤)","url":"./3학년 1학기 수학 길이와 시간(수학 코스터 타이쿤).html","unit":5,"tags":["덧셈","뺄셈","올림"]},
   {"id":34,"icon":"🧪","title":"3학년 1학기 수학 분수와 소수(마법 물약 제조소)","url":"./3학년 1학기 수학 분수와 소수(마법 물약 제조소).html","tags":["분모","분자","단위분수"]},
   {"id":2,"icon":"🔢","title":"3학년 1학기 수학 분수와 소수(에듀런)","url":"./3학년 1학기 수학 분수와 소수(에듀런).html","tags":["분모","분자"]},
@@ -1096,6 +1097,7 @@ const FALLBACK = { version: 101, games: [
   {"id":33,"icon":"🕹️","title":"창체 미니 게임 천국 3탄","url":"./미니 게임 천국 3탄.html","game":"교실 미니 게임 모음"},
   {"id":31,"icon":"🕹️","title":"창체 미니게임천국 1탄","url":"./미니게임천국 1탄.html","game":"교실 미니 게임 천국","tags":["폭탄"]},
   {"id":30,"icon":"💣","title":"창체 초성 단어 폭탄돌리기","url":"./초성 단어 폭탄돌리기.html","game":"초성 폭탄 돌리기 PRO","tags":["끝말"]},
+  {"id":98,"teach":"선생님도 한번 해 보세요! 몇 번째 섬까지 오르시나요?","icon":"🧱","title":"창체 맞춤법 어휘(낱말 블록 다리)","url":"./창체 맞춤법 어휘(낱말 블록 다리).html","tags":["맞춤법","어휘","국어","받침","겹받침","모음","된소리","사이시옷","두음 법칙","-이/-히","헷갈리는 말","낱말 도감","무한의 계단","전체 랭킹","짝꿍 대결"]},
   {"id":77,"icon":"🛷","title":"창체 크리스마스 계기교육(세계 일주 썰매 레이스)","url":"./창체 크리스마스 계기교육(세계 일주 썰매 레이스).html","tags":["크리스마스","세계 문화","나눔","핀란드","남반구","파롤","크리스마스 씰","같이 하기"]},
   {"id":83,"icon":"🏬","title":"창체 세계 장애인의 날 계기교육(모두의 백화점 리모델링)","url":"./창체 세계 장애인의 날 계기교육(모두의 백화점 리모델링).html","tags":["장애 이해","세계 장애인의 날","유니버설 디자인","점자블록","수어","안내견","경사로","비장애인"]},
   {"id":94,"icon":"🚙","title":"창체 겨울방학 안전교육(겨울방학 안전 랠리)","url":"./창체 겨울방학 안전교육(겨울방학 안전 랠리).html","tags":["겨울방학","안전교육","빙판길","눈썰매","스키장","얼음물","일산화탄소","저온 화상"]},
@@ -1355,7 +1357,9 @@ function buildCard(g) {
   share.innerHTML = LINK_ICON + '<span class="t">링크 복사</span>';
   share.onclick = e => { e.stopPropagation(); copyLink(g.id); };
   foot.append(go, share);
-  body.append(mt, h4, gen, foot);
+  body.append(mt, h4, gen);
+  if (g.teach) { const tp = document.createElement('p'); tp.className = 'card-teach'; tp.textContent = g.teach; body.append(tp); }   // 교사 추천 한 줄
+  body.append(foot);
   const thumb = thumbBox(g, GRADE_TINT[gradeOf(g.title)] || GRADE_TINT['기타'], g.icon);
   if (newIds.has(g.id)) { const nb = document.createElement('span'); nb.className = 'badge new'; nb.textContent = 'NEW'; thumb.appendChild(nb); }
   card.append(thumb, body);
