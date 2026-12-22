@@ -8,17 +8,36 @@
 </head>
 <body>
 <header>
-  <img src="icons/32.png" alt="" width="20" height="20">
+  <img src="icons/32.png" alt="" width="22" height="22">
   <b>에듀플레이</b>
-  <button id="home" type="button" title="목록 처음으로">처음으로</button>
-  <button id="tab" type="button" title="에듀플레이를 큰 화면(새 탭)으로 열기">큰 화면</button>
+  <button id="tab" type="button" title="에듀플레이 사이트를 새 탭에서 크게 열기">큰 화면</button>
 </header>
-<p id="tip">게임을 누르면 <b>새 탭</b>에서 열려요.</p>
-<iframe id="hub" title="에듀플레이" allow="fullscreen; autoplay"></iframe>
-<div id="off" hidden>
-  <p>에듀플레이를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.</p>
-  <button id="retry" type="button">다시 불러오기</button>
+
+<div id="top">
+  <label class="search">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
+    <input id="q" type="search" placeholder="단원·주제로 찾기 (예: 분수, 고조선)" autocomplete="off" aria-label="게임 찾기">
+    <button id="clear" type="button" aria-label="지우기" hidden>×</button>
+  </label>
+  <nav class="tabs" role="tablist" aria-label="보기">
+    <button type="button" role="tab" data-view="all" aria-selected="true">전체 게임</button>
+    <button type="button" role="tab" data-view="fav" aria-selected="false">즐겨찾기 <i id="favN">0</i></button>
+    <button type="button" role="tab" data-view="recent" aria-selected="false">최근 연 게임 <i id="recentN">0</i></button>
+  </nav>
+  <div id="filters">
+    <div class="chips" id="grades" aria-label="학년"></div>
+    <div class="chips" id="subjects" aria-label="과목"></div>
+  </div>
 </div>
+
+<p id="note" hidden></p>
+<main id="list" aria-live="polite"></main>
+
+<footer>
+  <span id="status">게임 목록을 확인하는 중이에요</span>
+  <button id="refresh" type="button">새로 고침</button>
+</footer>
+<div id="toast" role="status"></div>
 <script src="sidebar.js"></script>
 </body>
 </html>
