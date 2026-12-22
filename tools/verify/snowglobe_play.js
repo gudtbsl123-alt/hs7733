@@ -39,7 +39,7 @@ async function run(b, dev, html, out) {
     await wait(400); await click('#bNew'); r.pick = await until(() => GAME.G.mode === 'pick'); await wait(420); await click('#heroes button:nth-child(3)'); await click('#nick'); await p.keyboard.type('장도초 상식천재'); await click('#lvX'); await wait(80); r.form = await p.evaluate(() => GAME.G.hero === 2 && GAME.G.level === 'x');
     await click('#bGo'); r.lobby = await until(() => GAME.G.mode === 'lobby' && GAME.G.name === '장도초 상식천재'); await wait(500); await pads();
     /* 로비: 오른쪽으로 걸어 역사·위인관 문 앞에서 던지기 */
-    await hold('r', true); r.walk = await until(() => GAME.P.x > 8.4, 15000); await free(); await wait(150); await hold('f', true); r.door = await until(() => GAME.G.mode === 'play' && GAME.G.hall === 2, 3000); await free();
+    await hold('r', true); r.walk = await until(() => GAME.P.x > 10.4, 15000); await free(); await wait(150); await hold('f', true); r.door = await until(() => GAME.G.mode === 'play' && GAME.G.hall === 2, 3000); await free();
     r.readyGuard = await p.evaluate(() => GAME.G.phase === 'ready'); await wait(500); await click('#rgo'); r.help = await until(() => !document.getElementById('help').classList.contains('hide'), 2000); await wait(450); await click('#helpok'); r.go = await until(() => GAME.G.phase === 'ask' && !GAME.G.paused, 3000);
     /* 오답을 굴리면 힌트, 대기 중 연타는 먹지 않음 */
     await p.evaluate(() => __test.goto(1)); r.wrong = await play('wrong', (s) => s === 'hint', 40000); r.hint = await p.evaluate(() => GAME.G.tries === 1 && document.getElementById('hint').textContent.length > 8); await shot('hint');
