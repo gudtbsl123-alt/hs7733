@@ -2,7 +2,7 @@
   "badge": "창체 · 상식 퀴즈",
   "title": "스노볼 박물관 대소동",
   "accent": "#ffd25e",
-  "background": "screenshots/02_초반_문제.png",
+  "background": "screenshots/03_초반_문제.png",
   "items": [
     "[[←]] [[→]] 걷기, [[↑]] 점프, [[↓]] 내려가기, [[스페이스]] 던지기",
     "**정답 이름표**에 눈을 **세 번** 던지면 → 눈덩이로 변해요",
