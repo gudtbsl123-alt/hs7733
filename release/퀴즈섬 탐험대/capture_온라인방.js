@@ -1,5 +1,5 @@
-// 퀴즈섬 탐험대 스크린샷 11장. 온라인 방은 서버가 있어야 하므로 게임 폴더에서 먼저 `npx wrangler dev --port 8799`를 켠다.
-// 사용: NODE_PATH=/opt/node22/lib/node_modules node capture.js http://127.0.0.1:8799/ <저장 폴더> [ox|balloon|speed|type|one]
+// 퀴즈섬 탐험대 온라인 방 스크린샷 11장. 게임 서버 주소로 접속해 실제 방에서 찍는다.
+// 사용: NODE_PATH=/opt/node22/lib/node_modules node capture_온라인방.js <서버 주소>/ <저장 폴더> [ox|balloon|speed|type|one]
 // 방장 화면은 실제 브라우저, 친구 5명은 같은 방에 웹소켓으로 접속해 진짜로 답을 고른다.
 const { chromium } = require('playwright'); const path = require('path'), fs = require('fs');
 const BASE = process.argv[2], OUT = path.resolve(process.argv[3]), ONLY = process.argv[4], NICKNAME = '장도초 상식천재';
