@@ -4,13 +4,13 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>에듀플레이(EduPlay) · 교과 학습 게임 플랫폼 · 에듀테크 게임 저장소</title>
-<meta name="description" content="링크 하나로 바로 하는 초등 수업 게임 94개. 교과서 단원별로 찾고, 설치·로그인·광고 없이 무료로 써요." />
+<meta name="description" content="링크 하나로 바로 하는 초등 수업 게임 95개. 교과서 단원별로 찾고, 설치·로그인·광고 없이 무료로 써요." />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="에듀플레이(EduPlay)" />
 <meta property="og:locale" content="ko_KR" />
 <meta property="og:url" content="https://gudtbsl123-alt.github.io/hs7733/" />
 <meta property="og:title" content="에듀플레이(EduPlay)" />
-<meta property="og:description" content="링크 하나로 바로 하는 초등 수업 게임 94개. 교과서 단원별로 찾고, 설치·로그인·광고 없이 무료로 써요." />
+<meta property="og:description" content="링크 하나로 바로 하는 초등 수업 게임 95개. 교과서 단원별로 찾고, 설치·로그인·광고 없이 무료로 써요." />
 <meta property="og:image" content="https://gudtbsl123-alt.github.io/hs7733/og.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
@@ -1014,7 +1014,7 @@ footer{background:var(--paper);padding:48px 24px 40px;box-shadow:inset 0 2px 0 0
 
 <script>
 /* 게임 목록: 한 줄에 게임 하나. 새 게임은 학년 → 학기 → 과목 → 제목 순서 자리에 넣고 version을 1 올린다(docs/게임제작_참고.md 4장). */
-const FALLBACK = { version: 108, games: [
+const FALLBACK = { version: 109, games: [
   {"id":1,"icon":"🎢","title":"3학년 1학기 수학 길이와 시간(수학 코스터 타이쿤)","url":"./3학년 1학기 수학 길이와 시간(수학 코스터 타이쿤).html","unit":5,"tags":["덧셈","뺄셈","올림"]},
   {"id":34,"icon":"🧪","title":"3학년 1학기 수학 분수와 소수(마법 물약 제조소)","url":"./3학년 1학기 수학 분수와 소수(마법 물약 제조소).html","tags":["분모","분자","단위분수"]},
   {"id":2,"icon":"🔢","title":"3학년 1학기 수학 분수와 소수(에듀런)","url":"./3학년 1학기 수학 분수와 소수(에듀런).html","tags":["분모","분자"]},
@@ -1102,6 +1102,7 @@ const FALLBACK = { version: 108, games: [
   {"id":102,"icon":"🏝️","title":"창체 상식 넌센스(퀴즈섬 탐험대)","url":"./창체 상식 넌센스(퀴즈섬 탐험대).html","tags":["상식","넌센스","모둠 대항","O/X 퀴즈","열기구","스피드 퀴즈","타자","속담","학년 말","교실 TV","모둠 퀴즈"]},
   {"id":98,"teach":"선생님도 한번 해 보세요! 몇 번째 섬까지 오르시나요?","icon":"🧱","title":"창체 맞춤법 어휘(낱말 블록 다리)","url":"./창체 맞춤법 어휘(낱말 블록 다리).html","tags":["맞춤법","어휘","국어","받침","겹받침","모음","된소리","사이시옷","두음 법칙","-이/-히","헷갈리는 말","낱말 도감","무한의 계단","전체 랭킹","짝꿍 대결"]},
   {"id":101,"icon":"🖍️","title":"창체 쉬는 시간 놀이(낙서장 놀이마당)","url":"./창체 쉬는 시간 놀이(낙서장 놀이마당).html","tags":["미니게임","혼자 하기","쉬는 시간","무궁화 꽃이 피었습니다","꼬리잡기","그리기","탑 쌓기","별 도장"]},
+  {"id":103,"icon":"🧩","title":"창체 쉬는 시간 놀이(우리 반 퍼즐 4판)","url":"./창체 쉬는 시간 놀이(우리 반 퍼즐 4판).html","tags":["퍼즐","직소 퍼즐","쉬는 시간","혼자 하기","같이 하기","크리스마스","세계 지도","공룡","아기 동물","내 그림으로 만들기"]},
   {"id":77,"icon":"🛷","title":"창체 크리스마스 계기교육(세계 일주 썰매 레이스)","url":"./창체 크리스마스 계기교육(세계 일주 썰매 레이스).html","tags":["크리스마스","세계 문화","나눔","핀란드","남반구","파롤","크리스마스 씰","같이 하기"]},
   {"id":83,"icon":"🏬","title":"창체 세계 장애인의 날 계기교육(모두의 백화점 리모델링)","url":"./창체 세계 장애인의 날 계기교육(모두의 백화점 리모델링).html","tags":["장애 이해","세계 장애인의 날","유니버설 디자인","점자블록","수어","안내견","경사로","비장애인"]},
   {"id":94,"icon":"🚙","title":"창체 겨울방학 안전교육(겨울방학 안전 랠리)","url":"./창체 겨울방학 안전교육(겨울방학 안전 랠리).html","tags":["겨울방학","안전교육","빙판길","눈썰매","스키장","얼음물","일산화탄소","저온 화상"]},
