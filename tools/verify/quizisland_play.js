@@ -1,4 +1,4 @@
-// 퀴즈섬 탐험대: 한 화면 모드 네 놀이를 기기 13종에서 실제 터치·마우스로 끝까지 해 본다(서버 없이 파일로 연다).
+// 퀴즈섬 탐험대: 한 화면 모드 네 놀이를 기기 13종에서 실제 터치·마우스로 끝까지 해 본다(파일로 열고 인터넷을 끊은 상태 — 온라인 방은 실제 서버로 따로 본다).
 // 사용: NODE_PATH=/opt/node22/lib/node_modules node tools/verify/quizisland_play.js "<게임.html>" <결과 폴더> [기기 번호,…]
 // 시간은 6배 빠르게 돌린다. 보는 것: 오류 · 바깥 요청 · 안 되는 온라인 단추가 숨었는지 · 무대가 화면에 맞는지 · 이름표/캐릭터가 문제판에 가리는지 · 제목이 위 단추에 가리는지 · 끝까지 가는지
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), { pathToFileURL } = require('url');
@@ -6,8 +6,8 @@ const D = [['노트북', 1366, 768, 0], ['PC', 1920, 1080, 0], ['학교PC 4:3', 
 const file = path.resolve(process.argv[2]), out = path.resolve(process.argv[3]), only = process.argv[4] && process.argv[4].split(',').map(Number); fs.mkdirSync(out, { recursive: true });
 const sl = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => { const br = await chromium.launch(); let bad = 0; const list = D.map((d, i) => [d, i]).filter(([, i]) => !only || only.includes(i));
-  const run = async ([[name, w, h, touch], i]) => { const err = [], ctx = await br.newContext({ viewport: { width: w, height: h }, hasTouch: !!touch, isMobile: !!touch }), p = await ctx.newPage();
-    p.on('pageerror', (e) => err.push('오류 ' + e.message)); p.on('console', (m) => m.type() === 'error' && err.push('콘솔 ' + m.text())); p.on('request', (r) => /^(https?|wss?):/.test(r.url()) && err.push('바깥 요청 ' + r.url()));
+  const run = async ([[name, w, h, touch], i]) => { const err = [], ctx = await br.newContext({ viewport: { width: w, height: h }, hasTouch: !!touch, isMobile: !!touch }), p = await ctx.newPage(); await ctx.setOffline(true);
+    p.on('pageerror', (e) => err.push('오류 ' + e.message)); p.on('console', (m) => m.type() === 'error' && !/ERR_INTERNET_DISCONNECTED/.test(m.text()) && err.push('콘솔 ' + m.text())); p.on('request', (r) => /^(https?|wss?):/.test(r.url()) && !r.url().endsWith('/api/health') && err.push('바깥 요청 ' + r.url()));
     await p.addInitScript(() => { const a = setTimeout, b = setInterval; window.setTimeout = (f, t, ...x) => a(f, (t || 0) / 6, ...x); window.setInterval = (f, t, ...x) => b(f, (t || 0) / 6, ...x); });
     const tap = (s) => touch ? p.tap(s, { timeout: 6000 }) : p.click(s, { timeout: 6000 }), snap = (n) => p.screenshot({ path: `${out}/${String(i).padStart(2, '0')}_${n}.png` });
     const check = async (tag) => { const r = await p.evaluate(() => { const R = (e) => e.getBoundingClientRect(), hit = (a, b) => a.width && b.width && a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1, o = [], scr = document.querySelector('.screen.on'), hud = R(document.getElementById('hud')), st = R(document.getElementById('stage'));
