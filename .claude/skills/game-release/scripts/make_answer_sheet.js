@@ -13,7 +13,7 @@
 //   ],
 //   "footer": "카드 순서는 할 때마다 바뀌어요"     // 맨 아래 한 줄 (선택)
 // }
-// 정답(a)은 게임 파일의 정답 문구를 그대로 쓴다. 여러 개면 " / ", 순서는 " → "로 잇는다.
+// 정답(a)은 게임 파일의 정답 문구를 그대로 쓴다. 여러 개면 " / ", 순서는 " → "로 잇는다. 분수는 {5/21}, 대분수는 {2 2/7}로 쓴다.
 
 const { chromium } = require('playwright');
 const path = require('path');
@@ -22,7 +22,9 @@ const fs = require('fs');
 const jsonPath = path.resolve(process.argv[2] || 'answers.json');
 const outPath = path.resolve(process.argv[3] || 'answer_sheet.png');
 const A = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const esc0 = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/* 수학 분수: {5/21} · {2 2/7}처럼 중괄호로 쓰면 분자·분모를 위아래로 그린다 */
+const esc = s => esc0(s).replace(/\{(?:(\d+) )?(\d+)\/(\d+)\}/g, (m, w, a, b) => `${w ? w + '<span style="display:inline-block;width:3px"></span>' : ''}<span style="display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;font-size:.86em"><span style="border-bottom:2px solid;padding:0 4px">${a}</span><span style="padding:0 4px">${b}</span></span>`);
 
 if (!Array.isArray(A.groups) || !A.groups.length) { console.error('groups가 비어 있어요.'); process.exit(1); }
 const accent = A.accent || '#f59e0b';

@@ -183,6 +183,7 @@ description: 교육용 HTML 게임이 완성되면 교사 커뮤니티 게시판
    - `groups`는 게임 속 구역·스테이지·난이도 묶음을 따른다(소개글의 📚 묶음과 같게).
    - 정답이 여러 개면 `" / "`로, 순서가 있으면 `" → "`로 잇는다. 그림에서 한 줄에 하나씩(순서는 ①②③) 나온다.
    - `q`는 25자 안팎. 정답을 드러내는 말은 쓰지 않는다.
+   - 수학 분수는 `{5/21}`, 대분수는 `{2 2/7}`로 쓰면 분자·분모가 위아래로 그려진다(`2 2/7`은 22/7로 잘못 읽힐 수 있다).
 2. 실행: `NODE_PATH=/opt/node22/lib/node_modules node .claude/skills/game-release/scripts/make_answer_sheet.js release/<게임이름>/answers.json release/<게임이름>/screenshots/정답표.png`
 3. ⚠ 경고(정답이 너무 긺)가 나오면 `q`를 줄이거나 정답 표기를 확인한다. 만든 그림은 직접 열어 확인하고, 문항 수가 게임과 같은지 본다.
 
