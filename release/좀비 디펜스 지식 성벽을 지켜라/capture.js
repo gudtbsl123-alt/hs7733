@@ -1,4 +1,4 @@
-// 좀비 디펜스: 지식 성벽을 지켜라! 스크린샷 12장. 문제 속 그림(학습지 그림)이 나오는 화면은 찍지 않는다. 사용: NODE_PATH=/opt/node22/lib/node_modules node capture.js <게임.html> <저장 폴더> [a|b|c|d|e|f]
+// 좀비 디펜스: 지식 성벽을 지켜라! 스크린샷 12장.  사용: NODE_PATH=/opt/node22/lib/node_modules node capture.js <게임.html> <저장 폴더> [a|b|c|d|e|f]
 // 3D를 소프트웨어로 그리면 느려서, 게임 시계를 직접 넘기고(FT) 찍는 순간에만 그린다. 화면 내용은 실제 게임 그대로다.
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs'), { pathToFileURL } = require('url');
 const file = path.resolve(process.argv[2]), OUT = path.resolve(process.argv[3]), only = process.argv[4] ? process.argv[4].split(',') : ['a', 'b', 'c', 'd', 'e', 'f']; fs.mkdirSync(OUT, { recursive: true });
@@ -23,7 +23,7 @@ const sl = (ms) => new Promise((r) => setTimeout(r, ms)), err = [];
   const zoom = async (p, n) => { for (let i = 0; i < n; i++) await ck(p, '#bZoomIn'); await ft(p, 1.2); };
   const J = {
     async a() { const p = await open(); await ft(p, 1); await shot(p, '01_시작화면'); await ck(p, '#bStart'); await waitQ(p); await shot(p, '02_초반_문제'); await answer(p, false); await shot(p, '03_초반_오답풀이'); await ck(p, '#bShop'); await ft(p, 0.5); await shot(p, '05_무기상점'); await ck(p, '#bShopGo'); await ft(p, 12); await shot(p, '04_초반_좀비막기'); },
-    async b() { const p = await open(save(1, { cannon: 2, water: 1, tesla: 1, pizza: 1 })); await toWave(p, 1); await ft(p, 15.5); await shot(p, '07_중반_눈마을_막기'); },
+    async b() { const p = await open(save(1, { cannon: 2, water: 1, tesla: 1, pizza: 1 })); await ck(p, '#bStart'); await waitQ(p); await shot(p, '06b_중반_그림문제'); await answer(p, true); await ck(p, '#bWave'); await ft(p, 15.5); await shot(p, '07_중반_눈마을_막기'); },
     async c() { const p = await open(save(2, { cannon: 3, water: 2, tesla: 2, frost: 2, pizza: 2, firework: 1 })); await toWave(p, 2); await ft(p, 1); await skipWave(p); await waitQ(p); await shot(p, '06_중반_문제'); await answer(p, true); await ck(p, '#bWave'); for (let i = 0; i < 4; i++) { await ft(p, i ? 2.5 : 8); await shot(p, '08_후반_항구_막기' + (i || ''), 200); } },
     async d() { const p = await open(save(3, { cannon: 4, water: 3, tesla: 3, frost: 3, laser: 3, pizza: 2, firework: 3, dragon: 2, blackhole: 2, mortar: 2 })); await toWave(p, 1); await ft(p, 1); await skipWave(p); await waitQ(p); await shot(p, '09_후반_문제'); },
     /* 보스전은 여러 장 찍어 가장 좋은 것을 고른다 */
