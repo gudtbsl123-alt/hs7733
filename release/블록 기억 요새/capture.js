@@ -1,5 +1,5 @@
-// 블록 기억 요새 스크린샷 10장
-// 사용법: node capture.js <게임 HTML 경로> <저장 폴더> [묶음 a|b|c|d]   (묶음을 안 쓰면 차례로 모두 찍는다. 넷을 동시에 돌리면 빠르다)
+// 블록 기억 요새 스크린샷 12장
+// 사용법: node capture.js <게임 HTML 경로> <저장 폴더> [묶음 a|b|c|d|e|f]   (묶음을 안 쓰면 차례로 모두 찍는다. 여섯을 동시에 돌리면 빠르다)
 const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');
@@ -7,7 +7,7 @@ const { pathToFileURL } = require('url');
 const gameFile = path.resolve(process.argv[2] || 'index.html');
 const outDir = path.resolve(process.argv[3] || 'screenshots');
 const NICKNAME = '장도초 사회천재';
-const GROUPS = process.argv[4] ? [process.argv[4]] : ['a', 'b', 'c', 'd'];
+const GROUPS = process.argv[4] ? [process.argv[4]] : ['a', 'b', 'c', 'd', 'e', 'f'];
 
 (async () => {
   fs.mkdirSync(outDir, { recursive: true });
@@ -26,7 +26,7 @@ const GROUPS = process.argv[4] ? [process.argv[4]] : ['a', 'b', 'c', 'd'];
     const hold = () => page.evaluate(() => { HOLD = true; $('iris').style.animation = 'none'; window.adv = (s, d = 0.04) => { for (let r = 0; r < s; r += d) { logic(d); SKIPGPU = r + d < s ? 1 : 0; render(d); } SKIPGPU = 0; render(0.001); }; });
     const adv = (s) => page.evaluate((s) => adv(s), s);
     // 자동으로 풀고 지으며 원하는 웨이브의 전투까지 간다
-    const toFight = (w, boss) => page.evaluate(([n, w, boss]) => { __test.start(n); let c = 0; const ok = () => G.wave === w && G.scene === 'fight' && (boss ? G.mobs.some((m) => m.M.boss) : G.mobs.length > 6); while (!ok() && c++ < 200000) __test.botStep('mixed'); pops.length = fly.length = parts.length = 0; shownG = -1; POST.flash = 0; adv(0.05); }, [NICKNAME, w, boss]);
+    const toFight = (w, boss, few = 6) => page.evaluate(([n, w, boss, few]) => { __test.start(n); let c = 0; const ok = () => G.wave === w && G.scene === 'fight' && (boss ? G.mobs.some((m) => m.M.boss) : G.mobs.length > few); while (!ok() && c++ < 200000) __test.botStep('mixed'); pops.length = fly.length = parts.length = 0; shownG = -1; POST.flash = 0; adv(0.05); }, [NICKNAME, w, boss, few]);
     const wrong = () => page.evaluate(() => { const t = __test.targets().find((x) => !x.correct); tapOpt(M.opts.indexOf(t.label)); adv(3); });
     if (g === 'a') {
       await hold(); await page.evaluate(() => { $('bKey').click(); adv(9); });
@@ -40,6 +40,8 @@ const GROUPS = process.argv[4] ? [process.argv[4]] : ['a', 'b', 'c', 'd'];
       await hold(); await toFight(14, true); await adv(0.9); await shot('08_보스전_지우개용_등장'); await adv(9); await shot('09_보스전_막기');
       await page.evaluate(() => { let c = 0; while (!G.done && c++ < 60000) __test.botStep('mixed'); POST.flash = 0; adv(9); }); await shot('10_결과창');
     }
+    if (g === 'e') { await hold(); await toFight(4, false, 3); await adv(4); await shot('11_웨이브5_대왕깜빡이_막기'); }
+    if (g === 'f') { await hold(); await toFight(9); await adv(10.8); await shot('12_웨이브10_녹슨거인_막기'); }
     await page.close();
   }
   await browser.close();
