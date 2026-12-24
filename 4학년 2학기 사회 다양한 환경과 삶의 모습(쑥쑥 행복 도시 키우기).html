@@ -127,6 +127,9 @@ html,body{margin:0;height:100%;background:#2c3a2a;overflow:hidden;touch-action:n
 #oath{right:40px;bottom:40px;width:520px;padding:28px 34px 30px;box-sizing:border-box}
 #tRankBox{left:50%;top:50%;transform:translate(-50%,-50%);width:640px;max-height:640px;overflow:auto;display:none;z-index:3;padding:24px 30px 26px;box-sizing:border-box;text-align:center}
 #rkListT{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.rk2{display:grid;grid-template-rows:repeat(10,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px 12px}
+#tRankBox.wide{width:1060px}
+#rkList .rk2{gap:4px 8px}#rkList .rk2 .rk{grid-template-columns:32px 1fr 104px 60px;font-size:16px;padding:4px 7px}
 .oline{font-size:21px;line-height:1.7;margin:8px 0 4px;word-break:keep-all}
 .owarn{font-size:17px;color:#b4472a;margin:0 0 10px;word-break:keep-all}.owarn b{font-weight:700}
 #nameIn{width:150px;font:inherit;font-family:Dongle;font-size:40px;line-height:1;color:#c4532b;background:transparent;border:none;border-bottom:4px dashed #3f9a92;outline:none;text-align:center;padding:0 4px;-webkit-user-select:text;user-select:text}
@@ -5236,10 +5239,15 @@ async function rankLoad() {
   if (b.status === 'fulfilled') Object.entries(b.value).forEach(([k, e]) => e && list.push(rankEntry(k, e.name, e.sc, e.n, String(e.b || '').split(',')[0])));
   return list.sort((x, y) => y.s - x.s || y.p - x.p).slice(0, 300);
 }
+const RANK_TOP = 20; // 순위표에 보이는 등수. 10등이 넘으면 1~10등·11~20등 두 줄로 나란히
 function rankShow(list, boxId) {
   const box = $(boxId || 'rkList'); const myI = rankMine ? list.findIndex(e => e.k === rankMine) : -1;
-  const rows = list.slice(0, 10).map((e, i) => [i, e]); if (myI >= 10) rows.push([myI, list[myI]]);
-  box.innerHTML = rows.length ? rows.map(([i, e]) => `<div class="rk${i === myI ? ' me' : ''}"><b>${i + 1}</b><span>${esc(e.n)}</span><span class="rst">${starsHTML(e.g)}</span><em>${e.s}점</em></div>`).join('') + `<div class="rkn">${rankAll ? (list.length >= 100 ? '전국 기록 가운데 1~10위예요' : '전국 기록 ' + list.length + '개 가운데 1~' + Math.min(10, list.length) + '위예요') : '최근 기록 ' + list.length + '개 가운데 1~' + Math.min(10, list.length) + '위예요'}${myI >= 0 ? ` · 내 순위 ${myI + 1}위` : (rankMine && rankAll ? ' · 내 점수는 아직 100위 밖이에요' : '')}</div>` : '<div class="rkn">아직 올라온 기록이 없어요. 첫 번째 시장이 되어 보세요!</div>';
+  const row = (e, i) => `<div class="rk${i === myI ? ' me' : ''}"><b>${i + 1}</b><span>${esc(e.n)}</span><span class="rst">${starsHTML(e.g)}</span><em>${e.s}점</em></div>`;
+  const top = list.slice(0, RANK_TOP), two = top.length > 10; if (boxId === 'rkListT') $('tRankBox').classList.toggle('wide', two);
+  if (!top.length) { box.innerHTML = '<div class="rkn">아직 올라온 기록이 없어요. 첫 번째 시장이 되어 보세요!</div>'; return; }
+  const from = !rankAll ? '최근 기록 ' + list.length + '개' : list.length >= 100 ? '전국 기록' : '전국 기록 ' + list.length + '개';
+  const mine = myI >= 0 ? ` · 내 순위 ${myI + 1}위` : (rankMine && rankAll ? ' · 내 점수는 아직 100위 밖이에요' : '');
+  box.innerHTML = (two ? '<div class="rk2">' : '') + top.map(row).join('') + (two ? '</div>' : '') + (myI >= RANK_TOP ? row(list[myI], myI) : '') + `<div class="rkn">${from} 가운데 1~${top.length}위예요${mine}</div>`;
 }
 async function rankPost(sc) {
   const n = cleanNick($('nickIn').value); if (!n) { $('rkMsg').textContent = '별명을 1~8글자로 써 주세요(띄어쓰기·바른 말).'; SFX.soft(); return; }
