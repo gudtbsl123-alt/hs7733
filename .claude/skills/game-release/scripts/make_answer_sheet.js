@@ -24,7 +24,7 @@ const outPath = path.resolve(process.argv[3] || 'answer_sheet.png');
 const A = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
 const esc0 = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /* 수학 분수: {5/21} · {2 2/7}처럼 중괄호로 쓰면 분자·분모를 위아래로 그린다 */
-const esc = s => esc0(s).replace(/\{(?:(\d+) )?(\d+)\/(\d+|□)\}/g, (m, w, a, b) => `${w ? w + '<span style="display:inline-block;width:3px"></span>' : ''}<span style="display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;font-size:.86em"><span style="border-bottom:2px solid;padding:0 4px">${a}</span><span style="padding:0 4px">${b}</span></span>`);
+const esc = s => esc0(s).replace(/\{(?:(\d+) )?(\d+)\/(\d+|□)\}/g, (m, w, a, b) => `${w ? w + '<span style="display:inline-block;width:3px"></span>' : ''}<span style="display:inline-flex;text-indent:0;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;font-size:.86em"><span style="border-bottom:2px solid;padding:0 4px">${a}</span><span style="padding:0 4px">${b}</span></span>`);
 
 if (!Array.isArray(A.groups) || !A.groups.length) { console.error('groups가 비어 있어요.'); process.exit(1); }
 const accent = A.accent || '#f59e0b';
