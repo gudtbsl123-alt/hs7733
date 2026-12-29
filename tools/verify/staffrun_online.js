@@ -1,4 +1,4 @@
-// 오선지 달리기 친구 경주 시험: 규칙을 흉내 낸 가짜 서버에 세 명이 들어가 끝까지 달리고, 한 판 더, 나가기까지 본다.
+// 두근두근 비트 레이스 친구 경주 시험: 규칙을 흉내 낸 가짜 서버에 세 명이 들어가 끝까지 달리고, 한 판 더, 나가기까지 본다.
 // 실행: node tools/verify/staffrun_online.js "게임.html"  (사진은 지금 폴더의 sh/에 남는다)
 const F=require('./staffrun_fakedb');
 const fs=require('fs');fs.mkdirSync('sh',{recursive:true});
