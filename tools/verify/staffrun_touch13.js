@@ -27,6 +27,7 @@ const DEVICES = [
       await tapEl('#bBase'); await p.waitForTimeout(500); r.nameBox = await p.isVisible('#nIn'); await tapEl('#nIn'); r.nameFocus = await p.evaluate(() => document.activeElement.id === 'nIn');
       await p.keyboard.type('하늘별'); await tapEl('#nGo'); await p.waitForTimeout(400); r.start = (await st()).scene === 'play';
       await p.evaluate(() => __test.setVT(100)); await p.evaluate(() => __test.startRun(__test.SONGS[0]));
+      await p.evaluate(() => { __test.TEST.auto = true; __test.TEST.wrong = 0; let g = 0; while (__test.PH() !== 1 && g++ < 6000) __test.vrun(1 / 60); __test.TEST.auto = false; }); // 출발 전 부스터 문제 세 개를 풀고 곡이 시작될 때까지
       await run(3); const s0 = await p.evaluate(() => { let g = 0; while (__test.state().notes && g++ < 900) { __test.vrun(1 / 60); const q = document.querySelector('#next'); if (q.style.display !== 'none' && q.style.transform.includes('1.25')) break; } return document.querySelector('#next').dataset.a; });
       await run(.24); await tapEl(`.act[data-a="${s0}"]`); r.action = (await st()).hits === 1;
       await p.evaluate(() => __test.goto(8)); await cool(); await run(.3); await p.waitForTimeout(150); await p.screenshot({ path: file('quiz') });
