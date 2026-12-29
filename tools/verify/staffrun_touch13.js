@@ -30,6 +30,12 @@ const DEVICES = [
       await tapEl('#tHome'); await p.waitForTimeout(300); r.earHome = (await st()).mode === 'title';
       // 내 곡 만들기: 칸 눌러 음 놓기
       await tapEl('#bMake'); await p.waitForTimeout(300); { const q = await pt('#grid', .5, .5); if (touch) await p.touchscreen.tap(...q); else await p.mouse.click(...q); r.make = await p.evaluate(() => __test.my().g.filter((v) => v !== '.').length === 1); }
+      // 열두 줄이 저마다 제 음을 내는지, 올림음과 미·시 바로 위 막기
+      const cell = async (c, r) => { const q = await pt('#grid', (372 + c * 98 + 49) / 1960, (26 + (11 - r) * 77 + 38) / 976); if (touch) await p.touchscreen.tap(...q); else await p.mouse.click(...q); };
+      await p.evaluate(() => __test.my().g.fill('.')); for (let i = 0; i < 12; i++) await cell(i, i);
+      await tapEl('#bShp'); await cell(12, 0); await cell(13, 2); await cell(14, 5); await cell(15, 6); await cell(11, 11);
+      r.notes = await p.evaluate(() => __test.my().g.slice(0, 16).join('')) === 'acefhjlmoqrub.k.'; r.makeFits = await fits('#sMake button,#mInfo');
+      await tapEl('#bBeat'); await p.waitForTimeout(400); await tapEl('#bt3'); r.beat = await p.evaluate(() => __test.my().beat === 3); r.beatFits = await fits('#panel button'); await p.screenshot({ path: file('beat') }); await tapEl('#bkOk'); await p.waitForTimeout(400);
       await p.screenshot({ path: file('make') }); await tapEl('#tHome'); await p.waitForTimeout(300);
       await tapEl('#bBase'); await p.waitForTimeout(500); r.nameBox = await p.isVisible('#nIn'); await tapEl('#nIn'); r.nameFocus = await p.evaluate(() => document.activeElement.id === 'nIn');
       await p.keyboard.type('하늘별'); await tapEl('#nGo'); await p.waitForTimeout(400); r.start = (await st()).scene === 'play';
@@ -38,6 +44,9 @@ const DEVICES = [
         const a = await p.evaluate(() => { let g = 0; while (g++ < 900) { __test.vrun(1 / 60); const q = document.querySelector('#next'); if (q.style.display !== 'none' && q.style.transform.includes('1.25')) break; } return document.querySelector('#next').dataset.a; });
         await run(.24); await tapEl(`.act[data-a="${a}"]`); r['hit' + (k + 1)] = (await st()).hits === k + 1; await run(.1); }
       r.runFits = await fits('#sRun .act'); await p.waitForTimeout(150); await p.screenshot({ path: file('run') });
+      // 스무 번 이어 맞혀 번개를 얻고 부스터 단추를 누른다
+      await p.evaluate(() => { __test.TEST.auto = true; let g = 0; while (g++ < 6000 && !document.querySelector('#bBst.rdy')) __test.vrun(1 / 60); __test.vrun(1 / 60); __test.TEST.auto = false; });
+      await p.screenshot({ path: file('bolt') }); await tapEl('#bBst'); r.dash = (await st()).st.d === 1; await run(.5); await p.screenshot({ path: file('dash') });
       await p.evaluate(() => __test.setVT(null)); await tapEl('#tPause'); r.pause = (await st()).paused; await tapEl('#bRes'); r.resume = !(await st()).paused;
       await tapEl('#tSnd'); r.mute = (await st()).muted; await tapEl('#tSnd'); r.unmute = !(await st()).muted;
       r.menu = await p.evaluate(() => { const e = new MouseEvent('contextmenu', { bubbles: true, cancelable: true }); document.getElementById('stage').dispatchEvent(e); return e.defaultPrevented; });
