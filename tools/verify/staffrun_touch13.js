@@ -13,7 +13,7 @@ const DEVICES = [
   for (const [name, w, h, dsf, touch] of DEVICES.slice(+A, +B)) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: Math.min(dsf, 2), hasTouch: touch, isMobile: touch });
     const p = await ctx.newPage(); p.setDefaultTimeout(30000); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-    await p.goto(pathToFileURL(html).href + '?test=1'); await p.waitForFunction('window.__test && __test.isReady()', null, { timeout: 60000 });
+    await p.goto(pathToFileURL(html).href + '?test=1'); await p.waitForFunction('window.__test && __test.isReady() && bandOK', null, { timeout: 60000 });
     const r = { name }, file = (k) => `${out}/${name.replace(/[ :]/g, '_')}_${k}.png`;
     const st = () => p.evaluate(() => __test.state());
     const run = (s) => p.evaluate((s) => { for (let i = 0; i < s * 60; i++) __test.vrun(1 / 60); }, s);
@@ -31,11 +31,15 @@ const DEVICES = [
       // 내 곡 만들기: 칸 눌러 음 놓기
       await tapEl('#bMake'); await p.waitForTimeout(300); { const q = await pt('#grid', .5, .5); if (touch) await p.touchscreen.tap(...q); else await p.mouse.click(...q); r.make = await p.evaluate(() => __test.my().g.filter((v) => v !== '.').length === 1); }
       // 열두 줄이 저마다 제 음을 내는지, 올림음과 미·시 바로 위 막기
-      const cell = async (c, r) => { const q = await pt('#grid', (372 + c * 98 + 49) / 1960, (26 + (11 - r) * 77 + 38) / 976); if (touch) await p.touchscreen.tap(...q); else await p.mouse.click(...q); };
+      const cell = async (c, r) => { const q = await pt('#grid', (372 + c * 98 + 49) / 1960, (66 + (11 - r) * 74 + 37) / 976); if (touch) await p.touchscreen.tap(...q); else await p.mouse.click(...q); };
       await p.evaluate(() => __test.my().g.fill('.')); for (let i = 0; i < 12; i++) await cell(i, i);
       await tapEl('#bShp'); await cell(12, 0); await cell(13, 2); await cell(14, 5); await cell(15, 6); await cell(11, 11);
       r.notes = await p.evaluate(() => __test.my().g.slice(0, 16).join('')) === 'acefhjlmoqrub.k.'; r.makeFits = await fits('#sMake button,#mInfo');
       await tapEl('#bBeat'); await p.waitForTimeout(400); await tapEl('#bt3'); r.beat = await p.evaluate(() => __test.my().beat === 3); r.beatFits = await fits('#panel button'); await p.screenshot({ path: file('beat') }); await tapEl('#bkOk'); await p.waitForTimeout(400);
+      // 화음 붙이기: 가락은 그대로, 화음 이름이 나오고, 되돌리기가 되는지
+      const g0 = await p.evaluate(() => __test.my().g.join('')); await tapEl('#bMood'); await p.waitForTimeout(400); await tapEl('#mo2'); r.moodFits = await fits('#panel button'); await p.screenshot({ path: file('mood') }); await tapEl('#mkOk'); await p.waitForTimeout(400);
+      r.mood = await p.evaluate((g) => __test.my().mood === 2 && __test.my().g.join('') === g && !!gridH()[0][0].nm, g0); r.moodBtnFits = await fits('#sMake button'); await p.screenshot({ path: file('mood2') });
+      await tapEl('#bMood'); await p.waitForTimeout(400); await tapEl('#mo0'); await tapEl('#mkOk'); await p.waitForTimeout(400); r.moodUndo = await p.evaluate(() => __test.my().mood === 0);
       await p.screenshot({ path: file('make') }); await tapEl('#tHome'); await p.waitForTimeout(300);
       await tapEl('#bBase'); await p.waitForTimeout(500); r.nameBox = await p.isVisible('#nIn'); await tapEl('#nIn'); r.nameFocus = await p.evaluate(() => document.activeElement.id === 'nIn');
       await p.keyboard.type('하늘별'); await tapEl('#nGo'); await p.waitForTimeout(400); r.start = (await st()).scene === 'play';
