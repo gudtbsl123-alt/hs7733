@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>페이지를 찾지 못했어요 · 에듀플레이</title>
+<script>
+/* 공유 페이지(g/<id>.html)가 아직 없는 게임도 링크가 깨지지 않게 허브의 그 게임으로 보낸다 */
+var m = location.pathname.match(/^(.*\/)g\/([\w-]+?)(?:\.html)?\/?$/);
+if (m) location.replace(m[1] + '#game=' + m[2]);
+</script>
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:16px;text-align:center;background:#f3ffe3;color:#000;font:700 20px/1.5 sans-serif}a{color:#000}</style>
+</head>
+<body>
+<p>찾는 페이지가 없어요. 주소가 바뀌었을 수 있어요.</p>
+<a href="/hs7733/">에듀플레이 처음으로 가기</a>
+</body>
+</html>
