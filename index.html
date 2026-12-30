@@ -1320,8 +1320,21 @@ function renderChips(tokens) {
   });
 }
 
+/* 게임을 열면 주소창을 공유 주소(g/<id>)로 바꾼다. 그러면 주소창을 복사해 보내도 그 게임의 미리보기가 뜬다.
+   (주소의 # 뒤는 메신저로 전달되지 않는다. g/<id>.html은 tools/hub/make_share.js가 만든다)
+   HUB는 처음 열린 허브 주소라 주소창이 바뀌어도 그대로다 */
+const HUB = location.href.replace(/[?#].*$/, '');
+const HUB_PATH = location.pathname;
+const HUB_DIR = new URL('.', HUB).href;
+const shareUrl = id => new URL('g/' + encodeURIComponent(id), HUB).href;
+const CAN_SHARE_PATH = /^https?:$/.test(location.protocol);
+/* 지금 주소가 가리키는 게임 번호: #game=<id> 또는 g/<id> */
+function gameInUrl() {
+  const m = location.hash.match(/^#game=(.+)$/) || (location.pathname !== HUB_PATH && location.pathname.match(/\/g\/([^\/]+)$/));
+  return m ? decodeURIComponent(m[1]) : null;
+}
 function copyLink(id) {
-  const link = location.origin + location.pathname + '#game=' + id;
+  const link = CAN_SHARE_PATH ? shareUrl(id) : HUB + '#game=' + id;
   const done = () => toast('링크를 복사했어요 · 학급 채팅방에 붙여 넣으세요');
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, () => prompt('링크', link));
   else prompt('링크', link);
@@ -1338,7 +1351,7 @@ function thumbBox(g, tint, glyphText) {
   const img = document.createElement('img');
   img.loading = 'lazy'; img.decoding = 'async'; img.alt = '';
   img.onerror = () => img.remove();                      // 썸네일이 없으면 이모지가 보인다
-  img.src = g.thumb || ('./thumbs/' + g.id + '.webp');
+  img.src = g.thumb || (HUB_DIR + 'thumbs/' + g.id + '.webp');
   thumb.appendChild(img);
   return thumb;
 }
@@ -1430,7 +1443,7 @@ function openPicker(name) {
   seriesEpisodes(name).forEach(g => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'pick';
-    const img = document.createElement('img'); img.alt = ''; img.loading = 'lazy'; img.src = g.thumb || ('./thumbs/' + g.id + '.webp');
+    const img = document.createElement('img'); img.alt = ''; img.loading = 'lazy'; img.src = g.thumb || (HUB_DIR + 'thumbs/' + g.id + '.webp');
     img.onerror = () => img.remove();
     const t = document.createElement('span'); t.className = 'pick-t'; t.textContent = (g.ep ? g.ep + '탄' : labelOf(g).name);
     const s = document.createElement('span'); s.className = 'pick-s'; s.textContent = g.game || ' ';
@@ -1543,7 +1556,7 @@ function renderFresh() {
   newestGames(4).forEach(g => { const c = buildCard(g); row.appendChild(c); watch(c); });
   /* 첫 화면 오른쪽 그림: 최신 게임 화면 3장 */
   const imgs = document.querySelectorAll('.art-card img');
-  newestGames(3).forEach((g, i) => { if (imgs[i]) imgs[i].src = g.thumb || ('./thumbs/' + g.id + '.webp'); });
+  newestGames(3).forEach((g, i) => { if (imgs[i]) imgs[i].src = g.thumb || (HUB_DIR + 'thumbs/' + g.id + '.webp'); });
 }
 
 /* ── 첫 화면 검색: 치는 대로 아래 목록도 걸러지고, 검색창 아래에 바로 고를 수 있는 게임이 뜬다 ── */
@@ -1573,7 +1586,7 @@ function paintSuggest() {
   items.slice(0, 6).forEach(g => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'sg'; b.setAttribute('role', 'option');
-    const img = document.createElement('img'); img.alt = ''; img.src = g.thumb || ('./thumbs/' + g.id + '.webp'); img.onerror = () => { img.style.visibility = 'hidden'; };
+    const img = document.createElement('img'); img.alt = ''; img.src = g.thumb || (HUB_DIR + 'thumbs/' + g.id + '.webp'); img.onerror = () => { img.style.visibility = 'hidden'; };
     const t = document.createElement('span'); t.className = 'sg-t';
     const n = document.createElement('span'); n.className = 'sg-n';
     const m = document.createElement('span'); m.className = 'sg-m';
@@ -1631,7 +1644,7 @@ const IN_WHALE = new URLSearchParams(location.search).get('from') === 'whale' &&
 function openGame(id, pushHash) {
   const g = games.find(x => String(x.id) === String(id));
   if (!g) return;
-  const url = new URL(g.url, location.href).href;
+  const url = new URL(g.url, HUB).href;
   if (IN_WHALE) {
     countPlay(g.id);
     parent.postMessage({ hs7733: 'open', url: url }, '*');
@@ -1668,7 +1681,9 @@ function openGame(id, pushHash) {
   document.title = g.title + ' · 에듀플레이';
   showRotateTip();
   pushedLaunch = false;
-  if (pushHash && location.hash !== '#game=' + g.id) { history.pushState(null, '', '#game=' + g.id); pushedLaunch = true; }
+  const addr = CAN_SHARE_PATH ? shareUrl(g.id) : '#game=' + g.id;
+  if (pushHash && gameInUrl() !== String(g.id)) { history.pushState(null, '', addr); pushedLaunch = true; }
+  else if (location.href !== addr) history.replaceState(null, '', addr);
 }
 function closeLaunch(popBack) {
   if (!isOpen()) return;
@@ -1683,8 +1698,8 @@ function closeLaunch(popBack) {
   document.body.style.overflow = '';
   document.title = '에듀플레이(EduPlay) · 교과 학습 게임 플랫폼 · 에듀테크 게임 저장소';
   /* 카드로 열었으면 뒤로 한 칸(보던 자리로), 공유 링크로 바로 들어왔으면 목록 주소로 바꾼다 */
-  if (popBack && /^#game=/.test(location.hash)) {
-    if (pushedLaunch) history.back(); else history.replaceState(null, '', location.pathname + '#browse');
+  if (popBack && gameInUrl() !== null) {
+    if (pushedLaunch) history.back(); else history.replaceState(null, '', HUB_PATH + '#browse');
   }
   pushedLaunch = false;
 }
@@ -1711,8 +1726,8 @@ document.addEventListener('webkitfullscreenchange', paintFull);
 
 function syncHash() {
   if (location.hash === '#admin') { closeLaunch(false); openAdmin(); return; }
-  const m = location.hash.match(/^#game=(.+)$/);
-  if (m) { closePicker(); openGame(decodeURIComponent(m[1]), false); }
+  const id = gameInUrl();
+  if (id !== null) { closePicker(); openGame(id, false); }
   else closeLaunch(false);
 }
 addEventListener('hashchange', syncHash);
@@ -2146,7 +2161,7 @@ $('#askForm').addEventListener('submit', e => {
   const body = {
     _subject: '[게임 허브] ' + askKind + (g ? ' · ' + labelOf(g).name : ''),
     종류: askKind, 게임: g ? g.title : '사이트 전체', 내용: msg,
-    보낸_곳: location.href.split('#')[0] + (g ? '#game=' + g.id : ''),
+    보낸_곳: g ? shareUrl(g.id) : HUB,
     기기: (TOUCH ? '터치 ' : '') + innerWidth + '×' + innerHeight
   };
   if (mail) body.답장_메일 = mail;
