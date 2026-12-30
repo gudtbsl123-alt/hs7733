@@ -1675,7 +1675,8 @@ function openGame(id, pushHash) {
     /* 키보드 입력이 바로 게임으로 가도록 게임 화면에 초점을 준다 */
     try { frame.focus(); frame.contentWindow.focus(); } catch (e) {}
   };
-  frame.src = url;
+  /* src를 바꾸면 게임 칸의 방문 기록이 쌓여, 뒤로 가기 때 목록 대신 전에 한 게임이 되살아난다. replace는 기록을 남기지 않는다 */
+  frame.contentWindow.location.replace(url);
   countPlay(g.id);
   $('#launch').classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -1695,7 +1696,7 @@ function closeLaunch(popBack) {
   $('#loader').classList.remove('show', 'slow');
   $('#rotateTip').classList.remove('show');
   $('#launchFrame').onload = null;
-  $('#launchFrame').src = 'about:blank';
+  $('#launchFrame').contentWindow.location.replace('about:blank');
   document.body.style.overflow = '';
   document.title = '에듀플레이(EduPlay) · 교과 학습 게임 플랫폼 · 에듀테크 게임 저장소';
   /* 카드로 열었으면 뒤로 한 칸(보던 자리로), 공유 링크로 바로 들어왔으면 목록 주소로 바꾼다 */
