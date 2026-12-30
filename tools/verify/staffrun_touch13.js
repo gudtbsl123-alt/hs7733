@@ -47,6 +47,8 @@ const DEVICES = [
       for (let k = 0; k < 3; k++) { // 박자에 맞춰 세 번, 그다음은 일부러 다른 동작
         const a = await p.evaluate(() => { let g = 0; while (g++ < 900) { __test.vrun(1 / 60); const q = document.querySelector('#next'); if (q.style.display !== 'none' && q.style.transform.includes('1.25')) break; } return document.querySelector('#next').dataset.a; });
         await run(.24); await tapEl(`.act[data-a="${a}"]`); r['hit' + (k + 1)] = (await st()).hits === k + 1; await run(.1); }
+      // 이름판과 다음에 누를 그림이 겹치지 않는지 (둘 다 보이게 해 놓고 잰다)
+      r.nextFree = await p.evaluate(() => { const a = document.querySelector('#next'), b = document.querySelector('#songName'), d = [a.style.display, b.style.display]; a.style.display = b.style.display = ''; const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); [a.style.display, b.style.display] = d; return x.width > 0 && y.width > 0 && (x.top >= y.bottom || y.top >= x.bottom); });
       r.runFits = await fits('#sRun .act'); await p.waitForTimeout(150); await p.screenshot({ path: file('run') });
       // 스무 번 이어 맞혀 번개를 얻고 부스터 단추를 누른다
       await p.evaluate(() => { __test.TEST.auto = true; let g = 0; while (g++ < 6000 && !document.querySelector('#bBst.rdy')) __test.vrun(1 / 60); __test.vrun(1 / 60); __test.TEST.auto = false; });
