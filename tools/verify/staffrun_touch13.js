@@ -26,7 +26,7 @@ const DEVICES = [
       r.titleFits = await fits('#sTitle button');
       // 음악 듣기: 곡 고르기 → 끝까지 듣기 → 이야기 판 → 처음 화면
       await tapEl('#bEar'); await p.waitForTimeout(450); await tapEl('.sg[data-s="arirang"]'); await tapEl('#sgOk'); await p.waitForTimeout(500);
-      r.listen = (await st()).ear === 1; r.earFits = await fits('#earGo,#earOt') && await p.evaluate(() => { const c = document.querySelector('#earC').getBoundingClientRect(), t = document.querySelector('#earC .tip').getBoundingClientRect(); return c.left >= 0 && c.bottom <= innerHeight && t.bottom <= c.bottom - 4 && t.right <= c.right; }); await p.screenshot({ path: file('ear') });
+      r.listen = (await st()).ear === 1; await p.waitForFunction(() => document.querySelector('#earC').getAnimations({ subtree: true }).every((a) => a.playState !== 'running')); /* 글이 튀어나오는 움직임이 끝난 뒤 잰다 */ r.earFits = await fits('#earGo,#earOt') && await p.evaluate(() => { const c = document.querySelector('#earC').getBoundingClientRect(), t = document.querySelector('#earC .tip').getBoundingClientRect(); return c.left >= 0 && c.bottom <= innerHeight && t.bottom <= c.bottom - 4 && t.right <= c.right; }); await p.screenshot({ path: file('ear') });
       await tapEl('#tHome'); await p.waitForTimeout(450); r.earHome = (await st()).mode === 'title';
       // 내 곡 만들기: 칸 눌러 음 놓기
       await tapEl('#bMake'); await p.waitForTimeout(450); { const q = await pt('#grid', .5, .5); if (touch) await p.touchscreen.tap(...q); else await p.mouse.click(...q); r.make = await p.evaluate(() => __test.my().g.filter((v) => v !== '.').length === 1); }
