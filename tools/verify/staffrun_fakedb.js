@@ -1,0 +1,11 @@
+// 실제 저장 규칙을 흉내 낸 가짜 서버: rooms/<4자리>, host(state·created 필수), players(이름 12자), rank(소문자 3~16자, 새 칸만)
+const http=require('http');let D={rooms:{},rank:{}};const log=[];const now=()=>Date.now();const sv=o=>o&&typeof o=='object'?(o['.sv']?now():Object.fromEntries(Object.entries(o).map(([k,v])=>[k,sv(v)]))):o;
+const get=(p)=>p.reduce((q,k)=>q==null?null:q[k]??null,D);
+module.exports=port=>new Promise(r=>{const s=http.createServer((q,a)=>{const h={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'*','Access-Control-Allow-Headers':'*','Content-Type':'application/json'};if(q.method=='OPTIONS'){a.writeHead(200,h);return a.end()}
+let b='';q.on('data',c=>b+=c).on('end',()=>{const u=new URL(q.url,'http://x'),p=u.pathname.replace(/^\/|\.json$/g,'').split('/');const bad=m=>{log.push('거절 '+m+' '+q.method+' '+u.pathname+' '+b);a.writeHead(401,h);a.end('{"error":"Permission denied"}')};
+const v=b?sv(JSON.parse(b)):null;if(module.exports.down){a.writeHead(503,h);return a.end('{}')}
+if(q.method=='GET'){let o=get(p);if(p[0]=='rank'&&o){}if(u.searchParams.get('shallow')&&o)o=Object.fromEntries(Object.keys(o).map(k=>[k,true]));a.writeHead(200,h);return a.end(JSON.stringify(o))}
+if(p[0]=='rank'){if(q.method!='POST'||p.length!=2||!/^[a-z]{3,16}$/.test(p[1]))return bad('rank');if(typeof v.n!='string'||v.n.length>8||!v.n||!(v.s>=0&&v.s<=2000)||Object.keys(v).join()!='n,s,t')return bad('rank값');const id='k'+now()+Math.random().toString(36).slice(2,6);(D.rank[p[1]]=D.rank[p[1]]||{})[id]=v;a.writeHead(200,h);return a.end(JSON.stringify({name:id}))}
+if(p[0]!='rooms'||!/^\d{4}$/.test(p[1]||''))return bad('path');if(p.length==2){if(q.method!='DELETE')return bad('room write');delete D.rooms[p[1]];a.writeHead(200,h);return a.end('null')}
+const R=D.rooms[p[1]]=D.rooms[p[1]]||{};if(p[2]=='host'&&p.length==3){const n=q.method=='PATCH'?{...R.host,...v}:v;if(!n||!n.state||!n.created)return bad('host');R.host=n}
+else if(p[2]=='players'&&/^[a-z0-9]{6,16}$/.test(p[3]||'')&&p.length==4){R.players=R.players||{};if(q.method=='DELETE')delete R.players[p[3]];else{const n=q.method=='PATCH'?{...R.players[p[3]],...v}:v;if(!n.name||n.name.length>12)return bad('player');R.players[p[3]]=n}}else return bad('other');a.writeHead(u.searchParams.get('print')?204:200,h);a.end(u.searchParams.get('print')?'':JSON.stringify(v))})});s.listen(port,()=>r({s,D,log}))});
